@@ -1,17 +1,21 @@
-# OwnDemo — Chrome Web Store listing (v0.1.0)
+# OwnDemo — Chrome Web Store listing (v0.1.1)
 
-Upload file: `dist/owndemo-0.1.0.zip` · Images: `store/`
+Upload file: `dist/owndemo-0.1.1.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+
+Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
+- The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
+- Privacy-field answers must match the privacy policy (https://owndemo.cloud/privacy.html) and the extension's behaviour, or the item can be removed (Listing requirements §3).
+- Pro is sold through a third party, so Distribution declares **Contains in-app purchases**, and the Test instructions tab gives reviewers a working license key.
 
 ## Store listing tab
 
-**Name:** OwnDemo — Interactive Demos & Step Guides
+**Name** (from the manifest): OwnDemo — Interactive Demos & Step Guides
 
-**Summary (≤132):** Record clicks in any web app and get an interactive product demo + step-by-step guide as one HTML file you own. 100% local.
-
-**Category:** Productivity → Workflow & Planning  **Language:** English
+**Summary** (from the manifest, ≤132): Record clicks in any web app and get an interactive product demo + step-by-step guide as one HTML file you own. 100% local.
 
 **Description:**
 
+```
 OwnDemo turns a click-through of any web app into two things you own:
 
 • An interactive product demo — one HTML file that viewers click through like the real app. Embed it on your site with a two-line snippet, email it, or host it anywhere.
@@ -24,7 +28,7 @@ HOW IT WORKS
 4. Export.
 
 PRIVATE BY DESIGN
-Everything happens in your browser. Screenshots and steps are stored locally and exports are created on your computer. No account, no analytics, no servers that see your data. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text.
+Everything happens in your browser. Screenshots and steps are stored locally and exports are created on your computer. No account, no analytics, and your recordings never leave your computer. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text.
 
 FREE
 Unlimited demos and guides, every export format, manual blur and automatic password blur. Free exports include a small “Made with OwnDemo” link.
@@ -36,36 +40,80 @@ GOOD TO KNOW
 • Browser pages (chrome://) and the Chrome Web Store can’t be recorded.
 • Clicks inside embedded frames aren’t captured yet.
 • OwnDemo is built and maintained by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It isn’t affiliated with or endorsed by Anthropic. Build log: https://owndemo.cloud/log.html
+```
 
-**Graphics**
-- Store icon: `ext/icons/icon128.png`
-- Screenshots (1280×800): `store/screenshot-1.png` … `screenshot-5.png`
+**Category:** Productivity → Workflow & Planning · **Language:** English
+
+**Graphic assets**
+- Store icon (128×128): `ext/icons/icon128.png`
+- Screenshots (1280×800): `store/screenshot-1.png` … `screenshot-5.png`, in that order
 - Small promo tile (440×280): `store/promo-small-440x280.png`
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
 
-**Website:** https://owndemo.cloud  **Support URL:** https://owndemo.cloud/#faq  **Support email:** support@owndemo.cloud
+**Additional fields**
+- Official URL: none for now (needs owndemo.cloud verified in Google Search Console under the publisher’s Google account)
+- Homepage URL: https://owndemo.cloud
+- Support URL: https://owndemo.cloud/#faq
+- Mature content: off
 
 ## Privacy practices tab
 
-**Single purpose:** Record the user’s clicks in a browser tab and turn them into an interactive demo and a step-by-step guide that the user can edit and export.
+**Single purpose:**
+
+```
+Record the user’s clicks in a browser tab and turn them into an interactive demo and a step-by-step guide that the user can edit and export.
+```
 
 **Permission justifications**
-- `storage` — Saves the user’s settings and Pro license status on the device.
-- `unlimitedStorage` — Recordings contain screenshots that are stored locally in IndexedDB. Without it, longer recordings would exceed the default storage quota.
-- `scripting` — Injects the click-recording script into the tab the user chose to record, only while a recording is running.
-- `activeTab` — Lets the user start recording the current tab from the toolbar button or the keyboard shortcut.
-- Host permission `<all_urls>` (optional, requested at the first recording) — Needed to capture screenshots of the recorded tab and to keep recording when the user navigates to other pages in that tab. Not used when no recording is running.
-- Host permission `https://api.polar.sh/*` (optional, requested only when activating Pro) — Validates the user’s license key with our payment provider, Polar.
+
+| Permission | Justification |
+|---|---|
+| `storage` | Saves the user’s settings and Pro license status on the device. |
+| `unlimitedStorage` | Recordings contain screenshots that are stored locally in IndexedDB. Without it, longer recordings would exceed the default storage quota. |
+| `scripting` | Injects the click-recording script into the tab the user chose to record, only while a recording is running. |
+| `activeTab` | Lets the user start recording the current tab from the toolbar button or the keyboard shortcut. |
+| Host permission `<all_urls>` (optional) | Requested at the first recording. Needed to capture screenshots of the recorded tab and to keep recording when the user navigates to other pages in that tab. Not used when no recording is running. |
+| Host permission `https://api.polar.sh/*` (optional) | Requested only when the user activates Pro. Checks the user’s license key with our payment provider, Polar. |
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage (disclose even though everything stays on the device):**
-- Website content — screenshots and element labels of pages the user records. Stored locally; never transmitted.
-- User activity — clicks and text the user types into fields during a recording, used to write step instructions. Stored locally; never transmitted.
-- Certify: not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
+**Data usage — tick these four:**
+
+| Category | What OwnDemo handles |
+|---|---|
+| Authentication information | The Pro license key the user types. Sent only to Polar (api.polar.sh, over HTTPS) to check it is valid, again about every two weeks. Stored on the device. |
+| Web history | The address and title of each page visited in the recorded tab while a recording is running, saved with each step. Stored on the device; never transmitted. |
+| User activity | Clicks, and text typed into fields during a recording, used to write step instructions. Stored on the device; never transmitted. |
+| Website content | Screenshots and element labels of the pages the user records. Stored on the device; never transmitted. |
+
+Leave unticked: Personally identifiable information, Health information, Financial and payment information, Personal communications, Location.
+
+**Certify all three:** not sold to third parties; not used or transferred for purposes unrelated to the item’s single purpose; not used or transferred to determine creditworthiness or for lending.
 
 **Privacy policy URL:** https://owndemo.cloud/privacy.html
 
-## Distribution
-- Visibility: Public · Regions: all
-- Trader declaration: Trader (sells Pro) — the account owner’s business details
+## Distribution tab
+
+- Payments: **Contains in-app purchases** (Pro is sold through Polar; shows an “in-app purchases” badge)
+- Visibility: Public · Regions: all regions
+
+## Test instructions tab
+
+Fill in once a reviewer license key exists (made from a $0 test order — see `docs/CEO_LOG.md`). Username/password: leave empty.
+
+```
+OwnDemo needs no account. All free features work right after install.
+
+To test Pro:
+1. Right-click the OwnDemo toolbar icon → Options.
+2. Paste this license key and click Activate: <REVIEWER_KEY>
+   When Chrome asks to allow access to api.polar.sh, click Allow (this is the license check).
+3. Click the toolbar icon → Start recording, click through any website, then Stop & edit.
+4. In the editor, the Pro controls are now enabled: “Auto-blur emails, phone numbers, card numbers & API keys” in the Privacy panel, Brand color and Last-step button. Exports no longer contain the “Made with OwnDemo” link.
+```
+
+## Account (publisher) settings
+
+- Publisher name: OwnDemo
+- Contact email: support@owndemo.cloud (the store sends a verification email; it arrives in the support inbox)
+- Trader declaration: Trader, because Pro is sold. **The trader’s name, address, phone number and email are shown publicly at the bottom of the listing** (the phone number is verified by SMS). Which details to use is the publisher’s decision.

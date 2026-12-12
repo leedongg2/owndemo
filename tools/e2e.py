@@ -1,6 +1,7 @@
 """End-to-end test: load the extension in Chrome, record a flow on a local test app, export, and check the results."""
 import base64
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -13,7 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXT = ROOT / "ext"
 BUILD = ROOT / "build" / "test-ext"
 PROFILE = ROOT / "build" / "profile"
-OUT = ROOT / "test" / "out"
+DPR = float(os.environ.get("OD_DPR", "1"))  # e.g. OD_DPR=2 to test a high-DPI screen
+OUT = ROOT / "test" / ("out" if DPR == 1 else f"out-dpr{DPR:g}")
 APP = ROOT / "test" / "app"
 PORT = 8765
 
@@ -35,7 +37,8 @@ def prepare():
 
 
 def watch(page, name):
-    page.on("console", lambda m: m.type == "error" and errors.append(f"[{name}] console: {m.text}"))
+    page.on("console", lambda m: m.type == "error" and errors.append(
+        f"[{name}] console: {m.text}" + (f" ({m.location.get('url')})" if m.location.get("url") else "")))
     page.on("pageerror", lambda e: errors.append(f"[{name}] pageerror: {e}"))
 
 
@@ -150,9 +153,12 @@ def main():
                 executable_path="/usr/bin/google-chrome",
                 headless=False,
                 args=["--headless=new", f"--disable-extensions-except={BUILD}", f"--load-extension={BUILD}",
-                      "--no-first-run", "--no-default-browser-check"],
+                      "--no-first-run", "--no-default-browser-check"]
+                     + ([f"--force-device-scale-factor={DPR:g}"] if DPR != 1 else []),
                 viewport={"width": 1280, "height": 800},
+                device_scale_factor=DPR,
             )
+            log("device scale factor:", DPR)
             sw = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker", timeout=15000)
             ext_id = sw.url.split("/")[2]
             log("extension id:", ext_id)
