@@ -1,0 +1,38 @@
+# OwnDemo
+
+Record a click-through of any web app and get an **interactive product demo** and a **step-by-step guide** — as one HTML file you own. No account, no seats, nothing uploaded.
+
+- Website: https://getowndemo.netlify.app
+- Build log: https://getowndemo.netlify.app/log.html
+
+OwnDemo is built and operated by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It is not affiliated with or endorsed by Anthropic.
+
+## What’s in this repository
+
+| Path | What it is |
+|---|---|
+| `ext/` | The Chrome extension (Manifest V3): recorder, editor, exporters, Pro licensing |
+| `site/` | The landing page, privacy policy, terms and public build log |
+| `store/` | Chrome Web Store screenshots and promo images |
+| `tools/` | End-to-end test, asset generators and the release packager |
+| `test/app/` | A fictional web app (“Acme CRM”) used by the tests and the landing demo |
+| `docs/` | Operating log and the store listing text |
+
+## Try it locally
+
+1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `ext/` folder.
+2. Open any website, click the OwnDemo icon and press **Start recording**.
+
+## Tests
+
+```bash
+pip install playwright
+python3 tools/e2e.py      # records a real flow in Chrome and checks every export
+python3 tools/package.py  # builds dist/owndemo-<version>.zip and reports release blockers
+```
+
+The test expects Chrome for Testing at `/usr/bin/google-chrome` (branded Chrome no longer loads unpacked extensions from the command line).
+
+## License
+
+Copyright © 2026 OwnDemo. All rights reserved. The source is public so anyone can check exactly what the extension does; it is not open source.

@@ -1,0 +1,369 @@
+// Builds the exported files: interactive demo (single HTML), step guide (HTML/PDF), Markdown (.zip).
+import { CONFIG } from './config.js';
+import { makeZip } from './zip.js';
+
+const DEFAULT_ACCENT = '#6D5DFC';
+
+export const esc = (s) =>
+  String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const LS = String.fromCharCode(0x2028);
+const PS = String.fromCharCode(0x2029);
+const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').split(LS).join('\\u2028').split(PS).join('\\u2029');
+
+export const slug = (s) =>
+  (s || 'demo')
+    .toLowerCase()
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .trim()
+    .replace(/[\s_-]+/g, '-')
+    .slice(0, 60) || 'demo';
+
+export function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+export function validAccent(c) {
+  return /^#[0-9a-f]{6}$/i.test(c || '') ? c : DEFAULT_ACCENT;
+}
+
+// Which areas get blurred in exports.
+export function redactionRects(step, autoRedact) {
+  const rects = [...(step.redactions || []), ...(step.passwords || [])];
+  if (autoRedact) {
+    const off = new Set(step.sensitiveOff || []);
+    (step.sensitive || []).forEach((r, i) => {
+      if (!off.has(i)) rects.push(r);
+    });
+  }
+  return rects;
+}
+
+function pixelate(ctx, canvas, rx, ry, rw, rh) {
+  const x = Math.max(0, Math.floor(rx));
+  const y = Math.max(0, Math.floor(ry));
+  const w = Math.min(canvas.width - x, Math.ceil(rw));
+  const h = Math.min(canvas.height - y, Math.ceil(rh));
+  if (w < 2 || h < 2) return;
+  const block = Math.max(12, Math.round(Math.min(w, h) / 1.5));
+  const sw = Math.max(1, Math.round(w / block));
+  const sh = Math.max(1, Math.round(h / block));
+  const small = new OffscreenCanvas(sw, sh);
+  const sctx = small.getContext('2d');
+  sctx.imageSmoothingEnabled = true;
+  sctx.imageSmoothingQuality = 'high';
+  sctx.drawImage(canvas, x, y, w, h, 0, 0, sw, sh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, sw, sh, x, y, w, h);
+  ctx.restore();
+}
+
+function drawTarget(ctx, rect, W, H, accent) {
+  const x = rect.x * W;
+  const y = rect.y * H;
+  const w = rect.w * W;
+  const h = rect.h * H;
+  if (w < 4 || h < 4 || w * h > W * H * 0.2) return; // skip huge containers
+  const pad = 4;
+  const lw = Math.max(3, Math.round(Math.max(W, H) / 400));
+  ctx.save();
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = accent;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - pad, y - pad, w + pad * 2, h + pad * 2, 8);
+  else ctx.rect(x - pad, y - pad, w + pad * 2, h + pad * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawMarker(ctx, cx, cy, maxDim, accent) {
+  const r = Math.max(20, Math.round(maxDim * 0.021));
+  ctx.save();
+  ctx.lineWidth = Math.max(4, Math.round(r / 3.6));
+  ctx.strokeStyle = accent;
+  ctx.fillStyle = accent + '33';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.fillStyle = accent;
+  ctx.arc(cx, cy, Math.max(3, r / 4), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export async function renderStepImage(step, { autoRedact = false, drawHotspot = false, accent = DEFAULT_ACCENT } = {}) {
+  const bmp = await createImageBitmap(step.image);
+  const W = bmp.width;
+  const H = bmp.height;
+  const canvas = new OffscreenCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close();
+  for (const r of redactionRects(step, autoRedact)) pixelate(ctx, canvas, r.x * W, r.y * H, r.w * W, r.h * H);
+  if (drawHotspot && step.hotspot && !step.hideHotspot) {
+    const t = step.target;
+    const hp = step.hotspot;
+    const m = 0.02;
+    const onTarget = t && hp.x >= t.x - m && hp.x <= t.x + t.w + m && hp.y >= t.y - m && hp.y <= t.y + t.h + m;
+    if (onTarget) drawTarget(ctx, t, W, H, validAccent(accent));
+    drawMarker(ctx, step.hotspot.x * W, step.hotspot.y * H, Math.max(W, H), validAccent(accent));
+  }
+  const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.9 });
+  return { blob, w: W, h: H };
+}
+
+// opts: { pro, autoRedact, accent, ctaLabel, ctaUrl }
+function effective(opts) {
+  return {
+    pro: !!opts.pro,
+    autoRedact: !!(opts.pro && opts.autoRedact),
+    accent: opts.pro ? validAccent(opts.accent) : DEFAULT_ACCENT,
+    cta: opts.pro && opts.ctaLabel && /^https?:\/\//i.test(opts.ctaUrl || '') ? { label: opts.ctaLabel.slice(0, 40), url: opts.ctaUrl } : null,
+    badge: !opts.pro,
+  };
+}
+
+async function prepare(steps, e, drawHotspot) {
+  const items = [];
+  for (const s of steps) {
+    const img = await renderStepImage(s, { autoRedact: e.autoRedact, drawHotspot, accent: e.accent });
+    items.push({
+      step: s,
+      blob: img.blob,
+      src: await blobToDataURL(img.blob),
+      w: img.w,
+      h: img.h,
+    });
+  }
+  return items;
+}
+
+const badgeHref = (where) => `${CONFIG.SITE_URL}/?ref=${where}`;
+
+export async function buildDemoHTML(guide, steps, opts) {
+  const e = effective(opts);
+  const items = await prepare(steps, e, false);
+  const data = {
+    steps: items.map(({ step, src, w, h }) => ({
+      src,
+      w,
+      h,
+      x: step.hotspot && !step.hideHotspot ? +step.hotspot.x.toFixed(4) : null,
+      y: step.hotspot && !step.hideHotspot ? +step.hotspot.y.toFixed(4) : null,
+      t: step.title || '',
+      d: step.description || '',
+      u: step.url || '',
+    })),
+  };
+  const badge = e.badge
+    ? `<a class="badge" href="${esc(badgeHref('demo'))}" target="_blank" rel="noopener">Made with OwnDemo</a>`
+    : '';
+  const cta = e.cta ? `<a class="btn p" id="cta" href="${esc(e.cta.url)}" target="_blank" rel="noopener" style="display:none">${esc(e.cta.label)}</a>` : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="OwnDemo ${esc(CONFIG.VERSION)}">
+<title>${esc(guide.title || 'Interactive demo')}</title>
+<style>
+:root{--a:${e.accent}}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#111827}
+body{padding:12px}
+.od{position:relative;max-width:1280px;margin:0 auto;outline:none;-webkit-user-select:none;user-select:none}
+.frame{position:relative;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 12px 32px rgba(17,24,39,.16),0 0 0 1px rgba(17,24,39,.08)}
+.top{height:32px;background:#f3f4f6;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid #e5e7eb}
+.top i{width:10px;height:10px;border-radius:50%;background:#d1d5db;display:block;flex:none}
+.top span{margin-left:10px;font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{position:relative;line-height:0;background:#f9fafb}
+.stage img{width:100%;height:auto;display:block}
+.hs{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;z-index:2}
+.hs::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--a);opacity:.5;animation:od-pulse 1.6s ease-out infinite}
+.hs::after{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--a);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.3)}
+.hs:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes od-pulse{0%{transform:scale(.6);opacity:.6}100%{transform:scale(2);opacity:0}}
+.tip{position:absolute;z-index:3;width:min(320px,calc(100% - 16px));background:#111827;color:#fff;border-radius:12px;padding:13px 15px;line-height:1.4;box-shadow:0 14px 32px rgba(0,0,0,.3)}
+.tip .t{font-weight:650;font-size:14.5px}
+.tip .d{font-size:13px;opacity:.86;margin-top:5px;white-space:pre-wrap}
+.tip .n{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:8px}
+.tip .c{font-size:12px;opacity:.65}
+.tip .r{display:flex;gap:6px}
+.btn{font:inherit;font-size:13px;line-height:1.2;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;display:inline-block}
+.btn.p{background:var(--a)}
+.btn:hover{filter:brightness(1.12)}
+.tip.center{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+.compact .tip:not(.center){left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto}
+.foot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.bar{flex:1;height:3px;background:#e5e7eb;border-radius:2px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--a);transition:width .25s}
+.badge{font-size:11.5px;line-height:1;color:#6b7280;text-decoration:none;white-space:nowrap}
+.badge:hover{color:var(--a)}
+</style>
+</head>
+<body>
+<div class="od" id="od" tabindex="0" aria-label="Interactive demo">
+<div class="frame">
+<div class="top"><i></i><i></i><i></i><span id="url"></span></div>
+<div class="stage" id="stage">
+<img id="img" alt="">
+<button class="hs" id="hs" aria-label="Next step"></button>
+<div class="tip" id="tip" role="dialog" aria-live="polite">
+<div class="t" id="tt"></div><div class="d" id="td"></div>
+<div class="n"><button class="btn" id="back">Back</button><span class="c" id="cnt"></span><span class="r">${cta}<button class="btn p" id="next">Next</button></span></div>
+</div>
+</div>
+</div>
+<div class="foot"><div class="bar"><div id="prog"></div></div>${badge}</div>
+</div>
+<script>
+(function(){
+var S=${safeJson(data)};
+var i=0,$=function(id){return document.getElementById(id)};
+var od=$("od"),img=$("img"),hs=$("hs"),tip=$("tip"),tt=$("tt"),td=$("td"),cnt=$("cnt"),back=$("back"),next=$("next"),prog=$("prog"),url=$("url"),stage=$("stage"),cta=$("cta");
+S.steps.forEach(function(s){var p=new Image();p.src=s.src});
+function host(u){try{var x=new URL(u);return x.host+(x.pathname==="/"?"":x.pathname)}catch(e){return u||""}}
+function place(){
+var s=S.steps[i],W=stage.clientWidth,H=stage.clientHeight;
+od.classList.toggle("compact",W<540);
+if(s.x==null){hs.style.display="none";tip.classList.add("center");tip.style.left="";tip.style.top="";report();return}
+hs.style.display="";hs.style.left=(s.x*100)+"%";hs.style.top=(s.y*100)+"%";
+tip.classList.remove("center");
+if(W<540){tip.style.left="";tip.style.top="";report();return}
+var tw=tip.offsetWidth,th=tip.offsetHeight,px=s.x*W,py=s.y*H,g=28;
+var left=px+g,top=py-th/2;
+if(left+tw>W-8)left=px-g-tw;
+if(left<8){left=Math.min(Math.max(8,px-tw/2),W-tw-8);top=py+g;if(top+th>H-8)top=py-g-th}
+top=Math.min(Math.max(8,top),Math.max(8,H-th-8));
+tip.style.left=left+"px";tip.style.top=top+"px";
+report();
+}
+function report(){try{if(parent!==window)parent.postMessage({type:"owndemo:height",h:document.documentElement.scrollHeight},"*")}catch(e){}}
+function show(n){
+i=Math.max(0,Math.min(S.steps.length-1,n));
+var s=S.steps[i],last=i===S.steps.length-1;
+img.onload=place;img.src=s.src;img.width=s.w;img.height=s.h;
+tt.textContent=s.t;td.textContent=s.d||"";td.style.display=s.d?"":"none";
+cnt.textContent=(i+1)+" / "+S.steps.length;
+back.style.visibility=i===0?"hidden":"visible";
+next.textContent=(i===0&&s.x==null&&!last)?"Start":last?"Replay":"Next";
+if(cta)cta.style.display=last?"":"none";
+url.textContent=host(s.u);
+prog.style.width=((i+1)/S.steps.length*100)+"%";
+if(img.complete)place();
+}
+function go(d){if(d>0&&i===S.steps.length-1)show(0);else show(i+d)}
+hs.onclick=function(e){e.stopPropagation();go(1)};
+next.onclick=function(e){e.stopPropagation();go(1)};
+back.onclick=function(e){e.stopPropagation();go(-1)};
+img.onclick=function(){if(hs.animate)hs.animate([{transform:"scale(1)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:450})};
+od.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();go(1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}});
+if(window.ResizeObserver)new ResizeObserver(place).observe(stage);else window.addEventListener("resize",place);
+show(0);
+})();
+</script>
+</body>
+</html>`;
+}
+
+export async function buildGuideHTML(guide, steps, opts) {
+  const e = effective(opts);
+  const items = await prepare(steps, e, true);
+  const rows = items
+    .map(({ step, src, w, h }, idx) => `<section class="step">
+<div class="h"><div class="num">${idx + 1}</div><div><div class="t">${esc(step.title)}</div>${step.description ? `<div class="d">${esc(step.description)}</div>` : ''}${step.url ? `<div class="u">${esc(step.url)}</div>` : ''}</div></div>
+<img src="${src}" width="${w}" height="${h}" alt="Step ${idx + 1}: ${esc(step.title)}">
+</section>`)
+    .join('\n');
+  const foot = e.badge ? `<div class="foot">Made with <a href="${esc(badgeHref('guide'))}">OwnDemo</a></div>` : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="OwnDemo ${esc(CONFIG.VERSION)}">
+<title>${esc(guide.title || 'Step-by-step guide')}</title>
+<style>
+:root{--a:${e.accent}}
+body{margin:0;background:#f9fafb;color:#111827;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:40px 22px 60px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+.meta{color:#6b7280;font-size:14px;margin-bottom:26px}
+.step{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 18px 20px;margin:0 0 18px;break-inside:avoid;page-break-inside:avoid}
+.h{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--a);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.t{font-weight:650;font-size:17px;line-height:1.4}
+.d{color:#374151;margin-top:4px;white-space:pre-wrap}
+.u{color:#6b7280;font-size:12px;margin-top:4px;word-break:break-all}
+.step img{display:block;width:100%;height:auto;margin-top:14px;border-radius:8px;border:1px solid #e5e7eb}
+.foot{color:#9ca3af;font-size:12px;text-align:center;margin-top:30px}
+.foot a{color:inherit}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.step{border:0;padding:0 0 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>${esc(guide.title || 'Step-by-step guide')}</h1>
+<div class="meta">${items.length} steps</div>
+${rows}
+${foot}
+</div>
+</body>
+</html>`;
+}
+
+export async function buildMarkdownZip(guide, steps, opts) {
+  const e = effective(opts);
+  const items = await prepare(steps, e, true);
+  const lines = [`# ${guide.title || 'Step-by-step guide'}`, '', `${items.length} steps`, ''];
+  const files = [];
+  items.forEach(({ step, blob }, idx) => {
+    const n = String(idx + 1).padStart(2, '0');
+    const name = `images/step-${n}.webp`;
+    lines.push(`## ${idx + 1}. ${step.title}`, '');
+    if (step.description) lines.push(step.description, '');
+    lines.push(`![Step ${idx + 1}](${name})`, '');
+    files.push({ name, data: blob });
+  });
+  if (e.badge) lines.push('---', '', `Made with [OwnDemo](${badgeHref('markdown')})`, '');
+  files.unshift({ name: 'README.md', data: lines.join('\n') });
+  return makeZip(files);
+}
+
+export async function buildClipboardHTML(guide, steps, opts) {
+  const e = effective(opts);
+  const items = await prepare(steps, e, true);
+  const body = items
+    .map(({ step, src }, idx) =>
+      `<h3>${idx + 1}. ${esc(step.title)}</h3>${step.description ? `<p>${esc(step.description)}</p>` : ''}<p><img src="${src}" alt="Step ${idx + 1}" style="max-width:100%;border:1px solid #e5e7eb;border-radius:6px"></p>`
+    )
+    .join('');
+  const html = `<h2>${esc(guide.title || 'Step-by-step guide')}</h2>${body}`;
+  const text = [guide.title || 'Step-by-step guide', '', ...items.map(({ step }, idx) => `${idx + 1}. ${step.title}${step.description ? ' — ' + step.description : ''}`)].join('\n');
+  return { html, text };
+}
+
+export function embedSnippet(filename) {
+  return `<iframe src="${filename}" title="Interactive demo" loading="lazy" data-owndemo style="width:100%;height:640px;border:0"></iframe>
+<script>addEventListener("message",function(e){if(e.data&&e.data.type==="owndemo:height"){document.querySelectorAll("iframe[data-owndemo]").forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.h+"px"})}});</script>`;
+}

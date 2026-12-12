@@ -1,0 +1,8 @@
+build/
+dist/
+test/out/
+site/.netlify/
+.netlify/
+__pycache__/
+*.pyc
+.DS_Store

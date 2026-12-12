@@ -1,0 +1,222 @@
+"""End-to-end test: load the extension in Chrome, record a flow on a local test app, export, and check the results."""
+import base64
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EXT = ROOT / "ext"
+BUILD = ROOT / "build" / "test-ext"
+PROFILE = ROOT / "build" / "profile"
+OUT = ROOT / "test" / "out"
+APP = ROOT / "test" / "app"
+PORT = 8765
+
+errors = []
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def prepare():
+    shutil.rmtree(BUILD, ignore_errors=True)
+    shutil.rmtree(PROFILE, ignore_errors=True)
+    shutil.copytree(EXT, BUILD)
+    m = json.loads((BUILD / "manifest.json").read_text())
+    m["host_permissions"] = ["<all_urls>"]  # the test grants access up front; real users grant it at first recording
+    (BUILD / "manifest.json").write_text(json.dumps(m, indent=2))
+    OUT.mkdir(parents=True, exist_ok=True)
+
+
+def watch(page, name):
+    page.on("console", lambda m: m.type == "error" and errors.append(f"[{name}] console: {m.text}"))
+    page.on("pageerror", lambda e: errors.append(f"[{name}] pageerror: {e}"))
+
+
+def record(ctx, sw):
+    page = ctx.new_page()
+    watch(page, "app")
+    page.goto(f"http://127.0.0.1:{PORT}/index.html")
+    page.bring_to_front()
+    tab_id = sw.evaluate(f"async () => (await chrome.tabs.query({{url: 'http://127.0.0.1:{PORT}/*'}}))[0].id")
+    r = sw.evaluate(f"async () => OD.startRecording({tab_id})")
+    assert r["ok"], r
+    page.wait_for_timeout(900)
+
+    page.click("#newBtn", delay=110)
+    page.wait_for_timeout(700)
+    page.click("#name", delay=110)
+    page.keyboard.type("Sam Rivera", delay=20)
+    page.click("#email", delay=110)
+    page.keyboard.type("sam@company.com", delay=20)
+    page.click("#plan", delay=110)
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(700)
+    page.click("#saveBtn", delay=110)
+    page.wait_for_timeout(800)
+    page.click("#settingsLink", delay=110)
+    page.wait_for_load_state("load")
+    page.wait_for_timeout(1500)
+    page.click("#deal", delay=110)
+    page.wait_for_timeout(700)
+    page.click("#billingTab", delay=110)
+    page.wait_for_timeout(700)
+    page.click("#saveSettings", delay=110)
+    page.wait_for_timeout(1000)
+
+    with ctx.expect_page() as ed_info:
+        res = sw.evaluate("async () => OD.stopRecording({openEditor: true})")
+    assert res["ok"], res
+    editor = ed_info.value
+    watch(editor, "editor")
+    editor.set_viewport_size({"width": 1280, "height": 800})
+    editor.wait_for_load_state("load")
+    wait_ready(editor)
+    return page, editor
+
+
+def wait_ready(editor):
+    for _ in range(100):
+        if editor.evaluate("() => !!(window.__od && window.__od.ready)"):
+            break
+        time.sleep(0.1)
+    editor.evaluate("async () => { await window.__od.ready }")
+
+
+def blob_b64(editor, expr):
+    return editor.evaluate(
+        f"""async () => {{
+            const b = await {expr};
+            const buf = new Uint8Array(await b.arrayBuffer());
+            let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+            return btoa(s);
+        }}"""
+    )
+
+
+def export_all(editor, tag):
+    state = editor.evaluate("() => window.__od.state()")
+    (OUT / f"{tag}-state.json").write_text(json.dumps(state, indent=2, ensure_ascii=False))
+    demo = editor.evaluate("() => window.__od.demoHTML()")
+    (OUT / f"{tag}-demo.html").write_text(demo)
+    guide = editor.evaluate("() => window.__od.guideHTML()")
+    (OUT / f"{tag}-guide.html").write_text(guide)
+    zb = base64.b64decode(blob_b64(editor, "window.__od.markdownZip()"))
+    (OUT / f"{tag}-markdown.zip").write_bytes(zb)
+    return state, demo, guide
+
+
+def view_demo(ctx, tag, clicks=3):
+    p = ctx.new_page()
+    watch(p, f"demo-{tag}")
+    p.set_viewport_size({"width": 1100, "height": 760})
+    p.goto((OUT / f"{tag}-demo.html").as_uri())
+    p.wait_for_timeout(600)
+    p.screenshot(path=str(OUT / f"{tag}-demo-0.png"))
+    p.click("#next")  # Start
+    p.wait_for_timeout(400)
+    for i in range(1, clicks + 1):
+        p.screenshot(path=str(OUT / f"{tag}-demo-{i}.png"))
+        if p.is_visible("#hs"):
+            p.click("#hs")
+        else:
+            p.click("#next")
+        p.wait_for_timeout(400)
+    count = p.text_content("#cnt")
+    # narrow viewport check
+    p.set_viewport_size({"width": 420, "height": 700})
+    p.wait_for_timeout(300)
+    p.screenshot(path=str(OUT / f"{tag}-demo-narrow.png"))
+    p.close()
+    return count
+
+
+def main():
+    prepare()
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=APP,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.8)
+    try:
+        with sync_playwright() as p:
+            ctx = p.chromium.launch_persistent_context(
+                str(PROFILE),
+                executable_path="/usr/bin/google-chrome",
+                headless=False,
+                args=["--headless=new", f"--disable-extensions-except={BUILD}", f"--load-extension={BUILD}",
+                      "--no-first-run", "--no-default-browser-check"],
+                viewport={"width": 1280, "height": 800},
+            )
+            sw = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker", timeout=15000)
+            ext_id = sw.url.split("/")[2]
+            log("extension id:", ext_id)
+            time.sleep(1.0)
+            for pg in list(ctx.pages):
+                if "welcome.html" in pg.url:
+                    pg.set_viewport_size({"width": 1280, "height": 800})
+                    pg.screenshot(path=str(OUT / "welcome.png"))
+                    pg.close()
+
+            app, editor = record(ctx, sw)
+            state, demo, guide = export_all(editor, "free")
+            steps = state["steps"]
+            log(f"steps recorded: {len(steps)}")
+            for s in steps:
+                log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}  sensitive={len(s.get('sensitive') or [])} pw={len(s.get('passwords') or [])}")
+            editor.screenshot(path=str(OUT / "editor-free.png"))
+            # select a step with sensitive data and screenshot
+            idx = next((i for i, s in enumerate(steps) if s.get("sensitive")), 1)
+            editor.evaluate(f"() => document.querySelectorAll('.sitem')[{idx}].click()")
+            editor.wait_for_timeout(400)
+            editor.screenshot(path=str(OUT / "editor-sensitive.png"))
+
+            log("free demo counter after clicks:", view_demo(ctx, "free"))
+
+            # Pro: fake a validated license, enable branding + CTA, re-export
+            editor.evaluate("""async () => {
+                await chrome.storage.local.set({'od-license': {key: 'TEST-KEY-0000', status: 'granted', validatedAt: Date.now()}});
+            }""")
+            editor.reload()
+            wait_ready(editor)
+            editor.fill("#ctaLabel", "Start free trial")
+            editor.fill("#ctaUrl", "https://example.com/signup")
+            editor.evaluate("() => { const a = document.getElementById('accent'); a.value = '#0ea5e9'; a.dispatchEvent(new Event('input')); }")
+            editor.wait_for_timeout(600)
+            editor.screenshot(path=str(OUT / "editor-pro.png"))
+            state2, demo2, guide2 = export_all(editor, "pro")
+            log("pro demo counter after clicks:", view_demo(ctx, "pro", clicks=len(steps)))
+
+            checks = {
+                "free badge present": "Made with OwnDemo" in demo,
+                "pro badge removed": "Made with OwnDemo" not in demo2,
+                "pro accent applied": "#0ea5e9" in demo2,
+                "pro cta present": "Start free trial" in demo2,
+                "free has no cta": 'id="cta"' not in demo,
+                "guide has steps": guide.count('class="step"') == len(steps),
+                "no raw api key in titles": all("sk_live" not in s["title"] for s in steps),
+                "typed email hidden": not any("sam@company.com" in s["title"] for s in steps),
+                "link click recorded": any(s["title"] == "Click “Settings”" for s in steps),
+                "start step scanned": bool(steps[0].get("sensitive")),
+                "markdown zip valid": __import__("zipfile").ZipFile(OUT / "free-markdown.zip").testzip() is None,
+            }
+            for k, v in checks.items():
+                log(("PASS " if v else "FAIL ") + k)
+            ctx.close()
+    finally:
+        srv.terminate()
+    if errors:
+        log("ERRORS:")
+        for e in errors:
+            log("  ", e)
+    else:
+        log("no console errors")
+
+
+if __name__ == "__main__":
+    main()

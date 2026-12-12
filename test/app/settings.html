@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Acme CRM</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo"><span>◆</span> Acme CRM</div>
+    <a class="nav" href="index.html">Contacts</a>
+    <a class="nav" href="#">Deals</a>
+    <a class="nav" href="#">Reports</a>
+    <a class="nav on" href="settings.html">Settings</a>
+    <div class="me">Signed in as<br><b>jane.doe@acme-example.com</b></div>
+  </nav>
+  <main>
+    <header class="bar"><h1>Settings</h1></header>
+    <section class="panel">
+      <h2>Notifications</h2>
+      <label class="switch"><input type="checkbox" id="weekly" checked> Weekly summary email</label>
+      <label class="switch"><input type="checkbox" id="deal"> Notify me when a deal closes</label>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" class="tab on">General</button>
+        <button role="tab" aria-selected="false" class="tab" id="billingTab">Billing</button>
+      </div>
+      <button class="primary" id="saveSettings">Save changes</button>
+      <p class="saved" id="savedMsg" hidden>✓ Settings saved</p>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OwnDemo</title>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="editor.html" title="All demos"><img src="icons/icon32.png" alt=""><span>OwnDemo</span></a>
+  <div class="titlebox" id="titlebox" hidden>
+    <input id="title" type="text" aria-label="Demo title" maxlength="120">
+    <span id="saved" class="muted saved">Saved</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="actions" id="actions" hidden>
+    <button class="btn" id="preview">▶ Preview</button>
+    <div class="menuwrap">
+      <button class="btn primary" id="exportBtn" aria-haspopup="true">Export ▾</button>
+      <div class="menu" id="exportMenu" hidden>
+        <button data-export="demo"><b>Interactive demo</b><span>One .html file to embed or share</span></button>
+        <button data-export="guide"><b>Step-by-step guide</b><span>.html document with numbered steps</span></button>
+        <button data-export="pdf"><b>PDF</b><span>Opens the print dialog — choose “Save as PDF”</span></button>
+        <button data-export="md"><b>Markdown</b><span>.zip with README.md and images</span></button>
+        <button data-export="copy"><b>Copy guide</b><span>Paste into Google Docs, Notion, Confluence</span></button>
+      </div>
+    </div>
+  </div>
+  <a class="pill" id="plan" href="options.html">Free</a>
+</header>
+
+<div id="library" class="library" hidden>
+  <div class="libhead">
+    <h1>Your demos</h1>
+    <p class="muted">Everything is stored in this browser. Nothing is uploaded.</p>
+  </div>
+  <div id="cards" class="cards"></div>
+  <div id="libEmpty" class="card libempty" hidden>
+    <h2>No demos yet</h2>
+    <p>Open any website, click the OwnDemo icon and press <b>Start recording</b>. Click through your workflow, then press <b>Stop &amp; edit</b>.</p>
+  </div>
+</div>
+
+<div id="editor" class="editor" hidden>
+  <aside class="steps" id="steps" aria-label="Steps"></aside>
+  <main class="stagecol">
+    <div class="stagebox" id="stagebox">
+      <div class="shotwrap" id="shotwrap">
+        <img id="shot" alt="">
+        <div class="overlay" id="overlay"></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <span class="stepno" id="stepno"></span>
+      <button class="btn" id="toolBlur" title="Drag over anything you want hidden">▦ Blur area</button>
+      <button class="btn" id="toolHotspot" title="Click where the hotspot should be">◎ Move hotspot</button>
+      <label class="check"><input type="checkbox" id="noHotspot"> No hotspot</label>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="up" title="Move up">↑</button>
+      <button class="btn ghost" id="down" title="Move down">↓</button>
+      <button class="btn ghost danger" id="del" title="Delete step">Delete</button>
+    </div>
+    <p class="review" id="review" hidden>The page changed before this screenshot was taken, so it shows the next page. Check it, add a hotspot if you want one, then <button class="btn" id="reviewOk">Mark as checked</button></p>
+    <div class="meta">
+      <label class="field" for="stepTitle">Step text</label>
+      <input id="stepTitle" type="text" maxlength="160">
+      <label class="field" for="stepDesc">Extra detail <span class="muted">(optional)</span></label>
+      <textarea id="stepDesc" maxlength="600" placeholder="Add a tip, a warning, or why this step matters."></textarea>
+      <div class="url muted" id="stepUrl"></div>
+    </div>
+  </main>
+  <aside class="side">
+    <div class="card">
+      <h3>Privacy</h3>
+      <p class="muted small">Password fields are always blurred. Drag <b>Blur area</b> over anything else.</p>
+      <label class="check"><input type="checkbox" id="autoRedact"> Auto-blur emails, phone numbers, card numbers &amp; API keys <span class="pill pro mini">Pro</span></label>
+      <p class="small" id="detected"></p>
+    </div>
+    <div class="card">
+      <h3>Look &amp; call to action</h3>
+      <label class="field" for="accent">Brand color <span class="pill pro mini">Pro</span></label>
+      <input id="accent" type="color" value="#6d5dfc">
+      <label class="field" for="ctaLabel">Last-step button <span class="pill pro mini">Pro</span></label>
+      <input id="ctaLabel" type="text" maxlength="40" placeholder="Start free trial">
+      <input id="ctaUrl" type="url" maxlength="400" placeholder="https://your-site.com/signup" style="margin-top:6px">
+    </div>
+    <div class="card upsell" id="upsell" hidden>
+      <h3>OwnDemo Pro</h3>
+      <ul>
+        <li>No “Made with OwnDemo” badge</li>
+        <li>Your brand color &amp; a call-to-action button</li>
+        <li>Auto-blur of emails, phones, cards &amp; API keys</li>
+      </ul>
+      <a class="btn primary big" id="buy" target="_blank" rel="noopener">Get Pro</a>
+      <p class="muted small" style="margin:8px 0 0">Pay once, keep it forever. No account.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modalbox" id="modalbox">
+    <button class="btn ghost close" id="modalClose" aria-label="Close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script type="module" src="editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contacts · Acme CRM</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo"><span>◆</span> Acme CRM</div>
+    <a class="nav on" href="index.html">Contacts</a>
+    <a class="nav" href="#">Deals</a>
+    <a class="nav" href="#">Reports</a>
+    <a class="nav" id="settingsLink" href="settings.html">Settings</a>
+    <div class="me">Signed in as<br><b>jane.doe@acme-example.com</b></div>
+  </nav>
+  <main>
+    <header class="bar">
+      <h1>Contacts</h1>
+      <button class="primary" id="newBtn">+ New contact</button>
+    </header>
+    <section class="panel" id="form" hidden>
+      <h2>New contact</h2>
+      <div class="grid">
+        <label>Full name<input id="name" name="full_name" placeholder="e.g. Sam Rivera"></label>
+        <label>Work email<input id="email" type="email" name="email" placeholder="sam@company.com"></label>
+        <label>Plan
+          <select id="plan" name="plan"><option>Starter</option><option>Growth</option><option>Enterprise</option></select>
+        </label>
+        <label>Password<input id="pw" type="password" name="password" value="hunter2hunter2"></label>
+      </div>
+      <button class="primary" id="saveBtn">Save contact</button>
+    </section>
+    <section class="panel">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Plan</th></tr></thead>
+        <tbody id="rows">
+          <tr><td>Priya Shah</td><td>priya@globex-example.com</td><td>+1 415-555-0132</td><td><span class="tag">Growth</span></td></tr>
+          <tr><td>Marcus Lee</td><td>marcus.lee@initech-example.com</td><td>+44 20 7946 0958</td><td><span class="tag">Starter</span></td></tr>
+          <tr><td>Ana Gómez</td><td>ana@umbrella-example.com</td><td>+1 212-555-0187</td><td><span class="tag">Enterprise</span></td></tr>
+        </tbody>
+      </table>
+      <p class="key">API key: <code id="apiKey"></code></p>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

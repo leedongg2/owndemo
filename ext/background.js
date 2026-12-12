@@ -1,0 +1,347 @@
+import * as db from './db.js';
+
+const STATE_KEY = 'od-rec';
+const CAPTURE_GAP_MS = 520; // Chrome allows ~2 captureVisibleTab calls per second
+const MAX_IMAGE_WIDTH = 1920;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getState() {
+  const r = await chrome.storage.session.get(STATE_KEY);
+  return r[STATE_KEY] || null;
+}
+async function setState(s) {
+  await chrome.storage.session.set({ [STATE_KEY]: s });
+}
+async function clearState() {
+  await chrome.storage.session.remove(STATE_KEY);
+}
+
+// All captures and step writes run one at a time, in order.
+let queue = Promise.resolve();
+function enqueue(fn) {
+  const p = queue.then(fn, fn);
+  queue = p.catch(() => {});
+  return p;
+}
+
+let lastCaptureAt = 0;
+async function capture(windowId) {
+  const wait = CAPTURE_GAP_MS - (Date.now() - lastCaptureAt);
+  if (wait > 0) await sleep(wait);
+  const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
+  lastCaptureAt = Date.now();
+  return dataUrl;
+}
+
+async function toStoredImage(dataUrl) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const bmp = await createImageBitmap(blob);
+  const scale = bmp.width > MAX_IMAGE_WIDTH ? MAX_IMAGE_WIDTH / bmp.width : 1;
+  const w = Math.round(bmp.width * scale);
+  const h = Math.round(bmp.height * scale);
+  const canvas = new OffscreenCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const out = await canvas.convertToBlob({ type: 'image/webp', quality: 0.92 });
+  return { blob: out, w, h };
+}
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+function normRect(r, vp) {
+  const x = clamp01(r.x / vp.w);
+  const y = clamp01(r.y / vp.h);
+  const x2 = clamp01((r.x + r.w) / vp.w);
+  const y2 = clamp01((r.y + r.h) / vp.h);
+  return { x, y, w: Math.max(0, x2 - x), h: Math.max(0, y2 - y) };
+}
+
+async function setBadge(on) {
+  await chrome.action.setBadgeText({ text: on ? 'REC' : '' });
+  if (on) await chrome.action.setBadgeBackgroundColor({ color: '#E11D48' });
+}
+
+async function injectContent(tabId) {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['content.js'] });
+    return true;
+  } catch (e) {
+    return false; // browser pages, the Web Store, PDFs, etc. cannot be scripted
+  }
+}
+
+async function touchGuide(guideId, stepCount) {
+  const g = await db.getGuide(guideId);
+  if (!g) return;
+  g.updatedAt = Date.now();
+  g.stepCount = stepCount;
+  await db.putGuide(g);
+}
+
+function pageName(title, url) {
+  if (title && title.trim()) return title.trim().slice(0, 80);
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return 'the page';
+  }
+}
+
+// Is the tab still showing the page the click happened on?
+async function samePage(tabId, url) {
+  if (!url) return true;
+  try {
+    const t = await chrome.tabs.get(tabId);
+    return !t.url || t.url === url;
+  } catch {
+    return false;
+  }
+}
+
+async function captureWithRetry(windowId) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      return await capture(windowId);
+    } catch (e) {
+      lastErr = e;
+      await sleep(350); // the page is probably navigating; try again once it has painted
+    }
+  }
+  throw lastErr;
+}
+
+async function addCapturedStep(windowId, data) {
+  const st0 = await getState();
+  const tabId = st0 && st0.tabId;
+  const before = tabId ? await samePage(tabId, data.url) : true;
+  const dataUrl = await captureWithRetry(windowId);
+  // If the page changed before the screenshot was taken, the hotspot would point at the wrong thing.
+  const stale = !before;
+  const img = await toStoredImage(dataUrl);
+  const st = await getState();
+  if (!st || !st.recording) return { ok: false, reason: 'stopped' };
+  const order = (st.order || 0) + 1;
+  const vp = data.viewport || { w: 1, h: 1 };
+  const step = {
+    id: db.uid(),
+    guideId: st.guideId,
+    order,
+    kind: data.kind,
+    title: data.title || 'Click here',
+    description: '',
+    url: data.url || '',
+    pageTitle: data.pageTitle || '',
+    hotspot: data.point ? { x: clamp01(data.point.x / vp.w), y: clamp01(data.point.y / vp.h) } : null,
+    target: data.rect ? normRect(data.rect, vp) : null,
+    redactions: [],
+    hideHotspot: !data.point || stale,
+    sensitive: stale ? [] : (data.sensitive || []).map((r) => ({ ...normRect(r, vp), type: r.type })),
+    passwords: stale ? [] : (data.passwords || []).map((r) => normRect(r, vp)),
+    needsReview: stale,
+    image: img.blob,
+    imageW: img.w,
+    imageH: img.h,
+    sig: data.sig || null,
+    createdAt: Date.now(),
+  };
+  await db.putStep(step);
+  await setState({ ...st, order, lastSig: data.sig || null, lastStepId: step.id });
+  await touchGuide(st.guideId, order);
+  return { ok: true, stepId: step.id };
+}
+
+export async function startRecording(tabId) {
+  const existing = await getState();
+  if (existing && existing.recording) return { ok: true, guideId: existing.guideId, already: true };
+  const tab = await chrome.tabs.get(tabId);
+  const now = Date.now();
+  const guide = {
+    id: db.uid(),
+    title: `How to use ${pageName(tab.title, tab.url)}`.slice(0, 90),
+    createdAt: now,
+    updatedAt: now,
+    stepCount: 0,
+    settings: {},
+  };
+  await db.putGuide(guide);
+  await setState({ recording: true, guideId: guide.id, tabId, windowId: tab.windowId, order: 0, lastSig: null, lastStepId: null, startedAt: now });
+  await setBadge(true);
+  const injected = await injectContent(tabId);
+  if (!injected) {
+    await clearState();
+    await setBadge(false);
+    await db.deleteGuide(guide.id);
+    return { ok: false, error: 'OwnDemo can’t record this page. Open a regular website and try again.' };
+  }
+  let scan = null;
+  try {
+    scan = await chrome.tabs.sendMessage(tabId, { type: 'od-scan' });
+  } catch {}
+  await enqueue(() =>
+    addCapturedStep(tab.windowId, {
+      kind: 'start',
+      title: `Start on ${pageName(tab.title, tab.url)}`,
+      url: tab.url,
+      pageTitle: tab.title,
+      viewport: (scan && scan.viewport) || { w: 1, h: 1 },
+      sensitive: scan ? scan.sensitive : [],
+      passwords: scan ? scan.passwords : [],
+    })
+  );
+  return { ok: true, guideId: guide.id };
+}
+
+export async function stopRecording({ openEditor = true } = {}) {
+  const st = await getState();
+  if (!st || !st.recording) return { ok: false };
+  await enqueue(async () => {}); // let pending captures finish
+  await clearState();
+  await setBadge(false);
+  try {
+    await chrome.tabs.sendMessage(st.tabId, { type: 'od-stop' });
+  } catch {}
+  const steps = await db.getSteps(st.guideId);
+  if (steps.length === 0) {
+    await db.deleteGuide(st.guideId);
+    return { ok: true, guideId: null, empty: true };
+  }
+  if (openEditor) {
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`editor.html?guide=${st.guideId}`) });
+  }
+  return { ok: true, guideId: st.guideId };
+}
+
+export async function discardRecording() {
+  const st = await getState();
+  if (!st || !st.recording) return { ok: false };
+  await enqueue(async () => {});
+  await clearState();
+  await setBadge(false);
+  try {
+    await chrome.tabs.sendMessage(st.tabId, { type: 'od-stop' });
+  } catch {}
+  await db.deleteGuide(st.guideId);
+  return { ok: true };
+}
+
+async function handleClick(msg, sender) {
+  const st = await getState();
+  if (!st || !st.recording || !sender.tab || sender.tab.id !== st.tabId) return { ok: false };
+  return enqueue(() =>
+    addCapturedStep(sender.tab.windowId, {
+      kind: 'click',
+      title: msg.titleText,
+      point: msg.point,
+      rect: msg.rect,
+      viewport: msg.viewport,
+      sensitive: msg.sensitive,
+      passwords: msg.passwords,
+      url: msg.url,
+      pageTitle: msg.pageTitle,
+      sig: msg.sig,
+    })
+  );
+}
+
+async function handleInput(msg, sender) {
+  const st = await getState();
+  if (!st || !st.recording || !sender.tab || sender.tab.id !== st.tabId) return { ok: false };
+  return enqueue(async () => {
+    const cur = await getState();
+    if (!cur || !cur.recording) return { ok: false };
+    if (cur.lastStepId && cur.lastSig && cur.lastSig === msg.sig) {
+      const step = await db.getStep(cur.lastStepId);
+      if (step) {
+        step.title = msg.titleText;
+        step.kind = 'input';
+        await db.putStep(step);
+        return { ok: true, merged: true };
+      }
+    }
+    const r = msg.rect;
+    return addCapturedStep(sender.tab.windowId, {
+      kind: 'input',
+      title: msg.titleText,
+      point: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null,
+      rect: r,
+      viewport: msg.viewport,
+      sensitive: msg.sensitive,
+      passwords: msg.passwords,
+      url: msg.url,
+      pageTitle: msg.pageTitle,
+      sig: msg.sig,
+    });
+  });
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  (async () => {
+    switch (msg && msg.type) {
+      case 'od-start':
+        return startRecording(msg.tabId);
+      case 'od-stop':
+        return stopRecording({ openEditor: msg.openEditor !== false });
+      case 'od-discard':
+        return discardRecording();
+      case 'od-state':
+        return { state: await getState() };
+      case 'od-step':
+        return handleClick(msg, sender);
+      case 'od-input':
+        return handleInput(msg, sender);
+      case 'od-hello': {
+        const st = await getState();
+        return { recording: !!(st && st.recording && sender.tab && sender.tab.id === st.tabId) };
+      }
+      default:
+        return undefined;
+    }
+  })().then(sendResponse, (e) => sendResponse({ ok: false, error: String((e && e.message) || e) }));
+  return true;
+});
+
+chrome.tabs.onUpdated.addListener(async (tabId, info) => {
+  if (info.status !== 'complete') return;
+  const st = await getState();
+  if (!st || !st.recording || st.tabId !== tabId) return;
+  await injectContent(tabId);
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const st = await getState();
+  if (st && st.recording && st.tabId === tabId) await stopRecording({ openEditor: true });
+});
+
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== 'toggle-recording') return;
+  const st = await getState();
+  if (st && st.recording) {
+    await stopRecording({ openEditor: true });
+    return;
+  }
+  const granted = await chrome.permissions.contains({ origins: ['<all_urls>'] });
+  if (!granted) {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+    return;
+  }
+  const target = tab && tab.id ? tab : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  if (target && target.id) await startRecording(target.id);
+});
+
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details.reason === 'install') {
+    await chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+  }
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  // A browser restart ends any recording that was in progress.
+  await clearState();
+  await setBadge(false);
+});
+
+// Exposed for automated tests.
+globalThis.OD = { startRecording, stopRecording, discardRecording, getState };
