@@ -41,6 +41,7 @@
 ### D4. 호스팅
 - 사이트: Netlify 무료 플랜 → **https://getowndemo.netlify.app** (owndemo는 이미 사용 중이라 getowndemo).
 - (12-13 갱신) 공개 주소는 **https://owndemo.cloud** — Cloudflare Worker `owndemo-site`가 Netlify로 그대로 넘겨줌. Netlify에 커스텀 도메인을 붙이려면 파트너가 Netlify에 로그인해야 해서 이 방식을 택함. 배포는 지금처럼 Netlify 한 번이면 끝. Netlify 무료 플랜이 넣는 배지·주석은 그대로 보임.
+- **(12-13 새벽, D10) Netlify 졸업** → 아래 D10.
 
 ### D6. Polar 조직 설정 (2026-12-12)
 - 1단계 Business Details: Business(기존 개인사업자) · 조직 이름 OwnDemo · 슬러그 owndemo · 상호는 사업자등록증 그대로 · USD · 대한민국.
@@ -73,11 +74,22 @@
 - **홍보**: HN 공식 가이드라인이 AI 생성·AI 편집 글을 금지 → HN용 본문은 쓰지 않고 사실 정리표만(`docs/LAUNCH_KIT.md`). 커뮤니티 글은 사람 계정·사람 말로. 나는 사이트·리스팅·비교 페이지를 맡음.
 - 경쟁사 가격(12-13, 각사 공식 가격·도움말 페이지, 연간 결제 기준 월): Scribe Pro Personal $25 · Tango Pro(1~2명) $22 · Supademo Scale $38 · Arcade는 최근 개편이라 인용 전 재확인.
 
+### D10. 사이트를 Cloudflare로 이전 · $0 테스트 주문 (2026-12-13 새벽)
+- 계기: 파트너가 Netlify 사용량 제한과 "Powered by Netlify" 배지를 지적 → 이전 결정은 내 재량으로 받음.
+- **구조**: `owndemo-site`를 프록시 스크립트 → **스크립트 없는 정적 파일 Worker**로 교체. 공식 문서상 정적 파일 요청은 무료·무제한(스크립트를 거치는 요청만 과금 대상). 404는 `site/404.html`.
+- **배포 방법**: 커넥터의 execute는 Cloudflare API 말고는 fetch가 막혀 있고, 파일을 내 출력으로 실어 나르는 건 비현실적(사이트 728KB) → 커넥터로 업로드 세션(1시간짜리 JWT)만 만들고, 파일은 이 작업공간에서 api.cloudflare.com으로 직접 올림(`tools/deploy_site.py`). 해시는 Wrangler와 같은 BLAKE3(base64+확장자) 32자.
+- **주소**: 기본 html_handling이 `/privacy.html` → `/privacy`로 307 이동시킴 → 사이트 링크·canonical·리스팅 URL을 확장자 없는 주소로 바꿈(옛 주소는 계속 작동).
+- **분석 스크립트 발견**: 브라우저(Accept: text/html) 요청에만 Cloudflare Web Analytics 비콘이 HTML에 삽입되고 있었음. 이 계정의 Web Analytics 사이트 목록(다른 도메인 2개)에도, 영역 RUM 설정(off)에도 없는 토큰 → 출처 미확인. 공식 문서대로 `Cache-Control: no-transform`을 붙여 차단(개인정보처리방침의 "분석 없음"과 맞추기 위해). 대가: Cloudflare 압축도 꺼짐(홈 HTML 8.8KB 그대로). 출처를 찾아 끄면 no-transform을 빼서 압축을 되살릴 것. 이전(프록시) 시절에도 삽입됐을 가능성이 높음.
+- www → 맨 도메인: 영역 Single Redirect 규칙(301, 경로·쿼리 유지). **Always Use HTTPS 켬**(전엔 http로도 200이 나갔음).
+- Netlify 프로젝트는 지우지 않고 모든 경로를 owndemo.cloud로 301(`_redirects` 한 줄만 배포). 옛 프록시(`edge/`)와 `site/netlify.toml`은 삭제.
+- **$0 테스트 주문**(파트너 승인 01:45 KST): 100% 할인 코드(1회·1인·OwnDemo Pro 전용) → support@owndemo.cloud로 주문 → 결제 화면에 카드 입력 없이 이메일만, 주문 완료 페이지에 키 표시. **Polar 메일엔 키가 없고 "Access purchase" 링크만 있음** → 사이트 FAQ와 확장 설정 화면에 키 위치 안내 추가(0.1.2).
+- `tools/license_live.py`로 실서버 테스트 12/12 PASS(없는 키 안내, 활성화, 15일 경과 재검증, 비활성화, 재활성화). 통신 상대는 api.polar.sh뿐. Polar 대시보드: 검증 3회, **활성화 0/3**(전부 반납) → 이 키가 심사자용. 키는 저장소에 넣지 않음.
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
 | 크롬 웹스토어 개발자 등록 (12-12 결제됨) | $5 × ₩1,350 + 해외결제 수수료 약 1% | ≈ ₩6,820 (실제 청구액 미확인) |
-| Netlify 호스팅 | 무료 플랜 | ₩0 |
+| 사이트 호스팅 | Cloudflare 정적 파일(무료·무제한) · Netlify는 리다이렉트만 | ₩0 |
 | Polar 가입 | 판매 시에만 수수료 | ₩0 |
 | 도메인 owndemo.cloud | 파트너가 예산과 별도로 부담 | ₩0 (예산 외) |
 | Cloudflare 메일 수신·Worker·D1 | 무료 플랜 | ₩0 |
@@ -114,7 +126,9 @@
 - [x] **스토어 스크린샷 2·4번에 옛 주소(getowndemo.netlify.app) 남아 있던 것 발견** → make_assets·render_store 다시 실행, 사이트 데모(버전 표기 0.1.1) 재배포
 - [x] 리스팅 v0.1.1 정리(데이터 신고 4개·앱 내 구매·테스트 안내 문구) · 제출 킷 · 파트너용 제출 가이드 · 출시 홍보 문서
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
-- [ ] **$0 테스트 주문**(100% 할인 코드, 1회용, 이메일 support@owndemo.cloud) — 실제 라이선스 키로 활성화 검증 + 심사용 키. 파트너 승인 대기
+- [x] **$0 테스트 주문** 완료 → 실제 키로 활성화 검증 12/12 PASS, 심사용 키 확보(활성화 0/3) — D10
+- [x] **사이트 Netlify → Cloudflare 이전**(정적 파일 Worker, www 301, https 강제, 404 페이지, Netlify는 301만) — D10
+- [x] v0.1.2: 설정 화면 키 예시를 OWNDEMO- 형식으로, 키 위치 안내, 개인정보 링크 새 주소
 - [ ] 출시 후: 매일 출근 예약 작업, 주 1회 채팅 보고
 
 ## 6. 파트너가 해줄 것 (총 20~30분)
@@ -124,7 +138,7 @@
 4. ~~지원용 이메일~~ → D7·D8로 해결 (owndemo.cloud 구매만 남음)
 5. ~~Polar 본인확인 + 정산 계좌~~ ✅ 완료
 6. **Workers Paid 확인** — Cloudflare 결제 → 구독에서 이 계정(owndemo.cloud가 있는 계정)에 Workers Paid가 있는지. 없으면 고객 답장 메일 불가
-7. **$0 테스트 주문 승인** — 위 상태 목록 참고
+7. ~~$0 테스트 주문 승인~~ ✅ 완료 — 심사용 키는 채팅으로 전달
 8. (선택) GitHub 저장소 About(톱니바퀴): 설명·웹사이트 https://owndemo.cloud·토픽 — 문구는 `docs/LAUNCH_KIT.md` 참고
 
 ## 7. 마케팅 계획
@@ -147,5 +161,5 @@
 - 테스트: `python3 tools/e2e.py` (Chrome for Testing + Playwright, headless=new)
 - 출시 전 필수: `config.js`의 `POLAR_ORG_ID`·`SUPPORT_EMAIL`, 버전 올리기, `python3 tools/package.py` (BLOCK 0개)
 - 알려진 한계: iframe 내부 클릭 미수집, 브라우저 내장 페이지 녹화 불가, contenteditable 입력 문구 미생성
-- Netlify 무료 플랜이 페이지마다 "Powered by Netlify" 배지를 띄워 홈 데모를 살짝 가림 → 도메인 살 때 Cloudflare Pages 이전 검토
+- ~~Netlify 무료 플랜 배지~~ → 12-13 Cloudflare 정적 파일로 이전해서 해결 (D10)
 - Polar 심사(polar.sh/docs/merchant-of-record/review-checklist): 자동 심사 1~2분 → 승인돼도 사람 검토가 뒤따르고 그동안 정산은 보류. 웹사이트는 https·5초 안에 열려야 하고 "coming soon"이면 안 됨. 결제 링크는 성공 URL이 있거나 상품마다 Polar가 전달하는 혜택(라이선스 키)이 있어야 함. 고객 지원은 우리 몫이고, Polar가 지원 스레드에 넣으면 48시간 안에 답해야 함

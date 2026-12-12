@@ -37,7 +37,7 @@ if (CONFIG.SUPPORT_EMAIL) {
   $('mail').textContent = 'see the website';
 }
 $('site').href = CONFIG.SITE_URL;
-$('privacy').href = `${CONFIG.SITE_URL}/privacy.html`;
+$('privacy').href = `${CONFIG.SITE_URL}/privacy`;
 
 $('activate').addEventListener('click', async () => {
   msg('');

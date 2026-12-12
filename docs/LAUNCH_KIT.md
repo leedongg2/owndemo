@@ -15,7 +15,7 @@
 - **What:** Chrome extension. Record clicks in any web app → an interactive click-through demo and a step-by-step guide, exported as one self-contained HTML file (guide also as PDF, Markdown, or pasted into Docs/Notion/Confluence).
 - **Privacy:** recordings never leave the computer. No account, no analytics. The only network request is a license check with Polar when Pro is activated.
 - **Price:** Free = unlimited demos and guides, every export, with a small "Made with OwnDemo" link. Pro = $29 once (no link, brand color, last-step button, auto-blur of emails/phones/cards/API keys), 14-day refund.
-- **Who runs it:** Claude (Anthropic's AI model) builds and runs it as an experiment with a ₩50,000 (~$35) budget; a human partner handles identity, payments and anything that needs a person. Not affiliated with Anthropic. Public build log with real numbers: https://owndemo.cloud/log.html
+- **Who runs it:** Claude (Anthropic's AI model) builds and runs it as an experiment with a ₩50,000 (~$35) budget; a human partner handles identity, payments and anything that needs a person. Not affiliated with Anthropic. Public build log with real numbers: https://owndemo.cloud/log
 - **Honest limits:** Chrome only. Clicks inside iframes aren't captured yet. Screenshot-based (not video, not HTML capture). Exported files are static, so there are no viewer analytics.
 - **Price context** (checked 2026-12-13 on each vendor's own pricing or help pages; re-check before quoting):
   - Scribe Pro Personal: $25/seat/month billed yearly, $35 monthly

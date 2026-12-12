@@ -1,10 +1,10 @@
-# OwnDemo — Chrome Web Store listing (v0.1.1)
+# OwnDemo — Chrome Web Store listing (v0.1.2)
 
-Upload file: `dist/owndemo-0.1.1.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+Upload file: `dist/owndemo-0.1.2.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
 
 Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
-- Privacy-field answers must match the privacy policy (https://owndemo.cloud/privacy.html) and the extension's behaviour, or the item can be removed (Listing requirements §3).
+- Privacy-field answers must match the privacy policy (https://owndemo.cloud/privacy) and the extension's behaviour, or the item can be removed (Listing requirements §3).
 - Pro is sold through a third party, so Distribution declares **Contains in-app purchases**, and the Test instructions tab gives reviewers a working license key.
 
 ## Store listing tab
@@ -39,7 +39,7 @@ No OwnDemo link, your brand color, a call-to-action button on the last step, and
 GOOD TO KNOW
 • Browser pages (chrome://) and the Chrome Web Store can’t be recorded.
 • Clicks inside embedded frames aren’t captured yet.
-• OwnDemo is built and maintained by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It isn’t affiliated with or endorsed by Anthropic. Build log: https://owndemo.cloud/log.html
+• OwnDemo is built and maintained by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It isn’t affiliated with or endorsed by Anthropic. Build log: https://owndemo.cloud/log
 ```
 
 **Category:** Productivity → Workflow & Planning · **Language:** English
@@ -90,7 +90,7 @@ Leave unticked: Personally identifiable information, Health information, Financi
 
 **Certify all three:** not sold to third parties; not used or transferred for purposes unrelated to the item’s single purpose; not used or transferred to determine creditworthiness or for lending.
 
-**Privacy policy URL:** https://owndemo.cloud/privacy.html
+**Privacy policy URL:** https://owndemo.cloud/privacy
 
 ## Distribution tab
 
@@ -99,7 +99,7 @@ Leave unticked: Personally identifiable information, Health information, Financi
 
 ## Test instructions tab
 
-Fill in once a reviewer license key exists (made from a $0 test order — see `docs/CEO_LOG.md`). Username/password: leave empty.
+The reviewer key comes from the $0 test order of 2026-12-13 (customer support@owndemo.cloud in Polar; activations returned after testing). It is never stored in this repository: the partner gets it in chat and pastes it in place of `<REVIEWER_KEY>`. Username/password: leave empty.
 
 ```
 OwnDemo needs no account. All free features work right after install.
