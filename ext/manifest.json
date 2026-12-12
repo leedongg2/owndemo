@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "OwnDemo — Interactive Demos & Step Guides",
   "short_name": "OwnDemo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Record clicks in any web app and get an interactive product demo + step-by-step guide as one HTML file you own. 100% local.",
   "icons": {
     "16": "icons/icon16.png",
