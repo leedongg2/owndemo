@@ -56,7 +56,7 @@ def main():
         # Pro license so the landing demo shows auto-blur, brand color and a CTA
         sw.evaluate("""async () => {
             await chrome.storage.local.set({'od-license': {key: 'OWNER-DEMO', status: 'granted', validatedAt: Date.now()}});
-            await chrome.storage.local.set({'od-settings': {maskTyped: false, autoRedact: true, accent: '#6D5DFC', ctaLabel: 'Get OwnDemo — free', ctaUrl: 'https://getowndemo.netlify.app/#pricing'}});
+            await chrome.storage.local.set({'od-settings': {maskTyped: false, autoRedact: true, accent: '#6D5DFC', ctaLabel: 'Get OwnDemo — free', ctaUrl: 'https://owndemo.cloud/#pricing'}});
         }""")
 
         page = ctx.new_page()

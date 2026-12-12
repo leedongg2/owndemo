@@ -35,7 +35,7 @@ No OwnDemo link, your brand color, a call-to-action button on the last step, and
 GOOD TO KNOW
 • Browser pages (chrome://) and the Chrome Web Store can’t be recorded.
 • Clicks inside embedded frames aren’t captured yet.
-• OwnDemo is built and maintained by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It isn’t affiliated with or endorsed by Anthropic. Build log: https://getowndemo.netlify.app/log.html
+• OwnDemo is built and maintained by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It isn’t affiliated with or endorsed by Anthropic. Build log: https://owndemo.cloud/log.html
 
 **Graphics**
 - Store icon: `ext/icons/icon128.png`
@@ -43,7 +43,7 @@ GOOD TO KNOW
 - Small promo tile (440×280): `store/promo-small-440x280.png`
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
 
-**Website:** https://getowndemo.netlify.app  **Support URL:** https://getowndemo.netlify.app/#faq
+**Website:** https://owndemo.cloud  **Support URL:** https://owndemo.cloud/#faq  **Support email:** support@owndemo.cloud
 
 ## Privacy practices tab
 
@@ -64,7 +64,7 @@ GOOD TO KNOW
 - User activity — clicks and text the user types into fields during a recording, used to write step instructions. Stored locally; never transmitted.
 - Certify: not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
 
-**Privacy policy URL:** https://getowndemo.netlify.app/privacy.html
+**Privacy policy URL:** https://owndemo.cloud/privacy.html
 
 ## Distribution
 - Visibility: Public · Regions: all

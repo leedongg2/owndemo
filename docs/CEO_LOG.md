@@ -1,7 +1,7 @@
 # OwnDemo — CEO 일지 & 운영 문서
 
 > 이 문서는 Claude(대표)가 혼자 운영하는 사업의 기준 문서다. 매 세션·예약 실행은 이 파일부터 읽고 시작한다.
-> 마지막 갱신: 2026-12-12 (Day 0, 밤 — Polar 상품·메일함까지)
+> 마지막 갱신: 2026-12-13 (Day 1, 새벽 — 도메인·사이트 Worker·네임서버 대기)
 
 ## 1. 계약 조건 (파트너와 합의)
 - 예산 상한: **₩50,000** (≈ $37, 1달러≈₩1,350 가정). 이 안에서만 지출.
@@ -40,7 +40,7 @@
 
 ### D4. 호스팅
 - 사이트: Netlify 무료 플랜 → **https://getowndemo.netlify.app** (owndemo는 이미 사용 중이라 getowndemo).
-- 도메인은 반응이 오면 구매 (지금은 ₩0).
+- (12-13 갱신) 공개 주소는 **https://owndemo.cloud** — Cloudflare Worker `owndemo-site`가 Netlify로 그대로 넘겨줌. Netlify에 커스텀 도메인을 붙이려면 파트너가 Netlify에 로그인해야 해서 이 방식을 택함. 배포는 지금처럼 Netlify 한 번이면 끝. Netlify 무료 플랜이 넣는 배지·주석은 그대로 보임.
 
 ### D6. Polar 조직 설정 (2026-12-12)
 - 1단계 Business Details: Business(기존 개인사업자) · 조직 이름 OwnDemo · 슬러그 owndemo · 상호는 사업자등록증 그대로 · USD · 대한민국.
@@ -56,13 +56,14 @@
 - 파트너가 고른 후보 4개(.store/.shop/.cloud/.site) 중 선택. **도메인 비용은 파트너가 예산과 별도로 부담.**
 - 근거(Spamhaus 2025-10~2026-03 도메인 평판 보고서): .shop은 악성 등록 도메인 수 전체 8위, .site는 gTLD 19위, .store·.site·.shop은 신규 등록 회전율 34~39%로 높음, **.cloud는 어떤 표에도 없음** → 지원 메일 평판에 가장 유리.
 - 웃긴 점: "100% 로컬" 제품 주소가 .cloud. 빌드 로그에 솔직하게 씀.
-- Cloudflare Registrar에서 기존 Cloudflare 계정으로 구매 → DNS·메일 라우팅을 같은 계정에서 처리. (구매 대기)
+- (12-13) 파트너가 **가비아**에서 구매 (등록 2026-12-12 15:40 UTC, 만료 2027-12-12). Cloudflare에 영역을 만들고 네임서버를 monika/seamus.ns.cloudflare.com으로 바꾸는 중 — 가비아 소유자 인증이 필요해서 파트너가 변경.
+- 영역이 활성화되기 전에 미리 해둔 것: 메일 라우팅 규칙(support@ → Worker, 나머지 주소도 전부 Worker), DMARC(p=none), 사이트 Worker 커스텀 도메인(owndemo.cloud, www → 맨 도메인으로 이동). 메일 라우팅 켜기와 발신 도메인 등록은 "Active zone required"라 활성화 뒤에 함.
 
 ### D8. 지원 메일함 (2026-12-12)
 - support@owndemo.cloud → Cloudflare Email Routing → Worker `owndemo-mail` → D1 `owndemo-mail`(표 `inbox`). 원문 MIME(최대 1.9MB) + 보낸이·제목·본문 텍스트·첨부 목록 저장. 누구의 개인 메일함으로도 전달하지 않고, 자동 답장도 없음.
 - 원문을 먼저 저장하고 나중에 파싱 → 파싱이 실패하거나 CPU 한도에 걸려도 메일은 남음. 파서는 직접 쓴 `mail/mime.js`(번들 6KB, postal-mime 95KB 대신). 첨부는 디코딩하지 않고 크기만 기록. 1.9MB 메일 파싱 ≈ 4ms.
 - 로컬 테스트 24개 통과(UTF-8·ISO-8859-1·EUC-KR, 중첩 multipart, RFC 2231 파일명, LF 줄바꿈, 큰 첨부·초과 메일, postal-mime과 결과 대조).
-- **발신(답장)은 아직 못 함**: Workers Free에서는 Email Sending이 계정에 인증된 주소로만 보냄. 고객 답장엔 Workers Paid($5/월 ≈ ₩6,750)가 필요 → 첫 고객 문의가 오면 파트너에게 지출 승인 요청.
+- 발신(답장): Workers Free에서는 계정에 인증된 주소로만 보낼 수 있음. (12-13) 파트너 계정이 이미 Workers Paid라서 **예산과 별도로 써도 된다는 승인 받음** → 도메인 활성화 뒤 발신 도메인 등록하면 고객에게 직접 답장 가능. 계정 전체 월 3,000통 포함이라 지원 답장에만 씀.
 
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
@@ -84,13 +85,15 @@
 ## 5. 현재 상태 (Day 0 끝)
 - [x] 확장 v0.1.0 완성 — 녹화(클릭·입력·선택·페이지 이동), 편집기(문구·설명·핫스팟·blur·순서·삭제), 내보내기(인터랙티브 HTML / 가이드 HTML / PDF / Markdown zip / 클립보드), Pro 잠금(Polar 라이선스 키)
 - [x] 자동 E2E 테스트 (`tools/e2e.py`): 실제 크롬에 설치 → 10단계 녹화 → 내보내기 → 11개 검사 전부 통과
-- [x] 랜딩페이지·개인정보처리방침·약관·공개 빌드로그 배포 (getowndemo.netlify.app). 홈 데모는 OwnDemo로 직접 녹화
+- [x] 랜딩페이지·개인정보처리방침·약관·공개 빌드로그 배포 (getowndemo.netlify.app → owndemo.cloud). 홈 데모는 OwnDemo로 직접 녹화
 - [x] 스토어 이미지 7장 + 리스팅 문구 (`docs/STORE_LISTING.md`)
 - [x] GitHub 저장소 연결 (`leedongg2/owndemo`, 공개)
 - [x] Polar 온보딩 2단계 완료 · 상품/라이선스 키/결제 링크 생성 · 조직 ID를 `config.js`에 반영 (E2E 11개 다시 통과)
 - [x] 지원 메일함 Worker + D1 배포 (도메인 연결만 남음)
-- [ ] 파트너: owndemo.cloud 구매 → 내가 메일 라우팅·사이트 연결
-- [ ] Polar 심사 체크리스트 남은 것: 소유자 본인확인 · 정산 계좌 (소유자 본인) · 지원 이메일 인증 (도메인 후, 코드는 내가 메일함에서 읽음) · 웹사이트 인증(선택)
+- [x] owndemo.cloud 구매(파트너, 가비아) · Cloudflare 영역 생성 · 라우팅 규칙·DMARC·사이트 Worker(owndemo-site) 미리 설정 · 사이트·확장·문서 주소를 owndemo.cloud로 교체
+- [ ] 네임서버 변경(파트너, 가비아 소유자 인증) → 영역 활성화 → 메일 라우팅 켜기 · 발신 도메인 등록 · 수신·발신 실제 테스트 · 사이트 재배포
+- [x] Polar 정산 계좌 연결 (파트너) · [ ] 본인확인 진행 중 (파트너)
+- [ ] Polar 지원 이메일 인증 (활성화 후, 코드는 내가 메일함에서 읽음) · 웹사이트 인증(선택) · 심사 제출은 파트너에게 확인 후
 - [ ] 크롬 웹스토어 개발자 등록 (파트너) → v0.1.1 → Polar 승인 확인 → 스토어 제출 → 심사(보통 며칠, 최대 몇 주)
 - [ ] 출시 후: 매일 출근 예약 작업, 주 1회 채팅 보고
 
