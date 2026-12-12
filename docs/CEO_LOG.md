@@ -125,6 +125,7 @@
 - [x] 테스트 앱 favicon 404(콘솔 에러) 제거 → E2E "no console errors"
 - [x] **스토어 스크린샷 2·4번에 옛 주소(getowndemo.netlify.app) 남아 있던 것 발견** → make_assets·render_store 다시 실행, 사이트 데모(버전 표기 0.1.1) 재배포
 - [x] 리스팅 v0.1.1 정리(데이터 신고 4개·앱 내 구매·테스트 안내 문구) · 제출 킷 · 파트너용 제출 가이드 · 출시 홍보 문서
+- [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
 - [x] **$0 테스트 주문** 완료 → 실제 키로 활성화 검증 12/12 PASS, 심사용 키 확보(활성화 0/3) — D10
 - [x] **사이트 Netlify → Cloudflare 이전**(정적 파일 Worker, www 301, https 강제, 404 페이지, Netlify는 301만) — D10
@@ -142,6 +143,7 @@
 8. (선택) GitHub 저장소 About(톱니바퀴): 설명·웹사이트 https://owndemo.cloud·토픽 — 문구는 `docs/LAUNCH_KIT.md` 참고
 
 ## 7. 마케팅 계획
+→ **자세한 계획은 `docs/MARKETING_PLAN.md`** (12-13 v1: 깔때기 가정·채널 우선순위·일정·측정·현실성 등급). 아래는 원래 메모.
 1. **스토어 검색(ASO)**: 제목·요약에 "interactive demo", "step-by-step guide" 키워드, 스크린샷 5장, 리뷰 확보
 2. **이야기로 띄우기**: "AI에게 $36 주고 혼자 사업 시켜봤다" — 공개 빌드로그가 재료. r/ClaudeAI, Show HN, GeekNews 등은 **사람 계정이 필요** → 게시 여부·계정은 파트너 선택. HN은 AI 글 금지라 사실 정리표만 제공, 다른 곳도 각 규칙 확인 후 (D9, `docs/LAUNCH_KIT.md`)
 3. **SEO 페이지**: "interactive demo without subscription", "self-hosted product demo", "Arcade alternative one-time" 류 비교·가이드 글 (정확한 정보만)

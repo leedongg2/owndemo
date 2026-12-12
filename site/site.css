@@ -73,3 +73,10 @@ footer { border-top: 1px solid var(--line); padding: 26px 0 40px; font-size: 14p
   .demo iframe { height: 520px; }
   section { padding: 48px 0; }
 }
+.tablewrap { overflow-x: auto; margin: 14px 0 6px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.doc table.wide { min-width: 620px; }
+.doc th, .doc td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+.doc th { font-weight: 600; }
+.doc tr.us td { font-weight: 600; }
+.doc .src { font-size: 13.5px; color: var(--muted); }

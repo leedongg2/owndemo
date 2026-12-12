@@ -46,6 +46,6 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
 1. 스토어 승인 직후: 사이트의 설치 버튼을 스토어 주소로 교체, 빌드 로그 갱신.
-2. 비교 페이지 (owndemo.cloud): "Scribe alternative", "Arcade alternative" 같은 검색어를 노린 정직한 비교 — 가격은 게시 당일 다시 확인하고 출처·날짜를 적음.
+2. ~~비교 페이지~~ ✅ https://owndemo.cloud/compare (12-13 게시, 가격 출처·날짜 표기). 가격이 바뀌면 고칠 것.
 3. GitHub 저장소 소개·토픽 정리 (chrome-extension, interactive-demo, product-demo, step-by-step-guide).
 4. 웹스토어 리스팅 문구는 키워드 스팸 정책 안에서만 손봄.
