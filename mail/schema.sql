@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS inbox (
   raw_size INTEGER,
   truncated INTEGER NOT NULL DEFAULT 0,
   raw BLOB,
+  auth TEXT,
   status TEXT NOT NULL DEFAULT 'new',
   note TEXT
 );

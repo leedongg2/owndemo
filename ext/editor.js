@@ -719,4 +719,5 @@ window.__od = {
   state: () => ({ guide, steps: steps.map(({ image, ...rest }) => rest), pro }),
   noteExport,
   showRatePrompt,
+  embedSnippet,
 };

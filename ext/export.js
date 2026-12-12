@@ -7,9 +7,37 @@ const DEFAULT_ACCENT = '#6D5DFC';
 export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const LS = String.fromCharCode(0x2028);
-const PS = String.fromCharCode(0x2029);
-const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').split(LS).join('\\u2028').split(PS).join('\\u2029');
+// JSON for an inline <script>: "<" can't close the tag, and everything outside ASCII is escaped too,
+// so the script's bytes (and its CSP hash) are the same whatever charset a web host declares.
+const safeJson = (v) =>
+  JSON.stringify(v).replace(/[<\u007f-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+// Text from recorded pages goes into Markdown as plain text: no raw HTML, links, images or formatting.
+const mdText = (s) => String(s == null ? '' : s).replace(/</g, '&lt;').replace(/([\\`*_[\]])/g, '\\$1');
+// Descriptions are the user's own words: Markdown formatting is kept, raw HTML is not.
+const mdNote = (s) => String(s == null ? '' : s).replace(/</g, '&lt;');
+
+// Page address as it appears in exports: scheme, host and path. Query strings and fragments often
+// carry tokens (password resets, sign-in codes, session IDs), so they never leave the browser.
+export function publicUrl(u) {
+  try {
+    const x = new URL(u);
+    if (x.protocol !== 'http:' && x.protocol !== 'https:') return '';
+    return x.origin + x.pathname;
+  } catch {
+    return '';
+  }
+}
+
+async function sha256Base64(text) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  let s = '';
+  for (const b of d) s += String.fromCharCode(b);
+  return btoa(s);
+}
+
+// Exported files run nothing but their own player and load nothing from the network.
+const CSP_BASE = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
 
 export const slug = (s) =>
   (s || 'demo')
@@ -172,17 +200,20 @@ export async function buildDemoHTML(guide, steps, opts) {
       y: step.hotspot && !step.hideHotspot ? +step.hotspot.y.toFixed(4) : null,
       t: step.title || '',
       d: step.description || '',
-      u: step.url || '',
+      u: publicUrl(step.url),
     })),
   };
   const badge = e.badge
     ? `<a class="badge" href="${esc(badgeHref('demo'))}" target="_blank" rel="noopener">Made with OwnDemo</a>`
     : '';
   const cta = e.cta ? `<a class="btn p" id="cta" href="${esc(e.cta.url)}" target="_blank" rel="noopener" style="display:none">${esc(e.cta.label)}</a>` : '';
+  const js = demoScript(data);
+  const csp = `${CSP_BASE}; script-src 'sha256-${await sha256Base64(js)}'`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="OwnDemo ${esc(CONFIG.VERSION)}">
 <title>${esc(guide.title || 'Interactive demo')}</title>
@@ -236,7 +267,15 @@ body{padding:12px}
 </div>
 <div class="foot"><div class="bar"><div id="prog"></div></div>${badge}</div>
 </div>
-<script>
+<script>${js}</script>
+</body>
+</html>`;
+}
+
+// The demo player. Its exact text is hashed into the file's Content-Security-Policy, so it must be
+// inserted unchanged; safeJson keeps it ASCII-only.
+function demoScript(data) {
+  return `
 (function(){
 var S=${safeJson(data)};
 var i=0,$=function(id){return document.getElementById(id)};
@@ -281,25 +320,27 @@ od.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefa
 if(window.ResizeObserver)new ResizeObserver(place).observe(stage);else window.addEventListener("resize",place);
 show(0);
 })();
-</script>
-</body>
-</html>`;
+`;
 }
 
 export async function buildGuideHTML(guide, steps, opts) {
   const e = effective(opts);
   const items = await prepare(steps, e, true);
   const rows = items
-    .map(({ step, src, w, h }, idx) => `<section class="step">
-<div class="h"><div class="num">${idx + 1}</div><div><div class="t">${esc(step.title)}</div>${step.description ? `<div class="d">${esc(step.description)}</div>` : ''}${step.url ? `<div class="u">${esc(step.url)}</div>` : ''}</div></div>
+    .map(({ step, src, w, h }, idx) => {
+      const url = publicUrl(step.url);
+      return `<section class="step">
+<div class="h"><div class="num">${idx + 1}</div><div><div class="t">${esc(step.title)}</div>${step.description ? `<div class="d">${esc(step.description)}</div>` : ''}${url ? `<div class="u">${esc(url)}</div>` : ''}</div></div>
 <img src="${src}" width="${w}" height="${h}" alt="Step ${idx + 1}: ${esc(step.title)}">
-</section>`)
+</section>`;
+    })
     .join('\n');
   const foot = e.badge ? `<div class="foot">Made with <a href="${esc(badgeHref('guide'))}">OwnDemo</a></div>` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP_BASE}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="OwnDemo ${esc(CONFIG.VERSION)}">
 <title>${esc(guide.title || 'Step-by-step guide')}</title>
@@ -335,13 +376,13 @@ ${foot}
 export async function buildMarkdownZip(guide, steps, opts) {
   const e = effective(opts);
   const items = await prepare(steps, e, true);
-  const lines = [`# ${guide.title || 'Step-by-step guide'}`, '', `${items.length} steps`, ''];
+  const lines = [`# ${mdText(guide.title || 'Step-by-step guide')}`, '', `${items.length} steps`, ''];
   const files = [];
   items.forEach(({ step, blob }, idx) => {
     const n = String(idx + 1).padStart(2, '0');
     const name = `images/step-${n}.webp`;
-    lines.push(`## ${idx + 1}. ${step.title}`, '');
-    if (step.description) lines.push(step.description, '');
+    lines.push(`## ${idx + 1}. ${mdText(step.title)}`, '');
+    if (step.description) lines.push(mdNote(step.description), '');
     lines.push(`![Step ${idx + 1}](${name})`, '');
     files.push({ name, data: blob });
   });
@@ -363,7 +404,9 @@ export async function buildClipboardHTML(guide, steps, opts) {
   return { html, text };
 }
 
+// The iframe is sandboxed: the demo runs in its own opaque origin, so it can't touch the host page's
+// cookies or storage, and its links still open normally in a new tab.
 export function embedSnippet(filename) {
-  return `<iframe src="${filename}" title="Interactive demo" loading="lazy" data-owndemo style="width:100%;height:640px;border:0"></iframe>
-<script>addEventListener("message",function(e){if(e.data&&e.data.type==="owndemo:height"){document.querySelectorAll("iframe[data-owndemo]").forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.h+"px"})}});</script>`;
+  return `<iframe src="${esc(filename)}" title="Interactive demo" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" data-owndemo style="width:100%;height:640px;border:0"></iframe>
+<script>addEventListener("message",function(e){var d=e.data,h=d&&d.type==="owndemo:height"&&+d.h;if(h>0&&h<20000)document.querySelectorAll("iframe[data-owndemo]").forEach(function(f){if(f.contentWindow===e.source)f.style.height=h+"px"})});</script>`;
 }

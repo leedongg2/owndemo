@@ -6,6 +6,46 @@ const MAX_IMAGE_WIDTH = 1920;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Keep stored data (license key, settings) out of reach of content scripts, which run inside web
+// pages. Content scripts get the one setting they need by asking here ('od-hello').
+try {
+  const p = chrome.storage.local.setAccessLevel && chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+  if (p && p.catch) p.catch(() => {});
+} catch {}
+
+// Chrome's guidance: treat messages from content scripts as possibly forged by the page. Only
+// OwnDemo's own pages (popup, editor, settings) may start, stop or discard a recording.
+const EXT_ORIGIN = new URL(chrome.runtime.getURL('')).origin;
+function fromExtensionPage(sender) {
+  if (!sender || sender.id !== chrome.runtime.id) return false;
+  if (sender.origin) return sender.origin === EXT_ORIGIN;
+  return typeof sender.url === 'string' && sender.url.startsWith(EXT_ORIGIN + '/');
+}
+const PAGE_MESSAGES = new Set(['od-step', 'od-input', 'od-hello']);
+
+// Shape-check what a content script sends before it is stored.
+const str = (v, max) => (typeof v === 'string' ? v : '').slice(0, max);
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const box = (r) => (r && typeof r === 'object' ? { x: num(r.x), y: num(r.y), w: num(r.w), h: num(r.h) } : null);
+const boxes = (a, max, typed) =>
+  Array.isArray(a)
+    ? a.slice(0, max).map((r) => (typed ? { ...box(r), type: str(r && r.type, 12) } : box(r)))
+    : [];
+function cleanPageMessage(msg) {
+  const vp = msg.viewport && typeof msg.viewport === 'object' ? msg.viewport : {};
+  return {
+    titleText: str(msg.titleText, 300) || 'Click here',
+    point: msg.point && typeof msg.point === 'object' ? { x: num(msg.point.x), y: num(msg.point.y) } : null,
+    rect: box(msg.rect),
+    viewport: { w: Math.max(1, num(vp.w)), h: Math.max(1, num(vp.h)), dpr: num(vp.dpr) || 1 },
+    sensitive: boxes(msg.sensitive, 300, true),
+    passwords: boxes(msg.passwords, 100, false),
+    url: str(msg.url, 4096),
+    pageTitle: str(msg.pageTitle, 300),
+    sig: str(msg.sig, 600) || null,
+  };
+}
+
 async function getState() {
   const r = await chrome.storage.session.get(STATE_KEY);
   return r[STATE_KEY] || null;
@@ -227,9 +267,13 @@ export async function discardRecording() {
   return { ok: true };
 }
 
-async function handleClick(msg, sender) {
+// Steps come only from the content script in the top frame of the tab being recorded.
+const fromRecordedTab = (sender, st) => !!(st && st.recording && sender.tab && sender.tab.id === st.tabId && sender.frameId === 0);
+
+async function handleClick(raw, sender) {
   const st = await getState();
-  if (!st || !st.recording || !sender.tab || sender.tab.id !== st.tabId) return { ok: false };
+  if (!fromRecordedTab(sender, st)) return { ok: false };
+  const msg = cleanPageMessage(raw);
   return enqueue(() =>
     addCapturedStep(sender.tab.windowId, {
       kind: 'click',
@@ -246,9 +290,10 @@ async function handleClick(msg, sender) {
   );
 }
 
-async function handleInput(msg, sender) {
+async function handleInput(raw, sender) {
   const st = await getState();
-  if (!st || !st.recording || !sender.tab || sender.tab.id !== st.tabId) return { ok: false };
+  if (!fromRecordedTab(sender, st)) return { ok: false };
+  const msg = cleanPageMessage(raw);
   return enqueue(async () => {
     const cur = await getState();
     if (!cur || !cur.recording) return { ok: false };
@@ -278,8 +323,13 @@ async function handleInput(msg, sender) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  const type = msg && msg.type;
+  if (!fromExtensionPage(sender) && !PAGE_MESSAGES.has(type)) {
+    sendResponse({ ok: false, error: 'not allowed' });
+    return false;
+  }
   (async () => {
-    switch (msg && msg.type) {
+    switch (type) {
       case 'od-start':
         return startRecording(msg.tabId);
       case 'od-stop':
@@ -294,7 +344,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return handleInput(msg, sender);
       case 'od-hello': {
         const st = await getState();
-        return { recording: !!(st && st.recording && sender.tab && sender.tab.id === st.tabId) };
+        const settings = (await chrome.storage.local.get('od-settings'))['od-settings'] || {};
+        return { recording: !!(st && st.recording && sender.tab && sender.tab.id === st.tabId), maskTyped: !!settings.maskTyped };
       }
       default:
         return undefined;

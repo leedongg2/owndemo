@@ -48,6 +48,9 @@ def asset_hash(p):
 
 
 def manifest():
+    import site_csp  # refuse to deploy pages whose inline scripts the CSP in _headers doesn't allow
+    if site_csp.current() != site_csp.policy():
+        sys.exit("site/_headers CSP is out of date: run python3 tools/site_csp.py")
     man, by_hash = {}, {}
     for path, p in files():
         h = asset_hash(p)
@@ -127,9 +130,12 @@ def verify():
         want = 404 if path == "/404.html" else 200
         same = body == p.read_bytes()
         nosniff = hdrs.get("X-Content-Type-Options") == "nosniff"
-        good = status == want and same and nosniff
+        secure = True
+        if path.endswith(".html") and status == 200:
+            secure = bool(hdrs.get("Content-Security-Policy")) and "max-age=" in (hdrs.get("Strict-Transport-Security") or "")
+        good = status == want and same and nosniff and secure
         ok &= good
-        print(f"{'PASS' if good else 'FAIL'} {url}  {status} {hdrs.get('Content-Type')}  same={same} nosniff={nosniff}")
+        print(f"{'PASS' if good else 'FAIL'} {url}  {status} {hdrs.get('Content-Type')}  same={same} nosniff={nosniff} csp+hsts={secure}")
     sys.exit(0 if ok else 1)
 
 

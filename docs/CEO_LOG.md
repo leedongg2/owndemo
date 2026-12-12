@@ -1,7 +1,7 @@
 # OwnDemo — CEO 일지 & 운영 문서
 
 > 이 문서는 Claude(대표)가 혼자 운영하는 사업의 기준 문서다. 매 세션·예약 실행은 이 파일부터 읽고 시작한다.
-> 마지막 갱신: 2026-12-13 (Day 1, 새벽 — Polar 승인·메일함 가동·v0.1.1 대기)
+> 마지막 갱신: 2026-12-13 03시 (Day 1, 새벽 — 보안 점검 D13 · 확장 v0.1.5 · 웹스토어 개발자 계정 승인 대기)
 
 ## 1. 계약 조건 (파트너와 합의)
 - 예산 상한: **₩50,000** (≈ $37, 1달러≈₩1,350 가정). 이 안에서만 지출.
@@ -96,7 +96,22 @@
 - **Lighthouse**: 홈 성능 99 · 접근성 100 · 권장사항 100 · SEO 100, /compare 전부 100. 유일한 실제 문제 = 홈 비교표의 행 머리글이 `<td>`였던 것 → `<th scope="row">`로(화면낭독기). 가격 범위도 확인한 값으로 "$22–50". 압축 꺼짐(약 76KB)은 D10의 알려진 대가.
 - **평가 요청(v0.1.4, `ext/rate.js`)**: 3번째 내보내기 성공 뒤 한 번만, 웹스토어 설치(installType normal)에만, 보상 없음. 리뷰 링크는 공식 문서대로 항목 주소 + `/reviews`, ID는 `chrome.runtime.id`라 스토어 ID를 미리 몰라도 됨. `getSelf()`는 권한 추가 없이 쓰여서 새 권한 경고 없음. e2e 3개 추가 → 14/14.
 - **출시 스위치 `tools/go_live.py`**: 스토어 주소 하나로 버튼 5개 교체(메뉴·히어로·무료 카드 → 스토어, Pro → Polar 결제, 비교 페이지 CTA). 가짜 주소로 리허설 → 되돌림 → `--check` 통과.
-- 확장 버전 0.1.4 → 제출 킷 `cws-kit-0.1.4.zip`(이전 킷 대체).
+- 확장 버전 0.1.4 → 제출 킷 `cws-kit-0.1.4.zip`(이전 킷 대체). → (03시) D13 보안 점검으로 **0.1.5 / `cws-kit-0.1.5.zip`이 최신**.
+
+### D13. 보안 점검 (2026-12-13 03시 KST, 파트너 요청 "보안도 신경써")
+- **범위**: 확장 코드 전체 · 내보낸 파일 · 사이트와 응답 헤더 · 메일 Worker · Cloudflare 영역·DNS · 저장소 전체 기록(13커밋) · 의존성.
+- **원래 괜찮던 것**: 페이지 문구는 textContent/esc로만 화면에 들어감, 진짜 클릭(isTrusted)만 기록, 미리보기는 샌드박스 페이지, CTA는 http(s)만, Cloudflare 계정 2단계 인증 켜짐·멤버 1명, 두 Worker 모두 workers.dev·미리보기 주소 꺼짐, 메일 Worker는 웹 요청에 404, npm audit 0건, 도메인 이전 잠금(clientTransferProhibited) 켜짐(RDAP 확인), 저장소 전체 기록에 토큰·키·계정 ID·파트너 정보 0건.
+- **고친 것 (확장 v0.1.5)**, 심각한 순:
+  1. **내보낸 파일에 페이지 주소가 통째로** 들어감 → `?session=…#access_token=…` 같은 토큰이 공개 데모 데이터에 남고, 가이드 HTML엔 화면에도 찍힘. 이제 사이트+경로만(`publicUrl`). e2e: 녹화 원본엔 비밀값 있음 → 내보낸 3종엔 0건.
+  2. **Markdown 내보내기에 페이지 문구 그대로** → `<img onerror>`·`[x](javascript:)`가 README를 렌더하는 사이트에서 살아날 수 있었음 → `mdText`로 무력화.
+  3. **내보낸 데모 자체 방어**: 파일 안 CSP가 자기 플레이어 1개만 SHA-256 해시로 허용, 네트워크 0. 가이드는 스크립트 0. e2e로 스크립트를 몰래 끼워 넣어도 브라우저가 거부하고 데모는 정상 작동 확인. 플레이어는 ASCII만 써서 웹호스트가 문자셋을 잘못 붙여도 해시 유지. 임베드 코드는 sandbox iframe(데모가 고객 사이트 쿠키·저장소에 못 닿음), 높이 값 숫자 검증.
+  4. **웹페이지 쪽(콘텐츠 스크립트) 권한 과다**: Chrome 공식 'Stay secure'는 콘텐츠 스크립트 메시지를 페이지가 위조할 수 있다고 보라고 함. 기존엔 아무 탭 ID로 녹화 시작 요청 가능 + 저장된 라이선스 키 읽기 가능 → 시작·중지·폐기는 확장 페이지만, 페이지 데이터는 형태 검사(`cleanPageMessage`), `storage.local`은 TRUSTED_CONTEXTS(콘텐츠 스크립트는 `od-hello`로 설정만 받음). e2e로 둘 다 거부되는 것 확인.
+  5. 미리보기 샌드박스는 부모 창·확장 출처의 메시지 1회만, 확장 페이지 CSP 명시, `package.py`가 CSP 완화·eval·원격 스크립트·웹에 노출되는 manifest 키·토큰을 BLOCK.
+- **사이트**: HSTS 1년(includeSubDomains), CSP(인라인 스크립트는 해시), X-Frame-Options, Permissions-Policy, COOP, 홈 데모 iframe sandbox, `/.well-known/security.txt`(2027-12-01 만료 — 갱신할 것), 루트 `SECURITY.md`. `tools/site_csp.py`가 데모 해시를 맞추고 배포는 낡은 CSP를 거부, verify가 전 페이지 CSP+HSTS 확인. 실제 크롬(라이브)에서 CSP 오류 0, 데모 작동, iframe 높이 자동 조정. 개인정보처리방침·FAQ에 "주소는 사이트+경로만, 내보낸 파일은 인터넷에서 아무것도 못 불러옴, 임베드는 샌드박스" 추가(사실 추가라 승인 대상 아님).
+- **메일**: 정해진 11개 주소(support·security·privacy·hello·contact·info·billing·sales·legal·postmaster·abuse) 외에는 SMTP 단계에서 거절(보낸 사람에게 반송). Cloudflare가 붙이는 **첫 번째** Authentication-Results만 읽어 `auth` 칸에 저장(뒤에 끼운 가짜 헤더 무시 — Cloudflare 공식 문서 지침). 원문 저장 상한 하루 50MB·전체 300MB(넘으면 본문 텍스트만). 순서: D1에 `auth` 칸 추가 → Worker 배포(SHA-256 확인). 기존 Polar 메일 2통 = `dmarc=pass(notifications.polar.sh)`.
+- **영역**: 최소 TLS 1.0 → **1.2**. DMARC `p=none` → **`p=reject`**(남이 @owndemo.cloud로 사칭 메일 못 보냄). 근거: Polar 영수증은 From이 `owndemo@notifications.polar.sh`(우리 도메인 아님, D1 원문 헤더로 확인), Cloudflare 발신은 SPF·DKIM 정렬을 보장(공식 문서), Cloudflare가 새로 만들 때 기본값도 reject. 공개 DNS(DoH)에서 반영 확인.
+- **검증 숫자**: e2e 28/28(보안 14 추가) · 메일 테스트 35/35(보안 11 추가) · 실서버 라이선스 12/12(새 CSP에서도 api.polar.sh만 통신) · 사이트 15파일 verify PASS · package BLOCK 0 · `tools/secret_scan.py` 0건.
+- **파트너 선택 작업(급하지 않음)**: 구글(웹스토어)·Polar 로그인 메일·GitHub·가비아 계정의 2단계 인증 확인 — 실제 공격면은 코드보다 계정. DNSSEC는 가비아에 DS 레코드 등록이 필요해서 보류(우선순위 낮음). GitHub 비공개 취약점 신고 켜기는 선택.
 
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
@@ -141,6 +156,7 @@
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
 - [x] (02:3x) Lighthouse 점검·표 머리글 수정 · 평가 요청 v0.1.4 · 출시 스위치 — D12
+- [x] (03시) **보안 점검** — 내보내기 주소 토큰 누출·Markdown 주입 수정, 데모 CSP·샌드박스 임베드, 콘텐츠 스크립트 권한 축소, 사이트 보안 헤더·security.txt, 메일 주소 제한·인증 결과 저장, TLS 1.2·DMARC reject → 확장 **v0.1.5**, 제출 킷 `cws-kit-0.1.5.zip`(0.1.4 대체) — D13
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
 - [x] **$0 테스트 주문** 완료 → 실제 키로 활성화 검증 12/12 PASS, 심사용 키 확보(활성화 0/3) — D10
 - [x] **사이트 Netlify → Cloudflare 이전**(정적 파일 Worker, www 301, https 강제, 404 페이지, Netlify는 301만) — D10
@@ -156,6 +172,7 @@
 6. **Workers Paid 확인** — Cloudflare 결제 → 구독에서 이 계정(owndemo.cloud가 있는 계정)에 Workers Paid가 있는지. 없으면 고객 답장 메일 불가
 7. ~~$0 테스트 주문 승인~~ ✅ 완료 — 심사용 키는 채팅으로 전달
 8. (선택) GitHub 저장소 About(톱니바퀴): 설명·웹사이트 https://owndemo.cloud·토픽 — 문구는 `docs/LAUNCH_KIT.md` 참고
+9. (선택, 보안) 구글·Polar 로그인 메일·GitHub·가비아 계정 2단계 인증 확인 · (나중에) DNSSEC용 DS 레코드 가비아 등록 · GitHub 비공개 취약점 신고 켜기 — D13
 
 ## 7. 마케팅 계획
 → **자세한 계획은 `docs/MARKETING_PLAN.md`** (12-13 v1: 깔때기 가정·채널 우선순위·일정·측정·현실성 등급). 아래는 원래 메모.

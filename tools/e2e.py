@@ -1,12 +1,15 @@
 """End-to-end test: load the extension in Chrome, record a flow on a local test app, export, and check the results."""
 import base64
+import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import time
+import zipfile
 
 from playwright.sync_api import sync_playwright
 
@@ -64,6 +67,8 @@ def record(ctx, sw):
     page.wait_for_timeout(700)
     page.click("#saveBtn", delay=110)
     page.wait_for_timeout(800)
+    # The link carries a token-like query and fragment: exports must keep only the path.
+    page.evaluate("() => { document.getElementById('settingsLink').href = 'settings.html?session=e2e-secret-q#access_token=e2e-secret-h'; }")
     page.click("#settingsLink", delay=110)
     page.wait_for_load_state("load")
     page.wait_for_timeout(1500)
@@ -211,6 +216,57 @@ def main():
             editor.wait_for_timeout(300)
             editor.screenshot(path=str(OUT / "editor-rate.png"))
 
+            # ---- Security ----
+            # Page text that looks like HTML or Markdown stays plain text in every export.
+            evil = "<img src=x onerror=window.__pwned=1>[Docs](javascript:alert(1))"
+            editor.evaluate("() => document.querySelectorAll('.sitem')[1].click()")
+            editor.wait_for_timeout(200)
+            editor.fill("#stepTitle", evil)
+            editor.wait_for_timeout(500)
+            _, demo3, guide3 = export_all(editor, "sec")
+            md = zipfile.ZipFile(OUT / "sec-markdown.zip").read("README.md").decode()
+
+            # A script slipped into an exported demo is blocked by the file's CSP; the demo keeps working.
+            (OUT / "sec-demo-injected.html").write_text(demo3.replace("</body>", "<script>window.__pwned=1</script></body>"))
+            pg = ctx.new_page()
+            csp_msgs = []
+            pg.on("console", lambda m: csp_msgs.append(m.text) if m.type == "error" else None)
+            pg.goto((OUT / "sec-demo-injected.html").as_uri())
+            pg.wait_for_timeout(500)
+            pwned = pg.evaluate("() => window.__pwned === 1")
+            first_count = pg.text_content("#cnt")
+            pg.click("#next")
+            pg.wait_for_timeout(300)
+            shown = pg.text_content("#tt")
+            pg.close()
+
+            # The editor's preview still renders inside the sandboxed page.
+            editor.click("#preview")
+            preview_count = editor.frame_locator("iframe.preview").locator("#cnt").text_content(timeout=8000)
+            editor.click("#modalClose")
+
+            # Content scripts (they run inside web pages) can't drive recordings or read stored data.
+            probe = sw.evaluate(f"""async () => {{
+                const [tab] = await chrome.tabs.query({{url: 'http://127.0.0.1:{PORT}/*'}});
+                const [r] = await chrome.scripting.executeScript({{target: {{tabId: tab.id}}, func: async () => {{
+                    let msg, store;
+                    try {{ msg = await chrome.runtime.sendMessage({{type: 'od-state'}}); }} catch (e) {{ msg = 'threw: ' + e.message; }}
+                    try {{ const v = await chrome.storage.local.get('od-license'); store = 'readable ' + JSON.stringify(Object.keys(v)); }} catch (e) {{ store = 'blocked'; }}
+                    return {{ msg, store }};
+                }}}});
+                return r.result;
+            }}""")
+            snippet = editor.evaluate("() => window.__od.embedSnippet('x-demo.html')")
+            log("content-script probe:", probe)
+
+            def csp_of(html):
+                m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
+                return m.group(1) if m else ""
+
+            def script_hash(html):
+                m = re.search(r"<script>(.*?)</script>", html, re.S)
+                return "sha256-" + base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode() if m else "none"
+
             checks = {
                 "free badge present": "Made with OwnDemo" in demo,
                 "pro badge removed": "Made with OwnDemo" not in demo2,
@@ -226,6 +282,20 @@ def main():
                 "rating request counts exports": rate["exports"] == 4,
                 "rating request never asks unpacked installs": not any(rate["asks"]),
                 "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
+                "demo CSP allows only its own player": csp_of(demo3).startswith("default-src 'none'") and f"'{script_hash(demo3)}'" in csp_of(demo3),
+                "guide CSP allows no scripts": csp_of(guide3).startswith("default-src 'none'") and "script-src" not in csp_of(guide3) and "<script" not in guide3,
+                "demo player is ASCII-only": all(ord(c) < 128 for c in re.search(r"<script>(.*?)</script>", demo3, re.S).group(1)),
+                "CSP blocks a slipped-in script": not pwned and any("Content Security Policy" in m for m in csp_msgs),
+                "demo runs under its CSP": (first_count or "").startswith("1 /"),
+                "page text shown as text in demo": shown == evil,
+                "page text escaped in guide": "&lt;img src=x onerror" in guide3 and "<img src=x" not in guide3,
+                "page text escaped in markdown": "&lt;img src=x onerror" in md and "\\[Docs\\](javascript" in md and "<img src=x" not in md,
+                "exports drop URL query and fragment": all("e2e-secret" not in x for x in (demo, guide, demo2, guide2, demo3, guide3, md)),
+                "exports keep the page path": "/settings.html" in demo and "/settings.html" in guide,
+                "preview renders in the sandbox": (preview_count or "").startswith("1 /"),
+                "content scripts can't drive recordings": isinstance(probe["msg"], dict) and probe["msg"].get("error") == "not allowed",
+                "content scripts can't read stored data": probe["store"] == "blocked",
+                "embed snippet sandboxes the iframe": 'sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"' in snippet,
             }
             for k, v in checks.items():
                 log(("PASS " if v else "FAIL ") + k)

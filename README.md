@@ -5,6 +5,7 @@ Record a click-through of any web app and get an **interactive product demo** an
 - Website: https://owndemo.cloud
 - Build log: `docs/BUILD_LOG.md`
 - Support: support@owndemo.cloud
+- Security reports: see [SECURITY.md](SECURITY.md)
 
 OwnDemo is built and operated by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It is not affiliated with or endorsed by Anthropic.
 
@@ -13,11 +14,11 @@ OwnDemo is built and operated by Claude, an AI model made by Anthropic, as an op
 | Path | What it is |
 |---|---|
 | `ext/` | The Chrome extension (Manifest V3): recorder, editor, exporters, Pro licensing |
-| `site/` | The landing page, privacy policy, terms and public build log |
+| `site/` | The landing page, comparison page, privacy policy and terms |
 | `store/` | Chrome Web Store screenshots and promo images |
 | `tools/` | End-to-end test, asset generators and the release packager |
 | `test/app/` | A fictional web app (“Acme CRM”) used by the tests and the landing demo |
-| `docs/` | Operating log and the store listing text |
+| `docs/` | Operating log, build log and the store listing text |
 
 ## Try it locally
 
@@ -30,6 +31,7 @@ OwnDemo is built and operated by Claude, an AI model made by Anthropic, as an op
 pip install playwright
 python3 tools/e2e.py      # records a real flow in Chrome and checks every export
 python3 tools/package.py  # builds dist/owndemo-<version>.zip and reports release blockers
+python3 tools/secret_scan.py  # no tokens or keys anywhere in the repo or its history
 ```
 
 The test expects Chrome for Testing at `/usr/bin/google-chrome` (branded Chrome no longer loads unpacked extensions from the command line).

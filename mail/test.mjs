@@ -5,30 +5,32 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import PostalMime from 'postal-mime';
-import { ingest } from './worker.js';
+import worker, { ingest, authSummary, mailboxOf } from './worker.js';
 import { parseMail, decodeWords } from './mime.js';
 
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
 
-// Minimal stand-in for the D1 binding: prepare(sql).bind(...).run()
-const env = {
-  DB: {
-    prepare(sql) {
-      return {
-        bind(...args) {
-          return {
-            async run() {
-              const vals = args.map((v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v));
-              const r = db.prepare(sql).run(...vals);
-              return { success: true, meta: { last_row_id: Number(r.lastInsertRowid), changes: r.changes } };
-            },
-          };
-        },
-      };
-    },
+// Minimal stand-in for the D1 binding: prepare(sql).bind(...).run() / .first()
+const d1 = (database) => ({
+  prepare(sql) {
+    return {
+      bind(...args) {
+        const vals = args.map((v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v));
+        return {
+          async run() {
+            const r = database.prepare(sql).run(...vals);
+            return { success: true, meta: { last_row_id: Number(r.lastInsertRowid), changes: r.changes } };
+          },
+          async first() {
+            return database.prepare(sql).get(...vals) ?? null;
+          },
+        };
+      },
+    };
   },
-};
+});
+const env = { DB: d1(db) };
 
 const enc = (s) => (typeof s === 'string' ? new TextEncoder().encode(s) : s);
 
@@ -48,7 +50,7 @@ function message(raw, from = 'sender@example.com', to = 'support@owndemo.cloud',
       off += chunk;
     },
   });
-  return { from, to, headers, raw: stream, rawSize: bytes.length };
+  return { from, to, headers, raw: stream, rawSize: bytes.length, rejected: null, setReject(r) { this.rejected = r; } };
 }
 
 const b64 = (s) => Buffer.from(s).toString('base64').replace(/.{76}/g, '$&\r\n');
@@ -227,6 +229,43 @@ check('big attachment: raw truncated, text still read', big.truncated === 1 && b
 check('huge single part: truncated, text capped', hg.truncated === 1 && hg.raw_len === 1_900_000 && hg.text_body.length === 100_000 && hg.parse_error === 'raw truncated to storage cap');
 check('raw size recorded', hg.raw_size > 2_500_000);
 check('status defaults to new', rows.every((r) => r.status === 'new'));
+
+// ---- Security ----
+const cfAuth = 'Authentication-Results: mx.cloudflare.net; dkim=pass header.d=notifications.polar.sh header.s=resend header.b=X/ww0V2L;\r\n' +
+  ' dmarc=pass header.from=notifications.polar.sh policy.dmarc=reject; spf=pass (mx.cloudflare.net: domain of x@mail.polar.sh; designates 1.2.3.4) smtp.mailfrom=x@mail.notifications.polar.sh';
+const forgedLater = 'Authentication-Results: mx.cloudflare.net; dmarc=pass header.from=bank.example';
+const authed = [cfAuth, forgedLater, 'From: Polar <mail@notifications.polar.sh>', 'To: support@owndemo.cloud', 'Subject: Authed', '', 'hello', ''].join('\r\n');
+const forgedFirst = ['Authentication-Results: evil.example; dmarc=pass header.from=polar.sh', 'From: Polar <billing@polar.sh>', 'To: support@owndemo.cloud', 'Subject: Forged', '', 'pay here', ''].join('\r\n');
+const plain = 'From: a@example.com\r\nTo: support@owndemo.cloud\r\nSubject: Plain\r\n\r\nhi\r\n';
+
+const authedMsg = message(authed);
+await worker.email(authedMsg, env);
+await worker.email(message(forgedFirst), env);
+const spam = message('From: s@spam.example\r\nTo: jsmith@owndemo.cloud\r\nSubject: Spam\r\n\r\nbuy\r\n', 's@spam.example', 'jsmith@owndemo.cloud');
+await worker.email(spam, env);
+const tagged = message('From: t@example.com\r\nTo: support+bug@owndemo.cloud\r\nSubject: Tagged\r\n\r\nhi\r\n', 't@example.com', 'Support+Bug@OwnDemo.cloud');
+await worker.email(tagged, env);
+const sec = message('From: r@example.com\r\nTo: security@owndemo.cloud\r\nSubject: Vuln report\r\n\r\nhi\r\n', 'r@example.com', 'security@owndemo.cloud');
+await worker.email(sec, env);
+// Storage limit reached: raw dropped, text kept
+await ingest(message(plain.replace('Plain', 'Over limit')), env, { dayRaw: 1, totalRaw: 1 });
+// Older schema without the auth column still stores the message
+const oldDb = new DatabaseSync(':memory:');
+oldDb.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8').replace('  auth TEXT,\n', ''));
+await ingest(message(plain), { DB: d1(oldDb) });
+
+const one = (subject) => db.prepare('SELECT subject, auth, text_body, parse_error, length(raw) AS raw_len FROM inbox WHERE subject = ?').get(subject);
+check('auth: Cloudflare verdict read from the first field only', one('Authed').auth === 'dmarc=pass(notifications.polar.sh) dkim=pass(notifications.polar.sh) spf=pass(mail.notifications.polar.sh)');
+check('auth: look-alike first field marked unverified', one('Forged').auth === 'unverified');
+check('auth: none without a field', one('Over limit').auth === 'none');
+check('unknown mailbox refused, nothing stored', !!spam.rejected && !one('Spam'));
+check('known mailbox with +tag and capitals accepted', tagged.rejected === null && !!one('Tagged'));
+check('security@ accepted', sec.rejected === null && !!one('Vuln report'));
+check('support@ accepted through email()', authedMsg.rejected === null);
+check('storage limit: raw dropped, text kept', one('Over limit').raw_len === null && one('Over limit').text_body.trim() === 'hi' && /storage limit/.test(one('Over limit').parse_error));
+check('older schema still stores the message', oldDb.prepare('SELECT COUNT(*) AS n FROM inbox').get().n === 1);
+check('mailboxOf trims tags and case', mailboxOf(' Support+x@OwnDemo.cloud ') === 'support');
+check('authSummary ignores parenthesised semicolons', authSummary(enc(authed + '')).startsWith('dmarc=pass(notifications.polar.sh)'));
 
 // Differential check against postal-mime on the parseable samples
 const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();

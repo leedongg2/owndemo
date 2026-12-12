@@ -27,6 +27,24 @@ def main():
         if " " in f.read_text() or " " in f.read_text():
             problems.append(f"{f.name} contains a raw line-separator character")
 
+    # Security baseline (docs/CEO_LOG.md D13): strict CSP, no remote or dynamic code, no new
+    # surfaces reachable from web pages, no tokens or real license keys in the package.
+    csp = (manifest.get("content_security_policy") or {}).get("extension_pages", "")
+    script_src = csp.split("script-src", 1)[1].split(";", 1)[0] if "script-src" in csp else ""
+    if script_src.strip() != "'self'":
+        problems.append("extension_pages CSP missing or loosened (script-src must be 'self' only)")
+    for key in ("externally_connectable", "web_accessible_resources", "content_scripts"):
+        if key in manifest:
+            problems.append(f"manifest declares {key}: review the security impact before shipping")
+    for f in sorted(list(EXT.rglob("*.js")) + list(EXT.rglob("*.html"))):
+        text = f.read_text()
+        if re.search(r"\beval\s*\(|new\s+Function\s*\(|set(?:Timeout|Interval)\s*\(\s*['\"`]", text):
+            problems.append(f"{f.name}: dynamic code (eval, new Function or a string timer)")
+        if re.search(r"<script[^>]+src=[\"']?https?:", text, re.I):
+            problems.append(f"{f.name}: remote script")
+        if re.search(r"polar_(?:oat|at|pat|sk)_|OWNDEMO-(?!0{8})[0-9A-F]{8}-[0-9A-F]{4}", text):
+            problems.append(f"{f.name}: looks like a token or a real license key")
+
     DIST.mkdir(exist_ok=True)
     out = DIST / f"owndemo-{version}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

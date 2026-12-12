@@ -4,11 +4,13 @@
     window.__owndemo.active = true;
     return;
   }
-  const state = { active: true, maskTyped: false };
+  // Typed text stays hidden until the service worker says the user allows it (stored data is not
+  // readable from content scripts).
+  const state = { active: true, maskTyped: true };
   window.__owndemo = state;
 
-  chrome.storage.local.get('od-settings').then((r) => {
-    state.maskTyped = !!(r['od-settings'] && r['od-settings'].maskTyped);
+  chrome.runtime.sendMessage({ type: 'od-hello' }).then((r) => {
+    state.maskTyped = !(r && r.maskTyped === false);
   }).catch(() => {});
 
   const CLICKABLE = [
