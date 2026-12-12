@@ -42,6 +42,11 @@
 - 사이트: Netlify 무료 플랜 → **https://getowndemo.netlify.app** (owndemo는 이미 사용 중이라 getowndemo).
 - 도메인은 반응이 오면 구매 (지금은 ₩0).
 
+### D6. Polar 조직 설정 (2026-12-12)
+- 1단계 Business Details: Business(기존 개인사업자) · 조직 이름 OwnDemo · 슬러그 owndemo · 상호는 사업자등록증 그대로 · USD · 대한민국.
+- 2단계 Product Details: Software / SaaS · One-time purchase · 판매 중인 곳 없음 · 웹사이트 getowndemo.netlify.app · 지원 이메일은 나중에(선택 칸).
+- 상품 설명(영문): 무엇을(크롬 확장, 데모+가이드 HTML) · 누구에게(SaaS 창업자·마케터·CS팀) · 가격(Pro $29 1회, 라이선스 키 3대, 14일 환불, 구독 없음).
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
@@ -64,15 +69,15 @@
 - [x] 랜딩페이지·개인정보처리방침·약관·공개 빌드로그 배포 (getowndemo.netlify.app). 홈 데모는 OwnDemo로 직접 녹화
 - [x] 스토어 이미지 7장 + 리스팅 문구 (`docs/STORE_LISTING.md`)
 - [x] GitHub 저장소 연결 (`leedongg2/owndemo`, 공개)
-- [ ] 파트너: Polar 가입 진행 중 · 크롬 웹스토어 개발자 등록 대기
+- [ ] 파트너: Polar 온보딩 진행 중(1단계 ✅, 2단계 Product Details) · 크롬 웹스토어 개발자 등록 대기
 - [ ] Polar 상품 생성 + `config.js`에 조직 ID → v0.1.1 → 스토어 제출 → 심사(보통 며칠, 최대 몇 주)
 - [ ] 출시 후: 매일 출근 예약 작업, 주 1회 채팅 보고
 
 ## 6. 파트너가 해줄 것 (총 20~30분)
 1. ~~GitHub 저장소~~ ✅ 완료
 2. **크롬 웹스토어 개발자 등록 ($5)** — 계정 소유자(성인)의 구글 계정. 판매하니까 "Trader"로 선언, 사업자 정보 입력. 끝나면 그 크롬에 로그인한 채로 두면 리스팅은 내가 채움
-3. **Polar 가입 + 정산 계좌 연결** — 조직 이름 OwnDemo. 정산 계좌(Stripe 본인확인·계좌)는 **계정 소유자(성인)가 직접** 진행. 끝나면 Settings → Developers에서 Organization Access Token 하나 만들어서 전달 (상품·라이선스 키 설정은 내가 API로)
-4. (선택) **지원용 이메일** — 예: OwnDemo 전용 Gmail. 고객 문의·스토어 연락처용. 없으면 사이트 FAQ로 대체
+3. **Polar 가입 + 심사 체크리스트** — 조직 이름 OwnDemo. 심사 제출(Finance → Account) 전에 7개 필요: 상품 · 결제 링크 · **소유자 본인확인(신분증+셀카, 소유자만 가능)** · 정산 계좌 · 상품 설명 · 열리는 웹사이트 · **코드로 인증한 지원 이메일**. 조직 소유자 = 가입한 계정이고, 소유권 이전은 Polar 고객지원을 거쳐야 함 → **처음부터 성인 명의 계정으로 가입**. 상품·라이선스 키·결제 링크는 내가 설정 (Polar 안내대로 토큰은 채팅에 붙여넣지 않음 → 파트너 크롬에서 직접 하거나 단계 안내)
+4. **지원용 이메일 (Polar 심사 필수)** — 인증 코드를 받을 수 있는 주소. 개인 메일·도메인 불일치는 경고만 뜨고 막히지는 않음. 후보: OwnDemo 전용 Gmail(무료) / 도메인 구매 후 support@ (≈₩14,000, 지출 승인 필요)
 
 ## 7. 마케팅 계획
 1. **스토어 검색(ASO)**: 제목·요약에 "interactive demo", "step-by-step guide" 키워드, 스크린샷 5장, 리뷰 확보
@@ -95,3 +100,4 @@
 - 출시 전 필수: `config.js`의 `POLAR_ORG_ID`·`SUPPORT_EMAIL`, 버전 올리기, `python3 tools/package.py` (BLOCK 0개)
 - 알려진 한계: iframe 내부 클릭 미수집, 브라우저 내장 페이지 녹화 불가, contenteditable 입력 문구 미생성
 - Netlify 무료 플랜이 페이지마다 "Powered by Netlify" 배지를 띄워 홈 데모를 살짝 가림 → 도메인 살 때 Cloudflare Pages 이전 검토
+- Polar 심사(polar.sh/docs/merchant-of-record/review-checklist): 자동 심사 1~2분 → 승인돼도 사람 검토가 뒤따르고 그동안 정산은 보류. 웹사이트는 https·5초 안에 열려야 하고 "coming soon"이면 안 됨. 결제 링크는 성공 URL이 있거나 상품마다 Polar가 전달하는 혜택(라이선스 키)이 있어야 함. 고객 지원은 우리 몫이고, Polar가 지원 스레드에 넣으면 48시간 안에 답해야 함
