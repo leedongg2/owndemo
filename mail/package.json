@@ -1,0 +1,14 @@
+{
+  "name": "owndemo-mail",
+  "private": true,
+  "type": "module",
+  "description": "OwnDemo support inbox: Cloudflare Email Routing -> Worker -> D1",
+  "scripts": {
+    "build": "esbuild worker.js --bundle --format=esm --platform=neutral --target=es2022 --minify --outfile=../build/mail-worker.js",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postal-mime": "^4.2.1"
+  }
+}
