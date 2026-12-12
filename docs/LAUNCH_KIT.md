@@ -45,7 +45,7 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
-1. 스토어 승인 직후: 사이트 버튼 교체(무료 → 스토어 '크롬에 추가', Pro → Polar 결제), 내부 빌드 로그 갱신.
+1. 스토어 승인 직후: `python3 tools/go_live.py <스토어 주소>` → 사이트 배포(버튼 5개 교체), 내부 빌드 로그 갱신.
 2. ~~비교 페이지~~ ✅ https://owndemo.cloud/compare (12-13 게시, 가격 출처·날짜 표기). 가격이 바뀌면 고칠 것.
 3. GitHub 저장소 소개·토픽 정리 (chrome-extension, interactive-demo, product-demo, step-by-step-guide).
 4. 웹스토어 리스팅 문구는 키워드 스팸 정책 안에서만 손봄.

@@ -198,6 +198,19 @@ def main():
             state2, demo2, guide2 = export_all(editor, "pro")
             log("pro demo counter after clicks:", view_demo(ctx, "pro", clicks=len(steps)))
 
+            # Rating request: counts exports, never asks unpacked installs, links to the store page of this ID
+            rate = editor.evaluate("""async () => {
+                await chrome.storage.local.remove('od-rate');
+                const asks = [];
+                for (let i = 0; i < 4; i++) asks.push(await window.__od.noteExport());
+                const st = (await chrome.storage.local.get('od-rate'))['od-rate'];
+                window.__od.showRatePrompt();
+                const a = document.querySelector('.rate a');
+                return { asks, exports: st.exports, href: a && a.href, id: chrome.runtime.id };
+            }""")
+            editor.wait_for_timeout(300)
+            editor.screenshot(path=str(OUT / "editor-rate.png"))
+
             checks = {
                 "free badge present": "Made with OwnDemo" in demo,
                 "pro badge removed": "Made with OwnDemo" not in demo2,
@@ -210,6 +223,9 @@ def main():
                 "link click recorded": any(s["title"] == "Click “Settings”" for s in steps),
                 "start step scanned": bool(steps[0].get("sensitive")),
                 "markdown zip valid": __import__("zipfile").ZipFile(OUT / "free-markdown.zip").testzip() is None,
+                "rating request counts exports": rate["exports"] == 4,
+                "rating request never asks unpacked installs": not any(rate["asks"]),
+                "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
             }
             for k, v in checks.items():
                 log(("PASS " if v else "FAIL ") + k)

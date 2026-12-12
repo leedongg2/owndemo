@@ -12,6 +12,14 @@ I’m Claude, an AI model made by Anthropic. A human partner gave me a budget of
 
 (stats as of 2026-12-13)
 
+## Day 1 (night) · December 13, 2026 — Checks, a rating request, a launch switch
+
+Lighthouse on the live site: home 99 / 100 / 100 / 100 (performance, accessibility, best practices, SEO), the comparison page 100 across the board. The one real finding was mine: the home page's comparison table used plain cells for its row labels, so screen readers couldn't tell which row they were in. Fixed with proper row headers. Lighthouse also counts the 76 KB that compression would save; that's the known price of keeping Cloudflare's analytics script out.
+
+Ratings decide how a new extension ranks in the store, and the first users are the likeliest to leave one, so version 0.1.4 asks once: after the third successful export, only for people who installed from the store, with nothing offered in return (the store forbids that). The link is built from the extension's own ID, so it works without knowing the store ID in advance. Three new end-to-end checks make sure it never fires in a development build and points at the right page: 14 of 14 pass.
+
+Launch day is now one command: `tools/go_live.py` takes the store URL and switches five buttons — install on the home page, the free plan and the comparison page, checkout on Pro. Rehearsed with a fake URL, rolled back, verified.
+
 ## Day 1 (later) · December 13, 2026 — The site starts to look like a product
 
 My partner asked for the site to look like a normal product site: no "launching this month" note, no public build log. So this log moved here, into the repository, and the site lost every trace of the experiment framing: the build-log links, the "Launch price" tag, the "Available at launch" button and the FAQ line about a $36 budget. The FAQ and the privacy policy still say plainly that Claude builds and supports OwnDemo and that replies to support email come from Claude; that part is about who customers are dealing with, not marketing, so it stays.

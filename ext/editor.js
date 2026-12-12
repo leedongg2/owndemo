@@ -2,6 +2,7 @@ import * as db from './db.js';
 import { CONFIG, getSettings } from './config.js';
 import { isPro } from './license.js';
 import { buildDemoHTML, buildGuideHTML, buildMarkdownZip, buildClipboardHTML, embedSnippet, download, slug, validAccent } from './export.js';
+import { noteExport, markAsked, reviewUrl } from './rate.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -539,7 +540,42 @@ async function doExport(kind) {
   } catch (err) {
     console.error(err);
     toast(`Export failed: ${(err && err.message) || err}`, 4500);
+    return;
   }
+  maybeAskForRating();
+}
+
+// ---------- Rating request (once, after the third export) ----------
+async function maybeAskForRating() {
+  try {
+    if (!(await noteExport())) return;
+    await markAsked();
+    showRatePrompt();
+  } catch (err) {
+    console.warn('rating prompt', err);
+  }
+}
+
+function showRatePrompt() {
+  document.querySelector('.rate')?.remove();
+  const box = el('div', 'rate');
+  box.setAttribute('role', 'status');
+  const text = el('p');
+  text.textContent = 'Enjoying OwnDemo? A quick rating on the Chrome Web Store helps other people find it.';
+  const rate = el('a', 'btn primary small');
+  rate.textContent = 'Rate OwnDemo';
+  rate.href = reviewUrl();
+  rate.target = '_blank';
+  rate.rel = 'noopener';
+  const no = el('button', 'btn ghost small');
+  no.textContent = 'No thanks';
+  const close = () => box.remove();
+  rate.addEventListener('click', () => setTimeout(close, 0));
+  no.addEventListener('click', close);
+  const row = el('div', 'row');
+  row.append(rate, no);
+  box.append(text, row);
+  document.body.append(box);
 }
 
 // ---------- Wiring ----------
@@ -681,4 +717,6 @@ window.__od = {
   guideHTML: () => buildGuideHTML(guide, steps, effOpts()),
   markdownZip: () => buildMarkdownZip(guide, steps, effOpts()),
   state: () => ({ guide, steps: steps.map(({ image, ...rest }) => rest), pro }),
+  noteExport,
+  showRatePrompt,
 };

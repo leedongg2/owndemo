@@ -92,6 +92,12 @@
 - 설치 경로가 없는 동안: 히어로 버튼 = "Try the interactive demo" + "See pricing", 무료 카드 = "Try the demo", Pro 카드 = "Upgrade any time from OwnDemo’s settings in Chrome."(버튼 없음, 출시 전 판매 안 함 원칙 유지). **D0에 버튼 교체**(무료 → 스토어, Pro → Polar 결제).
 - 참고: 저장소가 공개라 `docs/BUILD_LOG.md`·이 일지도 GitHub에서는 보임. 완전히 내부로 하려면 저장소를 private으로(설정은 파트너만 가능, 이 작업 환경은 저장소 설정 쓰기가 막혀 있음).
 
+### D12. 품질 점검 · 평가 요청 · 출시 스위치 (2026-12-13 02:3x KST, 파트너가 "알아서 하고 싶은 거")
+- **Lighthouse**: 홈 성능 99 · 접근성 100 · 권장사항 100 · SEO 100, /compare 전부 100. 유일한 실제 문제 = 홈 비교표의 행 머리글이 `<td>`였던 것 → `<th scope="row">`로(화면낭독기). 가격 범위도 확인한 값으로 "$22–50". 압축 꺼짐(약 76KB)은 D10의 알려진 대가.
+- **평가 요청(v0.1.4, `ext/rate.js`)**: 3번째 내보내기 성공 뒤 한 번만, 웹스토어 설치(installType normal)에만, 보상 없음. 리뷰 링크는 공식 문서대로 항목 주소 + `/reviews`, ID는 `chrome.runtime.id`라 스토어 ID를 미리 몰라도 됨. `getSelf()`는 권한 추가 없이 쓰여서 새 권한 경고 없음. e2e 3개 추가 → 14/14.
+- **출시 스위치 `tools/go_live.py`**: 스토어 주소 하나로 버튼 5개 교체(메뉴·히어로·무료 카드 → 스토어, Pro → Polar 결제, 비교 페이지 CTA). 가짜 주소로 리허설 → 되돌림 → `--check` 통과.
+- 확장 버전 0.1.4 → 제출 킷 `cws-kit-0.1.4.zip`(이전 킷 대체).
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
@@ -134,6 +140,7 @@
 - [x] 리스팅 v0.1.1 정리(데이터 신고 4개·앱 내 구매·테스트 안내 문구) · 제출 킷 · 파트너용 제출 가이드 · 출시 홍보 문서
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
+- [x] (02:3x) Lighthouse 점검·표 머리글 수정 · 평가 요청 v0.1.4 · 출시 스위치 — D12
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
 - [x] **$0 테스트 주문** 완료 → 실제 키로 활성화 검증 12/12 PASS, 심사용 키 확보(활성화 0/3) — D10
 - [x] **사이트 Netlify → Cloudflare 이전**(정적 파일 Worker, www 301, https 강제, 404 페이지, Netlify는 301만) — D10

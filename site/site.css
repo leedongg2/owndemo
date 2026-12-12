@@ -40,6 +40,7 @@ h3 { font-size: 19px; margin: 0 0 6px; }
 .cmp th, .cmp td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .cmp th { font-size: 14px; color: var(--muted); }
 .cmp td:first-child { color: var(--ink2); font-weight: 600; width: 34%; }
+.cmp th[scope="row"] { font-size: 16px; color: var(--ink2); font-weight: 600; width: 34%; }
 .muted { color: var(--muted); font-size: 15px; }
 .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 820px; margin: 0 auto; }
 .plan { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
