@@ -28,7 +28,7 @@ HOW IT WORKS
 4. Export.
 
 PRIVATE BY DESIGN
-Everything happens in your browser. Screenshots and steps are stored locally and exports are created on your computer. No account, no analytics, and your recordings never leave your computer. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text.
+Everything happens in your browser. Screenshots and steps are stored locally and exports are created on your computer. No account, no analytics, and your recordings never leave your computer. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text. Exports keep page addresses to the site and path (query strings, where sign-in tokens hide, are dropped), and an exported demo can’t load anything from the internet.
 
 FREE
 Unlimited demos and guides, every export format, manual blur and automatic password blur. Free exports include a small “Made with OwnDemo” link.
