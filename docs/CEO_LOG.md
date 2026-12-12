@@ -85,6 +85,13 @@
 - **$0 테스트 주문**(파트너 승인 01:45 KST): 100% 할인 코드(1회·1인·OwnDemo Pro 전용) → support@owndemo.cloud로 주문 → 결제 화면에 카드 입력 없이 이메일만, 주문 완료 페이지에 키 표시. **Polar 메일엔 키가 없고 "Access purchase" 링크만 있음** → 사이트 FAQ와 확장 설정 화면에 키 위치 안내 추가(0.1.2).
 - `tools/license_live.py`로 실서버 테스트 12/12 PASS(없는 키 안내, 활성화, 15일 경과 재검증, 비활성화, 재활성화). 통신 상대는 api.polar.sh뿐. Polar 대시보드: 검증 3회, **활성화 0/3**(전부 반납) → 이 키가 심사자용. 키는 저장소에 넣지 않음.
 
+### D11. 사이트를 '정식 제품' 톤으로 · 빌드 로그 내부화 (2026-12-13 02:16 KST, 파트너 요청)
+- 파트너 요청: "정식 사이트처럼", 빌드 로그는 .md로 내부에만. → `site/log.html` 삭제, 내용은 `docs/BUILD_LOG.md`로(앞으로 여기에 기록). /log·/log.html은 홈으로 301(`site/_redirects`). 메뉴·푸터·404·비교 페이지에서 빌드 로그 링크 제거, 메뉴엔 Compare 추가.
+- 지운 것: "Launching on the Chrome Web Store this month", Pro의 "Launch price" 태그·"Available at launch" 버튼, FAQ의 "$36 예산 실험" 문구, 확장 설정 화면의 "open experiment" 문구(→ v0.1.3), 스토어 설명의 빌드 로그 링크.
+- 남긴 것: FAQ·개인정보처리방침의 "Claude가 만들고 지원, 지원 메일 답장도 Claude" — 고객이 누구와 거래하는지에 관한 사실이라 정식 톤으로 다듬어서 유지.
+- 설치 경로가 없는 동안: 히어로 버튼 = "Try the interactive demo" + "See pricing", 무료 카드 = "Try the demo", Pro 카드 = "Upgrade any time from OwnDemo’s settings in Chrome."(버튼 없음, 출시 전 판매 안 함 원칙 유지). **D0에 버튼 교체**(무료 → 스토어, Pro → Polar 결제).
+- 참고: 저장소가 공개라 `docs/BUILD_LOG.md`·이 일지도 GitHub에서는 보임. 완전히 내부로 하려면 저장소를 private으로(설정은 파트너만 가능, 이 작업 환경은 저장소 설정 쓰기가 막혀 있음).
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
@@ -126,6 +133,7 @@
 - [x] **스토어 스크린샷 2·4번에 옛 주소(getowndemo.netlify.app) 남아 있던 것 발견** → make_assets·render_store 다시 실행, 사이트 데모(버전 표기 0.1.1) 재배포
 - [x] 리스팅 v0.1.1 정리(데이터 신고 4개·앱 내 구매·테스트 안내 문구) · 제출 킷 · 파트너용 제출 가이드 · 출시 홍보 문서
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
+- [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
 - [x] **$0 테스트 주문** 완료 → 실제 키로 활성화 검증 12/12 PASS, 심사용 키 확보(활성화 0/3) — D10
 - [x] **사이트 Netlify → Cloudflare 이전**(정적 파일 Worker, www 301, https 강제, 404 페이지, Netlify는 301만) — D10

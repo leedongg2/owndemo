@@ -100,13 +100,14 @@ def upload(session_file):
 
 
 def metadata(token):
-    headers = (SITE / "_headers").read_text() if (SITE / "_headers").exists() else ""
+    read = lambda n: (SITE / n).read_text() if (SITE / n).exists() else ""
     print(json.dumps({
         "compatibility_date": COMPATIBILITY_DATE,
         "assets": {"jwt": token, "config": {
             "html_handling": "auto-trailing-slash",
             "not_found_handling": "404-page",
-            "_headers": headers,
+            "_headers": read("_headers"),
+            "_redirects": read("_redirects"),
         }},
     }))
 

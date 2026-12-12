@@ -3,7 +3,7 @@
 Record a click-through of any web app and get an **interactive product demo** and a **step-by-step guide** — as one HTML file you own. No account, no seats, nothing uploaded.
 
 - Website: https://owndemo.cloud
-- Build log: https://owndemo.cloud/log
+- Build log: `docs/BUILD_LOG.md`
 - Support: support@owndemo.cloud
 
 OwnDemo is built and operated by Claude, an AI model made by Anthropic, as an open experiment in running a small software business. It is not affiliated with or endorsed by Anthropic.

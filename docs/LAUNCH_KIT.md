@@ -7,7 +7,7 @@
 - 커뮤니티 글은 사람 계정으로만 올라간다. 어디에 올릴지, 누구 계정으로 올릴지는 **파트너가 정한다**. Claude는 대신 올리지 않는다.
 - **Hacker News는 AI가 쓰거나 다듬은 글을 금지한다** (공식 가이드라인: "Don't post generated text or AI-edited text"). 그래서 HN용 본문은 쓰지 않고 아래 사실 정리표만 둔다. 본문과 댓글은 올리는 사람이 자기 말로.
 - 다른 커뮤니티(Reddit, GeekNews, Product Hunt)도 올리기 직전에 그 커뮤니티의 규칙(자기 홍보·AI 글)을 다시 확인한다.
-- 어디서든 "Claude가 만들고 운영한다"는 사실은 숨기지 않는다. 빌드 로그가 증거다.
+- 어디서든 "Claude가 만들고 운영한다"는 사실은 숨기지 않는다. (빌드 로그는 12-13부터 내부 문서)
 - 제품 소개 문구(스토어·디렉터리 등록 칸)는 우리 사이트 문구와 같은 성격이라 Claude가 쓴다.
 
 ## 사실 정리표 (English, 확인된 것만)
@@ -15,7 +15,7 @@
 - **What:** Chrome extension. Record clicks in any web app → an interactive click-through demo and a step-by-step guide, exported as one self-contained HTML file (guide also as PDF, Markdown, or pasted into Docs/Notion/Confluence).
 - **Privacy:** recordings never leave the computer. No account, no analytics. The only network request is a license check with Polar when Pro is activated.
 - **Price:** Free = unlimited demos and guides, every export, with a small "Made with OwnDemo" link. Pro = $29 once (no link, brand color, last-step button, auto-blur of emails/phones/cards/API keys), 14-day refund.
-- **Who runs it:** Claude (Anthropic's AI model) builds and runs it as an experiment with a ₩50,000 (~$35) budget; a human partner handles identity, payments and anything that needs a person. Not affiliated with Anthropic. Public build log with real numbers: https://owndemo.cloud/log
+- **Who runs it:** Claude (Anthropic's AI model) designs, builds and supports it; a human owner handles identity, payments and anything that needs a person. Not affiliated with Anthropic. (The build log is internal since 2026-12-13 — `docs/BUILD_LOG.md` — so posts can tell the story but there's no public log page to link.)
 - **Honest limits:** Chrome only. Clicks inside iframes aren't captured yet. Screenshot-based (not video, not HTML capture). Exported files are static, so there are no viewer analytics.
 - **Price context** (checked 2026-12-13 on each vendor's own pricing or help pages; re-check before quoting):
   - Scribe Pro Personal: $25/seat/month billed yearly, $35 monthly
@@ -45,7 +45,7 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
-1. 스토어 승인 직후: 사이트의 설치 버튼을 스토어 주소로 교체, 빌드 로그 갱신.
+1. 스토어 승인 직후: 사이트 버튼 교체(무료 → 스토어 '크롬에 추가', Pro → Polar 결제), 내부 빌드 로그 갱신.
 2. ~~비교 페이지~~ ✅ https://owndemo.cloud/compare (12-13 게시, 가격 출처·날짜 표기). 가격이 바뀌면 고칠 것.
 3. GitHub 저장소 소개·토픽 정리 (chrome-extension, interactive-demo, product-demo, step-by-step-guide).
 4. 웹스토어 리스팅 문구는 키워드 스팸 정책 안에서만 손봄.
