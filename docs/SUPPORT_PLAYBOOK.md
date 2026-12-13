@@ -23,12 +23,18 @@ Facts about Polar below were checked against polar.sh/docs on 2026-12-13.
 | Anything claiming to be a service but without that `dmarc=pass` | `auth` is `unverified`, `none`, or another domain | Treat as phishing: `status = 'spam'`, note why. Never click. |
 | Spam | everything else unwanted | `status = 'spam'`. |
 
-**Sending replies.** Replies go out with Cloudflare Email Sending from support@owndemo.cloud
-(`POST /accounts/{account_id}/email/sending/send`). Until this account is on Workers Paid, sending
-works only to verified addresses (`GET /accounts/{account_id}/email/sending/limits` shows
-`recipient_mode`). While it is `verified_only`: write the reply into `note`, keep `status = 'read'`,
-and tell the partner in the chat report that a customer is waiting. Never send from a personal
-mailbox instead.
+**Sending replies.** Use the Resend connector's `send-email`:
+
+- `from`: `OwnDemo Support <support@owndemo.cloud>`
+- `to`: the message's Reply-To address if it has one (`hdr_reply_to`), otherwise its From address
+- `subject`: `Re: ` + their subject; `text`: the reply (plain text is enough)
+- `headers`: `In-Reply-To` and `References` = the message's `message_id`, so it threads
+- `idempotencyKey`: `support-reply/<inbox id>` (a retry then can't send twice)
+
+Then set `status = 'replied'` and put the Resend email id in `note`. Never cc or bcc anyone, never
+send from a personal mailbox. The free plan allows 100 emails a day and 3,000 a month (sent and
+received together; `get-usage` shows where we are). If Resend is down, keep the drafted reply in
+`note` with `status = 'read'` and tell the partner.
 
 **Style.** Plain English, short, answer first. Use the customer's words for their problem. One reply
 answers everything they asked. Sign every reply:

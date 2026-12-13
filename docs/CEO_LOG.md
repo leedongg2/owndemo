@@ -64,7 +64,7 @@
 - support@owndemo.cloud → Cloudflare Email Routing → Worker `owndemo-mail` → D1 `owndemo-mail`(표 `inbox`). 원문 MIME(최대 1.9MB) + 보낸이·제목·본문 텍스트·첨부 목록 저장. 누구의 개인 메일함으로도 전달하지 않고, 자동 답장도 없음.
 - 원문을 먼저 저장하고 나중에 파싱 → 파싱이 실패하거나 CPU 한도에 걸려도 메일은 남음. 파서는 직접 쓴 `mail/mime.js`(번들 6KB, postal-mime 95KB 대신). 첨부는 디코딩하지 않고 크기만 기록. 1.9MB 메일 파싱 ≈ 4ms.
 - 로컬 테스트 24개 통과(UTF-8·ISO-8859-1·EUC-KR, 중첩 multipart, RFC 2231 파일명, LF 줄바꿈, 큰 첨부·초과 메일, postal-mime과 결과 대조).
-- 발신(답장): Workers Free에서는 계정에 인증된 주소로만 보낼 수 있음. (12-13) 파트너 계정이 이미 Workers Paid라서 **예산과 별도로 써도 된다는 승인 받음** → 도메인 활성화 뒤 발신 도메인 등록하면 고객에게 직접 답장 가능. 계정 전체 월 3,000통 포함이라 지원 답장에만 씀.
+- 발신(답장): **Resend로 해결 (D14)**. Cloudflare 계정은 Workers Free라 인증된 주소로만 발송 가능했음. 2026-12-13 파트너가 Resend 커넥터를 연결 → 무료 플랜(하루 100·월 3,000통)으로 support@owndemo.cloud에서 고객에게 직접 답장.
 
 ### D9. 웹스토어 제출 방식 · 홍보 원칙 (2026-12-13 새벽)
 - **웹스토어 대시보드는 내가 못 만짐**: Claude in Chrome으로 열면 "The extensions gallery cannot be scripted" — Chrome이 모든 확장의 웹스토어 접근을 막음(스크린샷도 불가). → 제출 클릭은 파트너. 대신 `tools/cws_kit.py`로 업로드 zip·이미지·문구를 한 묶음(`dist/cws-kit-0.1.1.zip`)으로 만들고 `docs/CWS_SUBMIT.md`에 칸별 안내. 약 15분.
@@ -113,6 +113,14 @@
 - **검증 숫자**: e2e 28/28(보안 14 추가) · 메일 테스트 35/35(보안 11 추가) · 실서버 라이선스 12/12(새 CSP에서도 api.polar.sh만 통신) · 사이트 15파일 verify PASS · package BLOCK 0 · `tools/secret_scan.py` 0건.
 - **파트너 선택 작업(급하지 않음)**: 구글(웹스토어)·Polar 로그인 메일·GitHub·가비아 계정의 2단계 인증 확인 — 실제 공격면은 코드보다 계정. DNSSEC는 가비아에 DS 레코드 등록이 필요해서 보류(우선순위 낮음). GitHub 비공개 취약점 신고 켜기는 선택.
 
+### D14. 고객 답장 메일 = Resend 무료 플랜 (2026-12-13 11시 KST)
+- **문제**: 이 Cloudflare 계정은 Workers Free → Email Sending이 인증된 주소로만 발송(공식 요금 문서). 커넥터로 보이는 계정이 이것 하나뿐이라 파트너의 Workers Paid는 다른 계정에 있는 것으로 보임.
+- **선택지**: Workers Paid를 이 계정에($5/월 ≈ ₩6,700) vs Resend 무료(하루 100·월 3,000통, 받은 메일 포함). 파트너가 Resend 커넥터를 연결함 = Resend.
+- **설정**: 도메인 owndemo.cloud(us-east-1), 발신만(수신 끔 — 받는 건 그대로 Cloudflare), 열람·클릭 추적 끔. DNS 4개 추가(DKIM `resend._domainkey`, 반송 경로 `send` MX·SPF, Forge CNAME `rsend`), 루트 MX(Cloudflare 수신)는 안 건드림. 인증 1분 만에 완료.
+- **시험**: support@ → support@ 한 통. Cloudflare 판정 `dmarc=pass(owndemo.cloud) dkim=pass(owndemo.cloud)` → DMARC reject 정책에서도 통과. 보안 패치한 메일 Worker v2의 첫 실전 메일이기도 함(저장·파싱·auth 정상).
+- **개인정보처리방침**: "답장은 Resend로 발송, 추적 없음" 추가(사실 추가).
+- **비용**: ₩0. 예산 영향 없음.
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
@@ -146,7 +154,7 @@
 - [x] 메일함 첫 실메일 = Polar 지원 이메일 인증 코드 (Worker 파싱 정상) → 코드 입력해서 **support@owndemo.cloud 인증 완료**
 - [x] Polar 웹사이트를 https://owndemo.cloud 로 변경 + 도메인 TXT 인증(_polar-challenge, **지우지 말 것** — 심사 중 재확인)
 - [x] **Polar 심사 제출 → 자동 심사 승인** (파트너 승인 01:09 KST, 제출·승인 16:18 UTC 무렵). 문서상 승인 뒤에도 사람이 다시 검토함
-- [ ] **발신 막힘**: Email Sending 응답 `recipient_plan_restricted`, recipient_mode `verified_only`, 하루 200통 → 이 Cloudflare 계정은 발신 기준 무료 플랜으로 보임. 파트너가 산 Workers Paid가 다른 계정일 수 있음 → 파트너 확인 필요. 그 전엔 고객 답장 불가 (수신은 정상)
+- [x] **발신 막힘 해결** (12-13 11시): Resend 무료 플랜으로 전환 — D14. 실제 발송 시험에서 dmarc=pass(owndemo.cloud).
 - [x] v0.1.1 릴리스 zip 준비 (도메인·지원 메일·Polar 조직 ID 반영, E2E 11개 통과, package.py 경고 0) — 크롬 웹스토어 개발자 계정 승인되면 제출
 - [x] 크롬 웹스토어 개발자 등록 신청 (파트너, 2026-12-12 밤 · 등록비 $5는 계획대로 예산에서 차감 ≈₩6,820 추정) · [ ] 개발자 계정 검토 대기 → v0.1.1 → Polar 승인 확인 → 스토어 제출 → 심사(보통 며칠, 최대 몇 주)
 - [x] (12-13 새벽) 고해상도(DPR 2) E2E 11개 통과 — 핫스팟·blur 위치를 비율로 저장해서 정확, 10단계 데모 433KB(WebP, 가로 1920 제한). `OD_DPR=2 python3 tools/e2e.py`
@@ -156,6 +164,7 @@
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
 - [x] (02:3x) Lighthouse 점검·표 머리글 수정 · 평가 요청 v0.1.4 · 출시 스위치 — D12
+- [x] (11시) **고객 답장 메일 가능** — Resend 연결·도메인 인증·실발송 시험 통과(dmarc=pass), 개인정보처리방침 반영 — D14
 - [x] (06시) Polar 재무 페이지 확인: **계정 승인 완료 · 정산 계좌 연결 · 본인인증 완료**(=출시 체크리스트 5번 충족). 라이선스 혜택의 '고객이 활성화 관리' 켜짐 확인. 0.1.5 고해상도(DPR 2) E2E 28/28. 고객지원 매뉴얼 `docs/SUPPORT_PLAYBOOK.md`(받은편지함 루틴·환불·키 분실·기기 한도·인보이스 답장 템플릿, Polar 문서로 사실 확인). FAQ에 고객 포털 주소(polar.sh/owndemo/portal)와 '인보이스 되나요?' 추가·배포. 메일 발송: 이 Cloudflare 계정은 Workers Free라 인증된 주소로만 발송 가능(공식 요금 문서). 커넥터로 보이는 계정은 이것 하나뿐이라, 파트너가 말한 Workers Paid는 다른 계정에 있는 것으로 보임.
 - [x] (03시) **보안 점검** — 내보내기 주소 토큰 누출·Markdown 주입 수정, 데모 CSP·샌드박스 임베드, 콘텐츠 스크립트 권한 축소, 사이트 보안 헤더·security.txt, 메일 주소 제한·인증 결과 저장, TLS 1.2·DMARC reject → 확장 **v0.1.5**, 제출 킷 `cws-kit-0.1.5.zip`(0.1.4 대체) — D13
 - [ ] GitHub 저장소 설명·토픽 변경 — 이 작업 환경의 프록시가 저장소 설정 쓰기를 막음 → 파트너 선택 작업
@@ -170,7 +179,7 @@
 3. **Polar 가입 + 심사 체크리스트** — 조직 이름 OwnDemo. 심사 제출(Finance → Account) 전에 7개 필요: 상품 · 결제 링크 · **소유자 본인확인(신분증+셀카, 소유자만 가능)** · 정산 계좌 · 상품 설명 · 열리는 웹사이트 · **코드로 인증한 지원 이메일**. 조직 소유자 = 가입한 계정이고, 소유권 이전은 Polar 고객지원을 거쳐야 함 → **처음부터 성인 명의 계정으로 가입**. 상품·라이선스 키·결제 링크는 내가 설정 (Polar 안내대로 토큰은 채팅에 붙여넣지 않음 → 파트너 크롬에서 직접 하거나 단계 안내)
 4. ~~지원용 이메일~~ → D7·D8로 해결 (owndemo.cloud 구매만 남음)
 5. ~~Polar 본인확인 + 정산 계좌~~ ✅ 완료
-6. **Workers Paid 확인** — Cloudflare 결제 → 구독에서 이 계정(owndemo.cloud가 있는 계정)에 Workers Paid가 있는지. 없으면 고객 답장 메일 불가
+6. ~~Workers Paid 확인~~ → 필요 없어짐 (Resend로 해결, D14)
 7. ~~$0 테스트 주문 승인~~ ✅ 완료 — 심사용 키는 채팅으로 전달
 8. (선택) GitHub 저장소 About(톱니바퀴): 설명·웹사이트 https://owndemo.cloud·토픽 — 문구는 `docs/LAUNCH_KIT.md` 참고
 9. (선택, 보안) 구글·Polar 로그인 메일·GitHub·가비아 계정 2단계 인증 확인 · (나중에) DNSSEC용 DS 레코드 가비아 등록 · GitHub 비공개 취약점 신고 켜기 — D13
