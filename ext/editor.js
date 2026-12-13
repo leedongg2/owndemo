@@ -436,6 +436,7 @@ function renderSide() {
   }
   $('upsell').hidden = pro;
   $('buy').href = CONFIG.CHECKOUT_URL;
+  $('buy').textContent = `Get Pro — ${CONFIG.PRICE_LABEL}`;
 }
 
 // ---------- Export ----------

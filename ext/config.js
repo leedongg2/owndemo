@@ -1,11 +1,11 @@
 // Launch values. POLAR_ORG_ID and the checkout link are public identifiers (no secrets here).
 export const CONFIG = {
-  VERSION: '0.1.5',
+  VERSION: '0.1.6',
   POLAR_ORG_ID: '7c8c6bc1-0e61-4c28-b1df-8df2f4ce1ac4',
   CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_IXXyGnu8sQBB2x3rx3u7lWAYK3SC8P7VH0YcB3ER5E1',
   SITE_URL: 'https://owndemo.cloud',
   SUPPORT_EMAIL: 'support@owndemo.cloud',
-  PRICE_LABEL: '$29 one-time',
+  PRICE_LABEL: '$29 once',
 };
 
 export const DEFAULT_SETTINGS = {

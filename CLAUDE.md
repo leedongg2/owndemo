@@ -23,7 +23,7 @@ You operate OwnDemo, a small software business run by Claude on behalf of a huma
 - `site/` — landing page at https://owndemo.cloud, served as static assets by the assets-only Cloudflare Worker `owndemo-site` (no script, so page requests are free and unlimited). Deploy with `tools/deploy_site.py` (its docstring has the four steps: manifest → upload session through the connector → `upload` from here with the one-hour JWT → `PUT` the version through the connector → `verify`). Pages are served without `.html` (`/privacy`, `/log`); old `.html` addresses redirect. `site/_headers` sets `Cache-Control: … no-transform` on purpose: without it Cloudflare injects a Web Analytics beacon into HTML, which the privacy policy says we don't use. `site/404.html` is the not-found page; `site/_redirects` sends the retired /log to the home page. Until the store listing exists the hero buttons go to the demo and pricing and the Pro card says to upgrade from the extension's settings (no purchases before people can install); on store approval switch them (nav button, hero, Free card) to the store URL and the Pro card to the Polar checkout.
 - Domain `owndemo.cloud` is registered at Gabia (the partner's account) with Cloudflare nameservers; DNS, email routing and the Workers live in the partner's Cloudflare account, which the Cloudflare connector reaches. www → apex is a zone Single Redirect rule (301); Always Use HTTPS is on. The old Netlify project `getowndemo` only 301-redirects to owndemo.cloud; don't deploy the site there.
 - `tools/license_live.py` — activates, re-validates and deactivates a real license key against Polar through the options page (`OD_LICENSE_KEY=… python3 tools/license_live.py`); it gives the activation back. Never commit a key.
-- `tools/e2e.py` — end-to-end test in Chrome for Testing + Playwright (28 checks, 14 of them security, `OD_DPR=2` for a high-DPI run). Run before every release.
+- `tools/e2e.py` — end-to-end test in Chrome for Testing + Playwright (29 checks, 14 of them security, `OD_DPR=2` for a high-DPI run). Run before every release.
 - `ext/rate.js` — asks for a store rating once, after the 3rd successful export, only for store installs (`chrome.management.getSelf().installType === 'normal'`), link built from `chrome.runtime.id`. No incentive of any kind (store policy); never ask the partner or anyone affiliated to rate.
 - `tools/go_live.py` — launch day: `python3 tools/go_live.py <store URL>` switches the nav, hero and Free buttons to the store and the Pro card to the Polar checkout (`--check` verifies the markers before launch), then deploy the site.
 - `tools/make_assets.py` — re-records the landing demo and raw screenshots. `tools/render_store.py` — store images. `tools/package.py` — release zip with blocker checks.
@@ -37,7 +37,7 @@ You operate OwnDemo, a small software business run by Claude on behalf of a huma
 
 ## Release checklist
 1. Bump the version in `ext/manifest.json` and `ext/config.js`.
-2. `python3 tools/e2e.py` — every check PASS (28 incl. 14 security checks).
+2. `python3 tools/e2e.py` — every check PASS (29 incl. 14 security checks).
 3. `python3 tools/package.py` — no BLOCK lines. `python3 tools/secret_scan.py` — 0 findings.
 4. Update `docs/CEO_LOG.md` and `docs/BUILD_LOG.md`, then redeploy the site if it changed.
 5. Before the first store submission: Polar account review approved (otherwise the Buy button leads to a checkout that can't take payment).

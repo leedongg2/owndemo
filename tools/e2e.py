@@ -181,6 +181,8 @@ def main():
             for s in steps:
                 log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}  sensitive={len(s.get('sensitive') or [])} pw={len(s.get('passwords') or [])}")
             editor.screenshot(path=str(OUT / "editor-free.png"))
+            upsell_buy = editor.text_content("#buy") or ""
+            upsell_text = editor.text_content("#upsell") or ""
             # select a step with sensitive data and screenshot
             idx = next((i for i, s in enumerate(steps) if s.get("sensitive")), 1)
             editor.evaluate(f"() => document.querySelectorAll('.sitem')[{idx}].click()")
@@ -282,6 +284,7 @@ def main():
                 "rating request counts exports": rate["exports"] == 4,
                 "rating request never asks unpacked installs": not any(rate["asks"]),
                 "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
+                "upsell shows price and guarantee": upsell_buy == "Get Pro — $29 once" and "14-day money-back guarantee" in upsell_text,
                 "demo CSP allows only its own player": csp_of(demo3).startswith("default-src 'none'") and f"'{script_hash(demo3)}'" in csp_of(demo3),
                 "guide CSP allows no scripts": csp_of(guide3).startswith("default-src 'none'") and "script-src" not in csp_of(guide3) and "<script" not in guide3,
                 "demo player is ASCII-only": all(ord(c) < 128 for c in re.search(r"<script>(.*?)</script>", demo3, re.S).group(1)),

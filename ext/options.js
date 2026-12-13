@@ -27,6 +27,7 @@ async function render() {
 }
 
 $('buy').href = CONFIG.CHECKOUT_URL;
+$('buy').textContent = `Get Pro — ${CONFIG.PRICE_LABEL}`;
 $('ver').textContent = CONFIG.VERSION;
 if (CONFIG.SUPPORT_EMAIL) {
   $('mail').href = `mailto:${CONFIG.SUPPORT_EMAIL}`;

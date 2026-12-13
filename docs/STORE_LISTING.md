@@ -1,6 +1,6 @@
-# OwnDemo — Chrome Web Store listing (v0.1.5)
+# OwnDemo — Chrome Web Store listing (v0.1.6)
 
-Upload file: `dist/owndemo-0.1.5.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+Upload file: `dist/owndemo-0.1.6.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
 
 Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
