@@ -15,6 +15,7 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
 
 ## 순서
 
+0. **먼저: 개발자 계정으로 쓰는 구글 계정에 2단계 인증 (필수)** — 웹스토어 정책상 2단계 인증이 꺼진 개발자 계정은 게시·업데이트가 막힌다([공식 정책](https://developer.chrome.com/docs/webstore/program-policies/two-step-verification)). 구글 계정 → 보안 → 2단계 인증. 이미 켜져 있으면 통과. 인증 요청은 그 계정에 등록된 휴대폰으로 가니, 제출할 때 그 폰이 옆에 있으면 편하다.
 1. **https://chrome.google.com/webstore/devconsole** 접속 → 개발자 계정 승인이 끝났는지 확인.
 2. **계정(Account)** 설정
    - 게시자 이름: `OwnDemo`
@@ -40,5 +41,5 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
 ## 제출한 뒤
 
 - 결과는 개발자 계정 이메일로 온다. 반려되면 메일 내용 그대로 Claude에게 전달.
-- 승인되면 스토어 주소를 Claude에게 알려 주기 → 사이트의 "Add to Chrome" 버튼과 빌드 로그를 Claude가 바꾼다.
+- 승인되면 스토어 주소를 Claude에게 알려 주기 → 사이트 버튼(무료 → 스토어, Pro → 결제)을 Claude가 바꾼다.
 - 다음 버전부터는 패키지(Package) 탭에서 새 zip만 올리면 된다.
