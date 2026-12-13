@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messages · Acme CRM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo"><span>◆</span> Acme CRM</div>
+    <a class="nav" href="index.html">Contacts</a>
+    <a class="nav on" href="compose.html">Messages</a>
+    <a class="nav" href="settings.html">Settings</a>
+    <div class="me">Signed in as<br><b>jane.doe@acme-example.com</b></div>
+  </nav>
+  <main>
+    <header class="bar"><h1>Messages</h1></header>
+    <section class="panel">
+      <h2>Sam Rivera</h2>
+      <ul class="thread" id="thread"><li>Can we move the call to Monday?</li></ul>
+      <div id="msg" class="box" contenteditable="true" role="textbox" aria-label="Message" data-placeholder="Write a message…"></div>
+    </section>
+    <section class="panel">
+      <h2>Account notes</h2>
+      <div id="notes" class="box" contenteditable="true" aria-label="Notes"><p>Call back maria.lopez@example.org about the renewal.</p></div>
+      <div id="summary" class="box" contenteditable="true">Renewal owner: maria.lopez@example.org</div>
+      <button class="primary" id="doneBtn">Done</button>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

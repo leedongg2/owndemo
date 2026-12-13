@@ -90,6 +90,57 @@ def record(ctx, sw):
     return page, editor
 
 
+def record_compose(ctx, sw):
+    """Second recording: rich-text editors and a chat box that empties itself when a message is sent."""
+    page = ctx.new_page()
+    watch(page, "compose")
+    page.goto(f"http://127.0.0.1:{PORT}/compose.html")
+    page.bring_to_front()
+    tab_id = sw.evaluate(f"async () => (await chrome.tabs.query({{url: 'http://127.0.0.1:{PORT}/compose.html'}}))[0].id")
+    r = sw.evaluate(f"async () => OD.startRecording({tab_id})")
+    assert r["ok"], r
+    page.wait_for_timeout(900)
+    page.click("#msg", delay=110)
+    page.keyboard.type("Thanks, see you Monday", delay=20)
+    page.keyboard.press("Enter")  # the page sends the message and empties the box
+    page.wait_for_timeout(700)
+    page.keyboard.type("Sending the deck now", delay=20)
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(700)
+    page.click("#notes", delay=110)
+    page.keyboard.type(" Done.", delay=20)
+    page.click("#summary", delay=110)
+    page.wait_for_timeout(700)
+    page.click("#doneBtn", delay=110)
+    page.wait_for_timeout(900)
+    # With another tab on screen, a step from the recorded tab must not get a screenshot of that tab.
+    probe = sw.evaluate(f"""async () => {{
+        const rec = await chrome.tabs.get({tab_id});
+        const other = await chrome.tabs.create({{url: 'about:blank', active: true, windowId: rec.windowId}});
+        await new Promise((r) => setTimeout(r, 400));
+        const [res] = await chrome.scripting.executeScript({{target: {{tabId: {tab_id}}}, func: () =>
+            chrome.runtime.sendMessage({{type: 'od-step', titleText: 'Hidden tab probe', point: {{x: 10, y: 10}},
+                viewport: {{w: innerWidth, h: innerHeight, dpr: 1}}, url: location.href, pageTitle: document.title, sig: 'probe'}})
+        }});
+        await chrome.tabs.remove(other.id);
+        await chrome.tabs.update({tab_id}, {{active: true}});
+        return res.result;
+    }}""")
+    page.bring_to_front()
+    page.wait_for_timeout(600)
+    with ctx.expect_page() as ed_info:
+        res = sw.evaluate("async () => OD.stopRecording({openEditor: true})")
+    assert res["ok"], res
+    editor = ed_info.value
+    watch(editor, "editor-compose")
+    editor.wait_for_load_state("load")
+    wait_ready(editor)
+    steps = editor.evaluate("() => window.__od.state()")["steps"]
+    editor.close()
+    page.close()
+    return steps, probe
+
+
 def wait_ready(editor):
     for _ in range(100):
         if editor.evaluate("() => !!(window.__od && window.__od.ready)"):
@@ -261,6 +312,14 @@ def main():
             snippet = editor.evaluate("() => window.__od.embedSnippet('x-demo.html')")
             log("content-script probe:", probe)
 
+            # Rich-text editors, a chat box, and a step that arrives while another tab is on screen.
+            csteps, hidden_probe = record_compose(ctx, sw)
+            ctitles = [s["title"] for s in csteps]
+            log(f"compose steps recorded: {len(csteps)}")
+            for s in csteps:
+                log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}")
+            log("hidden-tab probe:", hidden_probe)
+
             def csp_of(html):
                 m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
                 return m.group(1) if m else ""
@@ -285,6 +344,13 @@ def main():
                 "rating request never asks unpacked installs": not any(rate["asks"]),
                 "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
                 "upsell shows price and guarantee": upsell_buy == "Get Pro — $29 once" and "14-day money-back guarantee" in upsell_text,
+                "typing in a rich-text editor recorded": "Fill in “Notes”" in ctitles,
+                "chat message kept after the box empties": "Type “Thanks, see you Monday” in “Message”" in ctitles,
+                "each sent chat message gets its own step": "Type “Sending the deck now” in “Message”" in ctitles,
+                "editor text never becomes a field name": "Click the text field" in ctitles
+                and not any("maria.lopez" in t or "enewal" in t for t in ctitles),
+                "no screenshot while another tab is on screen": isinstance(hidden_probe, dict)
+                and hidden_probe.get("reason") == "tab not on screen" and "Hidden tab probe" not in ctitles,
                 "demo CSP allows only its own player": csp_of(demo3).startswith("default-src 'none'") and f"'{script_hash(demo3)}'" in csp_of(demo3),
                 "guide CSP allows no scripts": csp_of(guide3).startswith("default-src 'none'") and "script-src" not in csp_of(guide3) and "<script" not in guide3,
                 "demo player is ASCII-only": all(ord(c) < 128 for c in re.search(r"<script>(.*?)</script>", demo3, re.S).group(1)),

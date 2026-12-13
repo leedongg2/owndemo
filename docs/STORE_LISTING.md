@@ -1,6 +1,6 @@
-# OwnDemo — Chrome Web Store listing (v0.1.6)
+# OwnDemo — Chrome Web Store listing (v0.1.7)
 
-Upload file: `dist/owndemo-0.1.6.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+Upload file: `dist/owndemo-0.1.7.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
 
 Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
@@ -23,7 +23,7 @@ OwnDemo turns a click-through of any web app into two things you own:
 
 HOW IT WORKS
 1. Click the OwnDemo icon and press Start recording (or Alt+Shift+R).
-2. Click through your workflow. Each click becomes a step with a screenshot and an instruction like “Click “Save changes””.
+2. Click through your workflow. Each click becomes a step with a screenshot and an instruction like “Click “Save changes””. Typing becomes a step too, in forms, rich-text editors and chat boxes.
 3. Press Stop & edit. Reword steps, add tips, move hotspots and blur anything private.
 4. Export.
 

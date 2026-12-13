@@ -18,3 +18,17 @@ if ($('saveSettings')) {
     t.classList.add('on');
   }));
 }
+if ($('msg')) {
+  // Like a chat app: Enter sends the message and empties the box (Shift+Enter starts a new line).
+  $('msg').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    e.preventDefault();
+    const text = $('msg').textContent.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.className = 'mine';
+    li.textContent = text;
+    $('thread').append(li);
+    $('msg').innerHTML = '';
+  });
+}

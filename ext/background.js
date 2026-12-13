@@ -43,6 +43,7 @@ function cleanPageMessage(msg) {
     url: str(msg.url, 4096),
     pageTitle: str(msg.pageTitle, 300),
     sig: str(msg.sig, 600) || null,
+    sent: msg.sent === true,
   };
 }
 
@@ -153,11 +154,24 @@ async function captureWithRetry(windowId) {
   throw lastErr;
 }
 
+// A screenshot shows whichever tab is on screen in the window, so take one only while that is the
+// recorded tab. Otherwise a step could carry a picture of another tab (one the user switched to).
+async function tabOnScreen(tabId) {
+  if (!tabId) return true;
+  try {
+    return (await chrome.tabs.get(tabId)).active;
+  } catch {
+    return false;
+  }
+}
+
 async function addCapturedStep(windowId, data) {
   const st0 = await getState();
   const tabId = st0 && st0.tabId;
   const before = tabId ? await samePage(tabId, data.url) : true;
+  if (!(await tabOnScreen(tabId))) return { ok: false, reason: 'tab not on screen' };
   const dataUrl = await captureWithRetry(windowId);
+  if (!(await tabOnScreen(tabId))) return { ok: false, reason: 'tab not on screen' };
   // If the page changed before the screenshot was taken, the hotspot would point at the wrong thing.
   const stale = !before;
   const img = await toStoredImage(dataUrl);
@@ -299,7 +313,9 @@ async function handleInput(raw, sender) {
     if (!cur || !cur.recording) return { ok: false };
     if (cur.lastStepId && cur.lastSig && cur.lastSig === msg.sig) {
       const step = await db.getStep(cur.lastStepId);
-      if (step) {
+      // Typing goes into the step of the click on that field. A second message sent from the same
+      // chat box gets a step of its own.
+      if (step && !(msg.sent && step.kind === 'input')) {
         step.title = msg.titleText;
         step.kind = 'input';
         await db.putStep(step);

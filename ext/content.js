@@ -17,7 +17,8 @@
     'button', 'a[href]', 'input', 'select', 'textarea', 'summary', 'label',
     '[role="button"]', '[role="link"]', '[role="tab"]', '[role="menuitem"]', '[role="menuitemcheckbox"]',
     '[role="menuitemradio"]', '[role="option"]', '[role="checkbox"]', '[role="radio"]', '[role="switch"]',
-    '[role="combobox"]', '[role="treeitem"]', '[contenteditable=""]', '[contenteditable="true"]', '[onclick]',
+    '[role="combobox"]', '[role="treeitem"]', '[contenteditable=""]', '[contenteditable="true"]',
+    '[contenteditable="plaintext-only"]', '[onclick]',
   ].join(',');
 
   const clean = (s, n = 60) => {
@@ -48,6 +49,14 @@
       if (tag === 'input' && ['submit', 'button', 'reset'].includes((el.type || '').toLowerCase()) && el.value) return clean(el.value);
       const nm = el.getAttribute('name');
       if (nm) return clean(nm.replace(/[_-]+/g, ' '));
+      return '';
+    }
+    // What someone wrote in a rich-text editor is content, not the field's name: never use it as a label.
+    if (el.isContentEditable) {
+      for (const a of ['aria-placeholder', 'data-placeholder', 'placeholder', 'title']) {
+        const v = el.getAttribute(a);
+        if (v && clean(v)) return clean(v);
+      }
       return '';
     }
     const txt = clean(el.innerText || el.textContent || '');
@@ -87,6 +96,8 @@
     if (!(el instanceof Element)) return null;
     const c = el.closest(CLICKABLE) || el;
     if (c.tagName === 'LABEL' && c.control) return c.control;
+    // A click anywhere inside a rich-text editor is a click on the editor.
+    if (c.isContentEditable) return editingHost(c);
     return c;
   }
 
@@ -218,15 +229,25 @@
 
   const SKIP_INPUT_TYPES = ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'range', 'color', 'hidden', 'image'];
 
-  function isTextEntry(el) {
-    if (!(el instanceof Element)) return false;
-    const tag = el.tagName.toLowerCase();
-    if (tag === 'textarea') return true;
-    if (tag !== 'input') return false;
-    return !SKIP_INPUT_TYPES.includes((el.type || '').toLowerCase());
+  // The outermost element of a rich-text editor (contenteditable).
+  function editingHost(el) {
+    let h = el;
+    while (h.parentElement && h.parentElement.isContentEditable) h = h.parentElement;
+    return h;
   }
 
-  function inputTitle(el) {
+  // The field that takes the typing at el: a text input, a textarea or a rich-text editor.
+  function entryOf(el) {
+    if (!(el instanceof Element)) return null;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea') return el;
+    if (tag === 'input') return SKIP_INPUT_TYPES.includes((el.type || '').toLowerCase()) ? null : el;
+    return el.isContentEditable ? editingHost(el) : null;
+  }
+
+  const valueOf = (el) => (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value || '' : el.textContent || '');
+
+  function inputTitle(el, typed) {
     const tag = el.tagName.toLowerCase();
     const type = (el.type || '').toLowerCase();
     const label = labelFor(el);
@@ -236,34 +257,59 @@
       return `Select “${clean((opt && opt.text) || el.value, 40)}” in ${where}`;
     }
     if (type === 'password') return `Enter your password in ${where}`;
-    const v = el.value || '';
+    const v = typed == null ? el.value || '' : typed;
     if (!v.trim() || state.maskTyped || looksSensitive(v)) return `Fill in ${where}`;
     return `Type “${clean(v, 40)}” in ${where}`;
   }
 
-  function sendInput(el) {
+  function sendInput(el, typed, sent) {
     const snap = snapshot(el);
-    return chrome.runtime.sendMessage({ type: 'od-input', titleText: inputTitle(el), ...snap }).catch(() => {});
+    // Some pages replace the field once a message is sent: no hotspot for a field that is gone.
+    if (!el.isConnected) snap.rect = null;
+    return chrome.runtime
+      .sendMessage({ type: 'od-input', titleText: inputTitle(el, typed), sent: !!sent, ...snap })
+      .catch(() => {});
   }
 
-  // The text field the user is typing in. Its step is sent before the next click,
-  // so steps stay in the order the user performed them.
+  // The field the user is typing in. Its step is sent before the next click, when focus moves to
+  // another field, or when the tab loses focus, so steps stay in the order the user performed them.
+  // `last` is what the user's own typing left in the field, read after the page's handlers ran: if
+  // the page empties the field afterwards (a chat box once the message is sent), the step still
+  // says what was typed.
   let pending = null;
+
+  function track(el, initial) {
+    if (pending && pending.el === el) return;
+    flushPending(el);
+    pending = { el, initial, last: null };
+  }
 
   function onFocusIn(e) {
     if (!state.active) return;
-    const el = e.target;
-    if (isTextEntry(el)) {
-      if (!pending || pending.el !== el) pending = { el, initial: el.value };
-    }
+    const el = entryOf(e.target);
+    if (el) track(el, valueOf(el));
   }
 
-  async function flushPending(exceptEl) {
+  function onInput(e) {
+    if (!state.active || !e.isTrusted) return;
+    const el = entryOf(e.target);
+    if (!el) return;
+    track(el, null); // focused before the recording started: whatever is there counts as typed
+    const p = pending;
+    setTimeout(() => {
+      if (pending === p) p.last = valueOf(el);
+    }, 0);
+  }
+
+  async function flushPending(exceptEl, sent) {
     if (!pending || pending.el === exceptEl) return;
     const p = pending;
-    if (!p.el.isConnected || p.el.value === p.initial) return;
-    p.initial = p.el.value;
-    await sendInput(p.el);
+    const now = valueOf(p.el);
+    const typed = p.last != null && p.last !== now ? p.last : now;
+    if (typed === p.initial || (p.initial === null && !typed.trim())) return;
+    p.initial = now;
+    p.last = null;
+    await sendInput(p.el, typed, sent);
   }
 
   let busy = false;
@@ -271,6 +317,8 @@
     if (!state.active || !e.isTrusted || e.button !== 0 || busy) return;
     const el = pickTarget(e.target);
     if (!el) return;
+    // Clicks that only move the caret inside the editor being typed in are not steps.
+    if (el.isContentEditable && pending && pending.el === el && document.activeElement === el) return;
     busy = true;
     try {
       await flushPending(el);
@@ -291,10 +339,21 @@
   }
 
   function onKeyDown(e) {
-    if (!state.active || !e.isTrusted) return;
-    if (e.key === 'Enter' && pending && e.target === pending.el && pending.el.tagName !== 'TEXTAREA') {
+    if (!state.active || !e.isTrusted || e.key !== 'Enter' || !pending || entryOf(e.target) !== pending.el) return;
+    const p = pending;
+    if (p.el.tagName === 'INPUT') {
       flushPending(null);
+      return;
     }
+    // In a textarea or an editor Enter usually starts a new line. A chat box sends the message and
+    // empties itself instead: then that message is a step of its own.
+    const before = valueOf(p.el);
+    if (!before.trim()) return;
+    setTimeout(() => {
+      if (pending !== p || valueOf(p.el).trim()) return;
+      p.last = before;
+      flushPending(null, true);
+    }, 50);
   }
 
   function onChange(e) {
@@ -306,16 +365,25 @@
       sendInput(el);
       return;
     }
-    if (isTextEntry(el)) {
+    if (entryOf(el) === el) {
       if (pending && pending.el === el) flushPending(null);
       else sendInput(el);
     }
   }
 
   document.addEventListener('focusin', onFocusIn, true);
+  document.addEventListener('input', onInput, true);
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('keydown', onKeyDown, true);
   document.addEventListener('change', onChange, true);
+  // Leaving the tab (switching tabs, or opening OwnDemo's menu to stop) also ends the typing. The
+  // service worker takes a screenshot only while this tab is the one on screen.
+  window.addEventListener('blur', () => {
+    if (state.active) flushPending(null);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (state.active && document.visibilityState === 'hidden') flushPending(null);
+  });
   window.addEventListener('pagehide', () => {
     if (state.active) flushPending(null);
   });

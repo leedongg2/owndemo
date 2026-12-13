@@ -31,3 +31,9 @@ code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; }
 .tab { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 7px 14px; }
 .tab.on { background: #0f172a; color: #fff; border-color: #0f172a; }
 .saved { color: #059669; font-weight: 600; }
+.box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; min-height: 44px; margin: 0 0 14px; background: #fff; }
+.box:empty::before { content: attr(data-placeholder); color: #94a3b8; }
+.box p { margin: 0; }
+.thread { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; }
+.thread li { background: #f1f5f9; border-radius: 12px; padding: 8px 12px; max-width: 70%; }
+.thread li.mine { background: #dbeafe; align-self: flex-end; }
