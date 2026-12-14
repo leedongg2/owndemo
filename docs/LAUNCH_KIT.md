@@ -51,8 +51,8 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 | `store/promo-small-440x280.png` | 440×280 | 웹스토어 작은 타일 (검색·카테고리 목록) |
 | `store/promo-marquee-1400x560.png` | 1400×560 | 웹스토어 대형 타일 (추천에 뽑힐 때만) |
 | `site/og.png` | 1200×630 | 링크 미리보기 (카톡·X·슬랙·레딧에 owndemo.cloud를 붙이면 뜨는 카드) |
-| `store/demo.gif` | 800×450, 18초, 1.8MB | GitHub README, 커뮤니티 글에 끼울 움짤 |
-| `dist/owndemo-promo.mp4` | 1280×720, 18초, 약 0.7MB | 커뮤니티 글·SNS 영상, 웹스토어 홍보 영상 칸(유튜브 링크만 받음, 선택) |
+| `store/demo.gif` | 800×450, 18.5초, 1.4MB | GitHub README, 커뮤니티 글에 끼울 움짤 |
+| `dist/owndemo-promo.mp4` | 1280×720, 18.5초, 약 0.5MB | 커뮤니티 글·SNS 영상, 웹스토어 홍보 영상 칸(유튜브 링크만 받음, 선택) |
 
 영상 흐름: 제목 → ① 앱을 클릭하며 녹화 → ② 편집기와 내보내기 메뉴 → ③ 내보낸 데모를 클릭해서 넘기기 → 끝 카드(Pay once. Own it. · owndemo.cloud). 다시 만들기: `python3 tools/make_video.py` (`--frames`는 샘플 프레임만). 유튜브 업로드·게시는 사람 계정이라 파트너 선택.
 

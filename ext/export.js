@@ -2,7 +2,7 @@
 import { CONFIG } from './config.js';
 import { makeZip } from './zip.js';
 
-const DEFAULT_ACCENT = '#6D5DFC';
+const DEFAULT_ACCENT = '#C93F25';
 
 export const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -400,7 +400,7 @@ export async function buildClipboardHTML(guide, steps, opts) {
     )
     .join('');
   const html = `<h2>${esc(guide.title || 'Step-by-step guide')}</h2>${body}`;
-  const text = [guide.title || 'Step-by-step guide', '', ...items.map(({ step }, idx) => `${idx + 1}. ${step.title}${step.description ? ' — ' + step.description : ''}`)].join('\n');
+  const text = [guide.title || 'Step-by-step guide', '', ...items.map(({ step }, idx) => `${idx + 1}. ${step.title}${step.description ? '\n   ' + step.description : ''}`)].join('\n');
   return { html, text };
 }
 

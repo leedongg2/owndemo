@@ -56,7 +56,7 @@ def main():
         # Pro license so the landing demo shows auto-blur, brand color and a CTA
         sw.evaluate("""async () => {
             await chrome.storage.local.set({'od-license': {key: 'OWNER-DEMO', status: 'granted', validatedAt: Date.now()}});
-            await chrome.storage.local.set({'od-settings': {maskTyped: false, autoRedact: true, accent: '#6D5DFC', ctaLabel: 'Get OwnDemo — free', ctaUrl: 'https://owndemo.cloud/#pricing'}});
+            await chrome.storage.local.set({'od-settings': {maskTyped: false, autoRedact: true, accent: '#C93F25', ctaLabel: 'Get OwnDemo', ctaUrl: 'https://owndemo.cloud/#pricing'}});
         }""")
 
         page = ctx.new_page()
@@ -91,9 +91,9 @@ def main():
 
         # Polish the copy like a real user would
         edits = [
-            ("Welcome to Acme CRM", "This is a sample CRM. Click the glowing dot to go to the next step."),
+            ("Welcome to Acme CRM", "This is a sample CRM. Click the red dot to go to the next step."),
             (None, "Opens a short form. Nothing is saved until you press Save."),
-            (None, "Use the customer's full name — it appears on every invoice."),
+            (None, "Use the customer's full name. It appears on every invoice."),
             (None, "Growth unlocks pipelines and weekly reports."),
             (None, None),
             ("Open “Settings”", None),

@@ -53,6 +53,7 @@ def policy():
         "script-src " + " ".join(["'self'"] + hashes),
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
+        "font-src 'self'",
         "frame-src 'self'",
         "frame-ancestors 'self'",
         "base-uri 'none'",

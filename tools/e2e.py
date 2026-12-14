@@ -343,7 +343,7 @@ def main():
                 "rating request counts exports": rate["exports"] == 4,
                 "rating request never asks unpacked installs": not any(rate["asks"]),
                 "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
-                "upsell shows price and guarantee": upsell_buy == "Get Pro — $29 once" and "14-day money-back guarantee" in upsell_text,
+                "upsell shows price and guarantee": upsell_buy == "Get Pro ($29 once)" and "14-day money-back guarantee" in upsell_text,
                 "typing in a rich-text editor recorded": "Fill in “Notes”" in ctitles,
                 "chat message kept after the box empties": "Type “Thanks, see you Monday” in “Message”" in ctitles,
                 "each sent chat message gets its own step": "Type “Sending the deck now” in “Message”" in ctitles,

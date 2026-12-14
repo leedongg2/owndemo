@@ -1,29 +1,43 @@
-"""Renders Chrome Web Store images (screenshots, promo tiles) and the social preview image from HTML templates."""
+"""Renders Chrome Web Store images (screenshots, promo tiles), the social preview image and the site's
+"How it works" pictures, from HTML templates and the raw screenshots made by make_assets.py.
+
+Style: paper background, ink text, one vermilion accent, Source Serif 4 headings and IBM Plex Sans
+text (the site's self-hosted fonts). No gradients, no gradient text, no drop shadows.
+"""
 import pathlib
 import shutil
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STORE = ROOT / "store"
 SITE = ROOT / "site"
 ICON = (ROOT / "ext" / "icons" / "icon512.png").as_uri()
+FONTS = (SITE / "fonts").as_uri()
+INK, PAPER, ACCENT, LINE = "#1c1a17", "#faf8f3", "#c93f25", "#d9d3c7"
 
 BASE_CSS = """
+@font-face{font-family:"Source Serif";src:url("%(fonts)s/source-serif-600.woff2") format("woff2");font-weight:600}
+@font-face{font-family:"Plex Sans";src:url("%(fonts)s/plex-sans-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Plex Sans";src:url("%(fonts)s/plex-sans-600.woff2") format("woff2");font-weight:600}
 *{box-sizing:border-box;margin:0}
-body{width:%(w)dpx;height:%(h)dpx;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a;
-background:radial-gradient(900px 500px at 15%% -10%%,#ece9ff,transparent 70%%),radial-gradient(800px 500px at 110%% 120%%,#f3e8ff,transparent 70%%),#fafaff}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
-.logo img{width:36px;height:36px}
-h1{font-size:44px;line-height:1.1;letter-spacing:-.02em}
-.hl{background:linear-gradient(90deg,#6d5dfc,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
-.shot{border-radius:14px;box-shadow:0 24px 60px rgba(30,27,75,.22),0 0 0 1px rgba(15,23,42,.08);overflow:hidden;background:#fff}
+body{width:%(w)dpx;height:%(h)dpx;overflow:hidden;font-family:"Plex Sans",Arial,sans-serif;color:#1c1a17;background:#faf8f3}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px}
+.logo img{width:34px;height:34px}
+h1{font-family:"Source Serif",Georgia,serif;font-weight:600;font-size:44px;line-height:1.12;letter-spacing:-.01em}
+.serif{font-family:"Source Serif",Georgia,serif;font-weight:600}
+.shot{border-radius:6px;border:1px solid #d9d3c7;overflow:hidden;background:#fff}
 .shot img{display:block;width:100%%}
 """
 
 
+def css(w, h):
+    return BASE_CSS % {"w": w, "h": h, "fonts": FONTS}
+
+
 def page_html(w, h, body):
-    return f"<!doctype html><html><head><meta charset='utf-8'><style>{BASE_CSS % {'w': w, 'h': h}}</style></head><body>{body}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><style>{css(w, h)}</style></head><body>{body}</body></html>"
 
 
 def shot_slide(img, title, sub, crop_h=None):
@@ -32,64 +46,86 @@ def shot_slide(img, title, sub, crop_h=None):
     return f"""
 <div style="padding:44px 60px 0;display:flex;flex-direction:column;height:100%">
   <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:26px">
-    <div><h1>{title}</h1><p style="font-size:21px;color:#475569;margin-top:10px">{sub}</p></div>
+    <div><h1>{title}</h1><p style="font-size:20px;color:#3d3934;margin-top:10px;max-width:880px">{sub}</p></div>
     <div class="logo" style="flex:none"><img src="{ICON}">OwnDemo</div>
   </div>
-  <div class="shot" style="flex:1;border-bottom-left-radius:0;border-bottom-right-radius:0"><img src="{src}" style="{style}"></div>
+  <div class="shot" style="flex:1;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0"><img src="{src}" style="{style}"></div>
 </div>"""
 
 
 SLIDES = [
-    ("screenshot-1.png", "raw-demo.png", "Record once. Get a <span class='hl'>clickable demo.</span>", "Every click becomes a step. Viewers click through it like the real app.", None),
-    ("screenshot-2.png", "raw-editor.png", "Polish it in <span class='hl'>minutes.</span>", "Edit the text, move hotspots, blur anything private. Passwords are blurred for you.", None),
-    ("screenshot-3.png", "raw-guide.png", "Step-by-step guides, <span class='hl'>free.</span>", "The same recording exports as HTML, PDF, Markdown, or straight into Docs and Notion.", 1300),
-    ("screenshot-4.png", "raw-editor-export.png", "One HTML file <span class='hl'>you own.</span>", "Embed it with a two-line snippet, email it, or host it anywhere. No account, nothing uploaded.", None),
+    ("screenshot-1.png", "raw-demo.png", "A demo people can click through",
+     "Record a click-through in Chrome. Each click becomes a step with a screenshot and an instruction.", None),
+    ("screenshot-2.png", "raw-editor.png", "Edit every step",
+     "Rewrite the instructions, move hotspots and blur anything private. Password fields are blurred automatically.", None),
+    ("screenshot-3.png", "raw-guide.png", "A written guide from the same recording",
+     "Export it as HTML, PDF or Markdown, or paste it into Google Docs and Notion. Included in the free version.", 1300),
+    ("screenshot-4.png", "raw-editor-export.png", "One HTML file to keep",
+     "Put it on your site with a two-line embed, or send it as an attachment. Nothing is uploaded.", None),
 ]
 
-PRICING = """
-<div style="padding:60px 80px;height:100%;display:flex;flex-direction:column">
-  <div class="logo"><img src="{icon}">OwnDemo</div>
-  <h1 style="font-size:56px;margin-top:40px">Pay once. <span class="hl">Own it.</span></h1>
-  <p style="font-size:23px;color:#475569;margin-top:12px">No seats. No subscription. No cloud lock-in.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px">
-    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:32px">
-      <div style="font-weight:800;font-size:24px">Free</div>
-      <div style="font-size:54px;font-weight:800;margin:8px 0 14px">$0</div>
-      <div style="font-size:20px;color:#334155;line-height:1.7">Unlimited demos &amp; guides<br>Every export format<br>Manual blur + password blur</div>
+PRICING = f"""
+<div style="padding:56px 80px;height:100%;display:flex;flex-direction:column;justify-content:center">
+  <div class="logo"><img src="{ICON}">OwnDemo</div>
+  <h1 style="font-size:54px;margin-top:40px">Free, or $29 once for Pro</h1>
+  <p style="font-size:22px;color:#3d3934;margin-top:12px">There is no subscription and no account. Pro removes the OwnDemo link and adds auto-blur.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;margin-top:44px;border:1.5px solid {INK};border-radius:8px;background:#fff">
+    <div style="padding:30px 34px">
+      <div style="font-weight:600;font-size:24px">Free</div>
+      <div class="serif" style="font-size:54px;margin:6px 0 14px">$0</div>
+      <div style="font-size:20px;color:#3d3934;line-height:1.75">Unlimited demos and guides<br>Every export format<br>Manual blur, passwords always blurred</div>
     </div>
-    <div style="background:#fff;border:2px solid #6d5dfc;border-radius:18px;padding:32px;box-shadow:0 20px 50px rgba(109,93,252,.18)">
-      <div style="font-weight:800;font-size:24px">Pro</div>
-      <div style="font-size:54px;font-weight:800;margin:8px 0 14px">$29 <span style="font-size:22px;color:#64748b">once</span></div>
-      <div style="font-size:20px;color:#334155;line-height:1.7">No badge · your brand color<br>Call-to-action button<br>Auto-blur emails, cards &amp; API keys</div>
+    <div style="padding:30px 34px;border-left:1.5px solid {INK}">
+      <div style="font-weight:600;font-size:24px">Pro</div>
+      <div class="serif" style="font-size:54px;margin:6px 0 14px;color:{ACCENT}">$29 <span style="font:400 22px 'Plex Sans';color:#6f685f">paid once</span></div>
+      <div style="font-size:20px;color:#3d3934;line-height:1.75">No OwnDemo link, your brand color<br>A call-to-action on the last step<br>Auto-blur for emails, cards and API keys</div>
     </div>
   </div>
-</div>""".replace("{icon}", ICON)
+  <p style="font-size:18px;color:#6f685f;margin-top:22px">Checkout by Polar. 14-day money-back guarantee, no questions asked.</p>
+</div>"""
 
 SMALL_TILE = f"""
-<div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:34px;background:linear-gradient(135deg,#7c6cff,#4f46e5);color:#fff">
-  <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.35)"><span style="font-size:36px;font-weight:800">OwnDemo</span></div>
-  <div style="font-size:25px;font-weight:700;line-height:1.2;margin-top:18px">Interactive demos<br>you own. Pay once.</div>
+<div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:34px;background:{INK};color:{PAPER}">
+  <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:60px;height:60px;border-radius:14px;outline:1.5px solid #3a3631"><span style="font-size:34px;font-weight:600">OwnDemo</span></div>
+  <div class="serif" style="font-size:26px;line-height:1.2;margin-top:18px">Clickable product demos,<br>saved as one HTML file.</div>
 </div>"""
 
 MARQUEE = f"""
-<div style="height:100%;display:grid;grid-template-columns:520px 1fr;gap:40px;align-items:center;padding:0 0 0 70px;background:linear-gradient(135deg,#7c6cff,#4f46e5);color:#fff;overflow:hidden">
+<div style="height:100%;display:grid;grid-template-columns:540px 1fr;gap:40px;align-items:center;padding:0 0 0 70px;background:{INK};color:{PAPER};overflow:hidden">
   <div>
-    <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:60px;height:60px;border-radius:15px"><span style="font-size:34px;font-weight:800">OwnDemo</span></div>
-    <div style="font-size:48px;font-weight:800;line-height:1.08;margin-top:22px;letter-spacing:-.02em">Product demos<br>you own.</div>
-    <div style="font-size:22px;opacity:.9;margin-top:14px">Record once. Export one HTML file.<br>Free, or $29 once for Pro.</div>
+    <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:56px;height:56px;border-radius:13px;outline:1.5px solid #3a3631"><span style="font-size:32px;font-weight:600">OwnDemo</span></div>
+    <div class="serif" style="font-size:48px;line-height:1.1;margin-top:22px">Product demos you can host anywhere.</div>
+    <div style="font-size:21px;color:#d9d3c7;margin-top:16px;line-height:1.45">Record a click-through in Chrome and export one HTML file. Free, or $29 once for Pro.</div>
   </div>
-  <div class="shot" style="transform:translateY(40px);border-radius:14px 0 0 0"><img src="{(STORE / 'raw-demo.png').as_uri()}"></div>
+  <div class="shot" style="transform:translateY(40px);border-radius:8px 0 0 0;border-color:#3a3631"><img src="{(STORE / 'raw-demo.png').as_uri()}"></div>
 </div>"""
 
 OG = f"""
-<div style="height:100%;display:grid;grid-template-columns:470px 1fr;gap:30px;align-items:center;padding:0 0 0 60px;overflow:hidden">
+<div style="height:100%;display:grid;grid-template-columns:490px 1fr;gap:34px;align-items:center;padding:0 0 0 60px;overflow:hidden">
   <div>
     <div class="logo"><img src="{ICON}">OwnDemo</div>
-    <h1 style="font-size:58px;margin-top:24px">Product demos <span class="hl">you own.</span></h1>
-    <p style="font-size:24px;color:#475569;margin-top:14px">Record once. Get a clickable demo and a step-by-step guide as one HTML file.</p>
+    <h1 style="font-size:50px;margin-top:24px">Turn a click-through into a demo you can host anywhere.</h1>
+    <p style="font-size:22px;color:#3d3934;margin-top:16px">A Chrome extension. Free, or $29 once for Pro.</p>
   </div>
-  <div class="shot" style="transform:translateY(30px);border-radius:14px 0 0 0"><img src="{(STORE / 'raw-demo.png').as_uri()}"></div>
+  <div style="align-self:end;height:540px;position:relative"><div class="shot" style="position:absolute;left:0;top:0;width:820px;border-radius:8px 0 0 0;border-right:0;border-bottom:0"><img src="{(STORE / 'raw-demo.png').as_uri()}"></div></div>
 </div>"""
+
+
+def site_images():
+    """The three pictures in the site's "How it works" section: the menu without its empty bottom, and
+    the parts of the editor that matter, at full resolution so the text stays readable."""
+    import numpy as np
+    out = SITE / "img"
+    out.mkdir(exist_ok=True)
+    popup = Image.open(STORE / "raw-popup.png").convert("RGB")
+    rows = np.where((np.asarray(popup.convert("L")) < 245).sum(axis=1) > 2)[0]
+    popup = popup.crop((0, 0, popup.width, min(popup.height, int(rows.max()) + 18)))
+    jobs = [(popup, "how-record.webp"),
+            (Image.open(STORE / "raw-editor.png").convert("RGB").crop((230, 62, 1000, 800)), "how-edit.webp"),
+            (Image.open(STORE / "raw-editor-export.png").convert("RGB").crop((740, 0, 1280, 370)), "how-export.webp")]
+    for im, name in jobs:
+        im.save(out / name, quality=86)
+        print(f"site/img/{name}", im.size)
 
 
 def main():
@@ -101,6 +137,7 @@ def main():
             html = STORE / f"_{name}.html"
             html.write_text(page_html(w, h, body))
             pg.goto(html.as_uri())
+            pg.evaluate("document.fonts.ready")
             pg.wait_for_timeout(400)
             pg.screenshot(path=str(dest / name))
             pg.close()
@@ -114,6 +151,7 @@ def main():
         render("og.png", 1200, 630, OG, dest=SITE)
         b.close()
     shutil.copy(ROOT / "ext" / "icons" / "icon128.png", SITE / "icon128.png")
+    site_images()
     print("rendered")
 
 

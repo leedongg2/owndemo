@@ -17,16 +17,16 @@ EDITS = {
     "index.html": [
         ('<a class="btn small" href="#demo">Try the demo</a>',
          '<a class="btn small" href="{store}">Add to Chrome</a>'),
-        ('<a class="btn" id="get" href="#demo">Try the interactive demo ↓</a>\n      <a class="btn ghost" href="#pricing">See pricing</a>',
-         '<a class="btn" id="get" href="{store}">Add to Chrome — it’s free</a>\n      <a class="btn ghost" href="#demo">Try the demo ↓</a>'),
+        ('<a class="btn" id="get" href="#demo">Try the demo below</a>\n      <a href="#pricing">See pricing</a>',
+         '<a class="btn" id="get" href="{store}">Add to Chrome</a>\n      <a href="#demo">Try the demo below</a>'),
         ('<a class="btn ghost full" href="#demo">Try the demo</a>',
          '<a class="btn ghost full" href="{store}">Add to Chrome</a>'),
         ('<p class="note">Upgrade any time from OwnDemo’s settings in Chrome.</p>',
-         '<a class="btn full" href="{checkout}">Get Pro — $29 once</a>\n        <p class="note">You can also upgrade from OwnDemo’s settings in Chrome.</p>'),
+         '<a class="btn full" href="{checkout}">Get Pro for $29</a>\n        <p class="note">You can also upgrade from OwnDemo’s settings in Chrome.</p>'),
     ],
     "compare.html": [
         ('<a class="btn primary" href="/#pricing">See OwnDemo’s plans</a>',
-         '<a class="btn primary" href="{store}">Add OwnDemo to Chrome — free</a>'),
+         '<a class="btn primary" href="{store}">Add OwnDemo to Chrome</a>'),
     ],
 }
 

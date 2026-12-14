@@ -18,7 +18,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from render_store import BASE_CSS, ICON  # noqa: E402
+from render_store import ICON, css  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STORE = ROOT / "store"
@@ -34,7 +34,7 @@ HOST = "https://app.acme-crm.example"
 APP_BOX = {"x": 120, "y": 150, "w": 1040, "bar": 34, "src": 1280}
 EDITOR_BOX = {"x": 120, "y": 150, "w": 1040, "bar": 0, "src": 1280}
 DEMO_BOX = {"x": 110, "y": 150, "w": 1060, "bar": 0, "src": 1180}
-ACCENT_BGR = (252, 93, 109)  # #6d5dfc
+ACCENT_BGR = (37, 63, 201)  # #c93f25
 
 RECORDING_CHIP = (
     '<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #fecaca;color:#b91c1c;'
@@ -43,20 +43,19 @@ RECORDING_CHIP = (
 )
 
 TITLE = f"""
-<div style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
-  <div class="logo" style="font-size:30px;gap:14px"><img src="{ICON}" style="width:56px;height:56px">OwnDemo</div>
-  <h1 style="font-size:68px;margin-top:30px">Record once.<br>Get a <span class="hl">clickable demo.</span></h1>
-  <p style="font-size:24px;color:#475569;margin-top:22px">A Chrome extension. Demo and step-by-step guide, in one HTML file you own.</p>
+<div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 110px">
+  <div class="logo" style="font-size:28px;gap:14px"><img src="{ICON}" style="width:52px;height:52px">OwnDemo</div>
+  <h1 style="font-size:62px;margin-top:30px;max-width:1000px">Turn a click-through of your app into a demo people can click.</h1>
+  <p style="font-size:24px;color:#3d3934;margin-top:20px">A Chrome extension. The demo and a step-by-step guide come out as one HTML file.</p>
 </div>"""
 
 END = f"""
-<div style="height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
-background:linear-gradient(135deg,#7c6cff,#4f46e5);color:#fff">
-  <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:64px;height:64px;border-radius:16px;
-  box-shadow:0 0 0 2px rgba(255,255,255,.35)"><span style="font-size:38px;font-weight:800">OwnDemo</span></div>
-  <div style="font-size:64px;font-weight:800;letter-spacing:-.02em;margin-top:28px">Pay once. Own it.</div>
-  <div style="font-size:26px;opacity:.92;margin-top:16px">Free &nbsp;·&nbsp; Pro $29 once &nbsp;·&nbsp; no subscription</div>
-  <div style="margin-top:38px;font-size:24px;font-weight:700;background:#fff;color:#4f46e5;padding:12px 28px;border-radius:999px">owndemo.cloud</div>
+<div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 110px;background:#1c1a17;color:#faf8f3">
+  <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:60px;height:60px;border-radius:14px;outline:1.5px solid #3a3631">
+  <span style="font-size:34px;font-weight:600">OwnDemo</span></div>
+  <div class="serif" style="font-size:60px;line-height:1.1;margin-top:28px">Free, or $29 once for Pro.</div>
+  <div style="font-size:24px;color:#d9d3c7;margin-top:14px">No subscription and no account.</div>
+  <div style="margin-top:36px;font-size:24px;font-weight:600;color:#fff;background:#c93f25;padding:12px 24px;border-radius:6px;align-self:flex-start">owndemo.cloud</div>
 </div>"""
 
 CURSOR = """<!doctype html><html><head><style>html,body{margin:0;background:transparent}
@@ -68,22 +67,21 @@ CURSOR_HOT = (9, 6)  # the arrow's tip inside the 40x48 sprite
 
 
 def page_html(body):
-    return f"<!doctype html><html><head><meta charset='utf-8'><style>{BASE_CSS % {'w': W, 'h': H}}</style></head><body>{body}</body></html>"
+    return f"<!doctype html><html><head><meta charset='utf-8'><style>{css(W, H)}</style></head><body>{body}</body></html>"
 
 
 def frame_body(screen, box, num, title, sub, chip=""):
     bar = ""
     if box["bar"]:
-        dot = '<i style="width:11px;height:11px;border-radius:50%;background:#cbd5e1"></i>'
-        bar = (f'<div style="height:{box["bar"]}px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#f1f5f9;'
-               f'border-bottom:1px solid #e2e8f0">{dot * 3}<span style="margin-left:14px;font-size:13px;color:#64748b">'
+        dot = '<i style="width:11px;height:11px;border-radius:50%;background:#d9d3c7"></i>'
+        bar = (f'<div style="height:{box["bar"]}px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#f3f0e9;'
+               f'border-bottom:1px solid #e4dfd4">{dot * 3}<span style="margin-left:14px;font-size:13px;color:#6f685f">'
                f'app.acme-crm.example/contacts</span></div>')
     return f"""
-<div style="position:absolute;left:60px;top:38px;right:60px;display:flex;justify-content:space-between;align-items:flex-start">
-  <div style="display:flex;gap:16px;align-items:flex-start">
-    <div style="flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7c6cff,#a855f7);
-    color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;margin-top:1px">{num}</div>
-    <div><h1 style="font-size:38px">{title}</h1><p style="font-size:19px;color:#475569;margin-top:6px">{sub}</p></div>
+<div style="position:absolute;left:60px;top:30px;right:60px;display:flex;justify-content:space-between;align-items:flex-start">
+  <div>
+    <div style="font-weight:600;font-size:16px;color:#c93f25">Step {num}</div>
+    <h1 style="font-size:36px;margin-top:2px">{title}</h1><p style="font-size:19px;color:#3d3934;margin-top:4px">{sub}</p>
   </div>
   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px"><div class="logo"><img src="{ICON}">OwnDemo</div>{chip}</div>
 </div>
@@ -113,10 +111,10 @@ def center(page, sel):
 
 
 def export_button():
-    """Centre of the purple Export button in the editor screenshot (widest purple shape in the top bar)."""
+    """Centre of the Export button in the editor screenshot (widest accent-coloured shape in the top bar)."""
     img = cv2.imread(str(STORE / "raw-editor.png"))
     top = img[:60]
-    mask = cv2.inRange(top, (230, 70, 85), (255, 125, 140))
+    mask = cv2.inRange(top, (15, 40, 175), (65, 90, 230))  # around #c93f25 (BGR 37, 63, 201)
     n, _, stats, cent = cv2.connectedComponentsWithStats(mask)
     if n < 2:
         return (1174, 30)
@@ -195,13 +193,13 @@ def capture(b):
     compose("title", TITLE)
     compose("end", END)
     compose("blank", "")
-    s1 = ("1", "Click through your app.", "Every click becomes a step. What you type does too.", RECORDING_CHIP)
+    s1 = ("1", "Click through your app", "Every click becomes a step. Typing does too.", RECORDING_CHIP)
     for name in ["A", "B0", *[f"B{i}" for i in range(1, 11)], "C"]:
         compose(name, frame_body(shots[name], APP_BOX, *s1))
-    s2 = ("2", "Polish it in minutes.", "Edit the text, blur anything private, export in one click.")
+    s2 = ("2", "Edit the steps", "Rewrite the text and blur anything private, then export.")
     compose("E1", frame_body(STORE / "raw-editor.png", EDITOR_BOX, *s2))
     compose("E2", frame_body(STORE / "raw-editor-export.png", EDITOR_BOX, *s2))
-    s3 = ("3", "Share a clickable demo.", "One HTML file. Embed it, email it, or host it anywhere.")
+    s3 = ("3", "Share one HTML file", "Put it on your site with a two-line embed, or send it as a file.")
     for i in range(1, 5):
         compose(f"D{i}", frame_body(shots[f"D{i}"], DEMO_BOX, *s3))
     pg.close()

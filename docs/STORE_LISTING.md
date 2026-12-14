@@ -1,6 +1,6 @@
-# OwnDemo — Chrome Web Store listing (v0.1.7)
+# OwnDemo: Chrome Web Store listing (v0.1.8)
 
-Upload file: `dist/owndemo-0.1.7.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+Upload file: `dist/owndemo-0.1.8.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
 
 Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
@@ -9,32 +9,32 @@ Policy notes this listing follows (checked 2026-12-13 against developer.chrome.c
 
 ## Store listing tab
 
-**Name** (from the manifest): OwnDemo — Interactive Demos & Step Guides
+**Name** (from the manifest): OwnDemo: Interactive Demos & Step Guides
 
-**Summary** (from the manifest, ≤132): Record clicks in any web app and get an interactive product demo + step-by-step guide as one HTML file you own. 100% local.
+**Summary** (from the manifest, ≤132): Record a click-through of any web app and get an interactive demo and a step-by-step guide as one HTML file. Nothing is uploaded.
 
 **Description:**
 
 ```
-OwnDemo turns a click-through of any web app into two things you own:
+OwnDemo records a click-through of a web app and turns it into two files:
 
-• An interactive product demo — one HTML file that viewers click through like the real app. Embed it on your site with a two-line snippet, email it, or host it anywhere.
-• A step-by-step guide — numbered steps with screenshots, exported as HTML, PDF or Markdown, or pasted straight into Google Docs, Notion or Confluence.
+• An interactive demo: one HTML file that people click through like the real app. Put it on your site with a two-line embed snippet, or send it as an attachment.
+• A step-by-step guide with numbered steps and screenshots, exported as HTML, PDF or Markdown, or pasted into Google Docs, Notion or Confluence.
 
 HOW IT WORKS
 1. Click the OwnDemo icon and press Start recording (or Alt+Shift+R).
-2. Click through your workflow. Each click becomes a step with a screenshot and an instruction like “Click “Save changes””. Typing becomes a step too, in forms, rich-text editors and chat boxes.
+2. Click through your workflow. Each click becomes a step with a screenshot and an instruction such as “Click “Save changes””. Typing becomes a step too, in forms, rich-text editors and chat boxes.
 3. Press Stop & edit. Reword steps, add tips, move hotspots and blur anything private.
 4. Export.
 
-PRIVATE BY DESIGN
-Everything happens in your browser. Screenshots and steps are stored locally and exports are created on your computer. No account, no analytics, and your recordings never leave your computer. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text. Exports keep page addresses to the site and path (query strings, where sign-in tokens hide, are dropped), and an exported demo can’t load anything from the internet.
+YOUR RECORDINGS STAY ON YOUR COMPUTER
+Recording, editing and exporting happen in your browser. There is no account and no analytics. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text. Exports keep page addresses to the site and path (query strings, where sign-in tokens hide, are dropped), and an exported demo can’t load anything from the internet.
 
 FREE
 Unlimited demos and guides, every export format, manual blur and automatic password blur. Free exports include a small “Made with OwnDemo” link.
 
-PRO — $29 ONCE
-No OwnDemo link, your brand color, a call-to-action button on the last step, and automatic blurring of emails, phone numbers, card numbers and API keys. One-time payment, all 1.x updates, 14-day refund.
+PRO: $29, PAID ONCE
+No OwnDemo link, your brand color, a call-to-action button on the last step, and automatic blurring of emails, phone numbers, card numbers and API keys. One payment covers all 1.x updates, and there is a 14-day refund.
 
 GOOD TO KNOW
 • Browser pages (chrome://) and the Chrome Web Store can’t be recorded.

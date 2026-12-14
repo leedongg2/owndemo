@@ -86,7 +86,7 @@ window.addEventListener('beforeunload', (e) => {
 
 // ---------- Library ----------
 async function renderLibrary() {
-  document.title = 'Your demos — OwnDemo';
+  document.title = 'Your demos · OwnDemo';
   $('library').hidden = false;
   const guides = await db.listGuides();
   const cards = $('cards');
@@ -238,7 +238,7 @@ function renderOverlay() {
   }
   for (const r of s.passwords || []) {
     const b = el('div', 'rbox auto');
-    b.title = 'Password field — always blurred';
+    b.title = 'Password field: always blurred';
     placeBox(b, r);
     ov.append(b);
   }
@@ -247,8 +247,8 @@ function renderOverlay() {
     const active = autoOn() && !off.has(i);
     const b = el('div', `rbox auto${active ? '' : ' off'}`);
     b.title = autoOn()
-      ? active ? `Detected ${r.type} — click to keep it visible` : `Detected ${r.type} — click to blur it`
-      : `Detected ${r.type} — auto-blur is a Pro feature (or drag “Blur area” over it)`;
+      ? active ? `Detected ${r.type}. Click to keep it visible.` : `Detected ${r.type}. Click to blur it.`
+      : `Detected ${r.type}. Auto-blur is a Pro feature; you can drag “Blur area” over it.`;
     placeBox(b, r);
     b.addEventListener('pointerdown', (e) => {
       if (tool) return;
@@ -436,7 +436,7 @@ function renderSide() {
   }
   $('upsell').hidden = pro;
   $('buy').href = CONFIG.CHECKOUT_URL;
-  $('buy').textContent = `Get Pro — ${CONFIG.PRICE_LABEL}`;
+  $('buy').textContent = `Get Pro (${CONFIG.PRICE_LABEL})`;
 }
 
 // ---------- Export ----------
@@ -583,7 +583,7 @@ function showRatePrompt() {
 function wire() {
   $('title').addEventListener('input', () => {
     guide.title = $('title').value;
-    document.title = `${guide.title || 'Untitled demo'} — OwnDemo`;
+    document.title = `${guide.title || 'Untitled demo'} · OwnDemo`;
     saveLater('guide', saveGuide);
   });
   $('stepTitle').addEventListener('input', () => {
@@ -639,14 +639,14 @@ function wire() {
     saveLater('guide', saveGuide);
   });
   document.querySelector('.side').addEventListener('click', (e) => {
-    if (!pro && e.target.closest('.locked')) toast('That’s a Pro feature — pay once, keep it forever.');
+    if (!pro && e.target.closest('.locked')) toast('That’s a Pro feature ($29, paid once).');
   });
 
   $('preview').addEventListener('click', async () => {
     await flushSaves();
     try {
       const html = await withBusy(() => buildDemoHTML(guide, steps, effOpts()));
-      openSandbox(html, { title: 'Preview — exactly what viewers will see' });
+      openSandbox(html, { title: 'Preview: exactly what viewers will see' });
     } catch (err) {
       toast(`Preview failed: ${(err && err.message) || err}`, 4500);
     }
@@ -705,7 +705,7 @@ async function init() {
   $('actions').hidden = false;
   $('editor').hidden = false;
   $('title').value = guide.title || '';
-  document.title = `${guide.title || 'Untitled demo'} — OwnDemo`;
+  document.title = `${guide.title || 'Untitled demo'} · OwnDemo`;
   wire();
   renderSide();
   if (steps.length) select(0);

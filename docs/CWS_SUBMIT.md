@@ -2,11 +2,11 @@
 
 Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 못하게 막아 둬서(Claude in Chrome도 스크린샷조차 못 찍음), 대시보드 클릭은 사람이 해야 한다. 붙여 넣을 문구는 전부 `docs/STORE_LISTING.md`에 있다. 15분 정도 걸린다.
 
-**준비물:** Claude가 채팅으로 보내는 `cws-kit-0.1.7.zip`. 압축을 풀면 안에 이렇게 들어 있다.
+**준비물:** Claude가 채팅으로 보내는 `cws-kit-0.1.8.zip`. 압축을 풀면 안에 이렇게 들어 있다.
 
 | 파일 | 쓰는 곳 |
 |---|---|
-| `owndemo-0.1.7.zip` | 패키지 업로드 (이 zip은 **풀지 말고** 그대로 올림) |
+| `owndemo-0.1.8.zip` | 패키지 업로드 (이 zip은 **풀지 말고** 그대로 올림) |
 | `icon128.png` | 스토어 아이콘 |
 | `screenshot-1.png` ~ `screenshot-5.png` | 스크린샷 (번호 순서대로) |
 | `promo-small-440x280.png` | 작은 프로모션 타일 |
@@ -21,7 +21,7 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
    - 게시자 이름: `OwnDemo`
    - 연락처 이메일: `support@owndemo.cloud` → 확인 메일은 Claude가 받은편지함에서 꺼내 줌
    - 판매자(Trader) 선언: Pro를 팔기 때문에 **Trader**. 여기에 넣는 이름·주소·전화번호·이메일은 EU 사용자에게 **리스팅 맨 아래에 공개**된다(전화번호는 문자 인증). 어떤 정보를 쓸지는 파트너가 정할 것.
-3. **새 항목 추가(Add new item)** → `owndemo-0.1.7.zip` 업로드.
+3. **새 항목 추가(Add new item)** → `owndemo-0.1.8.zip` 업로드.
 4. **스토어 등록정보(Store listing)** 탭
    - 이름·요약: zip에서 자동으로 채워짐
    - 설명(Description): STORE_LISTING.md의 Description 코드 블록 통째로

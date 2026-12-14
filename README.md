@@ -1,8 +1,8 @@
 # OwnDemo
 
-Record a click-through of any web app and get an **interactive product demo** and a **step-by-step guide** — as one HTML file you own. No account, no seats, nothing uploaded.
+OwnDemo is a Chrome extension. Click through a web app once and it gives you an **interactive product demo** and a **step-by-step guide**, saved together as one HTML file you can host anywhere. You don't need an account, and nothing is uploaded.
 
-![Click through your app, polish the steps, share a clickable demo](store/demo.gif)
+![Recording a sample CRM app, editing the steps, then clicking through the exported demo](store/demo.gif)
 
 - Website: https://owndemo.cloud
 - Build log: `docs/BUILD_LOG.md`

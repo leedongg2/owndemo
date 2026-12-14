@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OwnDemo — Interactive product demos you own. Pay once.</title>
-<meta name="description" content="Click through your web app once. OwnDemo turns every click into an interactive demo and a step-by-step guide, saved as one HTML file you own. No seats, no subscription, no uploads.">
-<meta property="og:title" content="OwnDemo — Interactive product demos you own">
-<meta property="og:description" content="Record once, get a clickable demo and a step-by-step guide as one HTML file. Free, or $29 once for Pro.">
+<title>OwnDemo: interactive product demos saved as one HTML file</title>
+<meta name="description" content="Record a click-through of your web app in Chrome. OwnDemo turns it into an interactive demo and a step-by-step guide, exported as a single HTML file you host yourself. Free, or $29 once for Pro.">
+<meta property="og:title" content="OwnDemo: product demos you can host yourself">
+<meta property="og:description" content="Record a click-through in Chrome and export a clickable demo and a step-by-step guide as one HTML file. Free, or $29 once for Pro.">
 <meta property="og:image" content="https://owndemo.cloud/og.png">
 <meta property="og:url" content="https://owndemo.cloud/">
 <link rel="canonical" href="https://owndemo.cloud/">
 <link rel="icon" href="icon128.png">
+<link rel="preload" href="fonts/source-serif-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -24,68 +25,75 @@
 
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow">Chrome extension · free · Pro is $29 once</p>
-    <h1>Product demos <span class="hl">you own.</span></h1>
-    <p class="lead">Click through your web app once. OwnDemo turns every click into an <b>interactive demo</b> and a <b>step-by-step guide</b> — saved as one HTML file you can put anywhere. No seats. No subscription. Nothing uploaded.</p>
+    <h1>Turn a click-through of your web app into a demo you can host anywhere.</h1>
+    <p class="lead">OwnDemo is a Chrome extension. While you click through your app, it saves a screenshot and a short instruction for each step. You get an interactive demo that people click through like the real thing, and a written guide from the same recording.</p>
     <div class="ctas">
-      <a class="btn" id="get" href="#demo">Try the interactive demo ↓</a>
-      <a class="btn ghost" href="#pricing">See pricing</a>
+      <a class="btn" id="get" href="#demo">Try the demo below</a>
+      <a href="#pricing">See pricing</a>
     </div>
+    <p class="facts">Free for unlimited demos, with a small OwnDemo link. Pro costs $29, paid once.</p>
   </div>
 </section>
 
 <section class="demo" id="demo">
   <div class="wrap">
     <iframe src="/demo" title="Interactive demo recorded with OwnDemo" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" data-owndemo></iframe>
-    <p class="caption">This demo was recorded with OwnDemo in about a minute, then exported as one file. Click the glowing dot.</p>
+    <p class="caption">This demo was recorded with OwnDemo and exported as a single file. Click the red dot to go to the next step.</p>
   </div>
 </section>
 
 <section id="how">
   <div class="wrap">
-    <h2>Three steps, no account</h2>
-    <div class="grid3">
-      <div class="step"><span>1</span><h3>Record</h3><p>Press <b>Start recording</b> and click through your workflow. Each click becomes a step with a screenshot and a short instruction.</p></div>
-      <div class="step"><span>2</span><h3>Polish</h3><p>Fix the wording, add tips, move hotspots and blur anything private. Passwords are blurred for you.</p></div>
-      <div class="step"><span>3</span><h3>Share</h3><p>Export one HTML file: embed it on your site, email it, or put it in your help center. Or print the guide to PDF.</p></div>
-    </div>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>
+        <div><p class="num">Step 1</p><h3>Record</h3><p>Open the page you want to show and press <b>Start recording</b>. Click through the task the way you normally would. Typing is recorded too, including in rich-text editors and chat boxes.</p></div>
+        <figure><img src="img/how-record.webp" width="320" height="304" alt="OwnDemo’s menu with the Start recording button"></figure>
+      </li>
+      <li>
+        <div><p class="num">Step 2</p><h3>Edit the steps</h3><p>OwnDemo writes an instruction for each step, such as “Click Save changes”. Rewrite any of them, move the hotspot, or blur part of a screenshot. Password fields are blurred automatically.</p></div>
+        <figure><img src="img/how-edit.webp" width="770" height="738" alt="The OwnDemo editor with a list of steps and the selected screenshot" loading="lazy"></figure>
+      </li>
+      <li>
+        <div><p class="num">Step 3</p><h3>Export</h3><p>Save the demo as one HTML file and put it on your site with a two-line embed snippet, or send it as an attachment. The same recording also exports as a guide in HTML, PDF or Markdown.</p></div>
+        <figure><img src="img/how-export.webp" width="540" height="370" alt="The export menu in the OwnDemo editor" loading="lazy"></figure>
+      </li>
+    </ol>
   </div>
 </section>
 
-<section class="alt">
+<section>
   <div class="wrap">
-    <h2>Everything you need, nothing you rent</h2>
-    <div class="grid3 features">
-      <div><h3>One file, yours forever</h3><p>Your demo is a single HTML file. Host it on your site or GitHub Pages, or send it as an attachment. It never expires and never phones home.</p></div>
-      <div><h3>Guides from the same recording</h3><p>Export a numbered guide as HTML, PDF or Markdown, or paste it straight into Google Docs, Notion and Confluence.</p></div>
-      <div><h3>Private by design</h3><p>Recording, editing and exporting all happen in your browser. Pro also blurs emails, phone numbers, card numbers and API keys automatically.</p></div>
-      <div><h3>Embed in two lines</h3><p>Paste a snippet into any page. The demo resizes itself to fit, on desktop and mobile.</p></div>
-      <div><h3>No account, no seats</h3><p>Install and record. There is nothing to sign up for and nobody to invite.</p></div>
-      <div><h3>Pay once</h3><p>Pro is a one-time license. Not per seat, not per month.</p></div>
-    </div>
+    <h2>What you get</h2>
+    <dl class="facts-list">
+      <div><dt>No hosting service in between</dt><dd>The demo is a single HTML file with the screenshots inside. Put it wherever your site lives, or open it from a laptop with no internet connection.</dd></div>
+      <div><dt>A guide from the same recording</dt><dd>Export numbered steps as HTML, PDF or Markdown, or copy them into Google Docs, Notion or Confluence.</dd></div>
+      <div><dt>Recordings stay on your computer</dt><dd>Recording, editing and exporting happen in your browser, and nothing is uploaded. Pro also blurs emails, phone numbers, card numbers and API keys it finds on screen.</dd></div>
+      <div><dt>An embed that stays in its box</dt><dd>The snippet loads the demo in a sandboxed frame that resizes to fit the page, on desktop and on phones.</dd></div>
+    </dl>
   </div>
 </section>
 
 <section>
   <div class="wrap narrow">
-    <h2>Why not a subscription demo tool?</h2>
+    <h2>Compared with subscription demo tools</h2>
     <table class="cmp">
-      <thead><tr><td></td><th scope="col">OwnDemo</th><th scope="col">Typical demo SaaS</th></tr></thead>
+      <thead><tr><td></td><th scope="col">OwnDemo</th><th scope="col">Typical demo service</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Price</th><td><b>Free</b>, or $29 once for Pro</td><td>About $22–50 per creator, every month</td></tr>
-        <tr><th scope="row">Where demos live</th><td>Files you own</td><td>Their cloud</td></tr>
-        <tr><th scope="row">Viewer needs</th><td>Any browser</td><td>Their hosted player</td></tr>
+        <tr><th scope="row">Price</th><td><b>Free</b>, or $29 once for Pro</td><td>About $22 to $50 a month per creator</td></tr>
+        <tr><th scope="row">Where demos live</th><td>In files you keep</td><td>On the service’s servers</td></tr>
+        <tr><th scope="row">What viewers need</th><td>A browser</td><td>The service’s hosted player</td></tr>
         <tr><th scope="row">Account</th><td>None</td><td>Required</td></tr>
         <tr><th scope="row">View analytics, CRM sync, team workspaces</th><td>Not included</td><td>Usually included</td></tr>
       </tbody>
     </table>
-    <p class="muted">Honest take: if you need analytics and CRM integrations, a subscription tool is the better fit. If you want a great demo on your own site without a monthly bill, use OwnDemo.</p>
+    <p class="muted">If you need view analytics, CRM sync or shared team workspaces, a subscription tool will suit you better. OwnDemo is for putting demos on your own site without a monthly bill. Prices and sources are on the <a href="/compare">comparison page</a>.</p>
   </div>
 </section>
 
-<section class="alt" id="pricing">
+<section id="pricing">
   <div class="wrap">
-    <h2>Simple pricing</h2>
+    <h2>Pricing</h2>
     <div class="plans">
       <div class="plan">
         <h3>Free</h3>
@@ -100,7 +108,7 @@
       </div>
       <div class="plan pro">
         <h3>Pro</h3>
-        <p class="price">$29 <small>once</small></p>
+        <p class="price">$29 <small>paid once</small></p>
         <ul>
           <li>Everything in Free</li>
           <li>No OwnDemo link on your demos and guides</li>
