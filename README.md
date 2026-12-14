@@ -2,6 +2,8 @@
 
 Record a click-through of any web app and get an **interactive product demo** and a **step-by-step guide** — as one HTML file you own. No account, no seats, nothing uploaded.
 
+![Click through your app, polish the steps, share a clickable demo](store/demo.gif)
+
 - Website: https://owndemo.cloud
 - Build log: `docs/BUILD_LOG.md`
 - Support: support@owndemo.cloud

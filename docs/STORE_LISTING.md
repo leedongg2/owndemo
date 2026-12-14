@@ -49,6 +49,7 @@ GOOD TO KNOW
 - Screenshots (1280×800): `store/screenshot-1.png` … `screenshot-5.png`, in that order
 - Small promo tile (440×280): `store/promo-small-440x280.png`
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
+- Promo video (optional, a YouTube link): `dist/owndemo-promo.mp4`, 18 s, made by `tools/make_video.py`. Uploading it to YouTube happens from a person's account, so it's the partner's call; the listing is complete without it.
 
 **Additional fields**
 - Official URL: none for now (needs owndemo.cloud verified in Google Search Console under the publisher’s Google account)
