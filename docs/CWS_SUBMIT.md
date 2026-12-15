@@ -21,7 +21,7 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
    - 게시자 이름: `OwnDemo`
    - 연락처 이메일: `support@owndemo.cloud` → 확인 메일은 Claude가 받은편지함에서 꺼내 줌
    - 판매자(Trader) 선언: Pro를 팔기 때문에 **Trader**. 여기에 넣는 이름·주소·전화번호·이메일은 EU 사용자에게 **리스팅 맨 아래에 공개**된다(전화번호는 문자 인증). 어떤 정보를 쓸지는 파트너가 정할 것.
-3. **새 항목 추가(Add new item)** → `owndemo-0.1.8.zip` 업로드.
+3. **새 항목 추가(Add new item)** → `owndemo-0.1.8.zip` 업로드. 올리면 설치 테스트가 자동으로 돈다(2026-08 도입). 실패 메시지가 뜨면 그 문구 그대로 Claude에게.
 4. **스토어 등록정보(Store listing)** 탭
    - 이름·요약: zip에서 자동으로 채워짐
    - 설명(Description): STORE_LISTING.md의 Description 코드 블록 통째로
