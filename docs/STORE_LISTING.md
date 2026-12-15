@@ -99,17 +99,14 @@ Leave unticked: Personally identifiable information, Health information, Financi
 
 ## Test instructions tab
 
-The reviewer key comes from the $0 test order of 2026-12-13 (customer support@owndemo.cloud in Polar; activations returned after testing). It is never stored in this repository: the partner gets it in chat and pastes it in place of `<REVIEWER_KEY>`. Username/password: leave empty.
+The reviewer key comes from the $0 test order of 2026-12-13 (customer support@owndemo.cloud in Polar; activations returned after testing; re-checked live 2026-12-15, 12/12). It is never stored in this repository: the partner gets it in chat and pastes it in place of `<REVIEWER_KEY>`. Username/password: leave empty. The "Additional instructions" field takes **at most 500 characters**; with a real key this text is 453.
 
 ```
-OwnDemo needs no account. All free features work right after install.
-
-To test Pro:
-1. Right-click the OwnDemo toolbar icon → Options.
-2. Paste this license key and click Activate: <REVIEWER_KEY>
-   When Chrome asks to allow access to api.polar.sh, click Allow (this is the license check).
-3. Click the toolbar icon → Start recording, click through any website, then Stop & edit.
-4. In the editor, the Pro controls are now enabled: “Auto-blur emails, phone numbers, card numbers & API keys” in the Privacy panel, Brand color and Last-step button. Exports no longer contain the “Made with OwnDemo” link.
+No account needed; free features work right after install. To test Pro:
+1. Right-click the toolbar icon > Options, paste this key, click Activate: <REVIEWER_KEY>
+2. Allow api.polar.sh when Chrome asks (license check).
+3. Record any site: toolbar icon > Start recording, then Stop & edit.
+4. Pro is now on in the editor: Auto-blur (Privacy panel), Brand color, Last-step button, and exports have no "Made with OwnDemo" link.
 ```
 
 ## Account (publisher) settings

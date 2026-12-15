@@ -35,7 +35,7 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
    - 데이터 사용: **인증 정보 · 웹 기록 · 사용자 활동 · 웹사이트 콘텐츠** 4개만 체크, 아래 확인(Certify) 3개 전부 체크
    - 개인정보처리방침 URL: `https://owndemo.cloud/privacy`
 6. **배포(Distribution)** 탭: **앱 내 구매 포함(Contains in-app purchases)** · 공개(Public) · 모든 지역
-7. **테스트 안내(Test instructions)** 탭: STORE_LISTING.md의 문구 복붙 (`<REVIEWER_KEY>` 자리에 Claude가 준 심사용 키). 사용자 이름·비밀번호 칸은 비워 둠.
+7. **테스트 안내(Test instructions)** 탭: STORE_LISTING.md의 문구를 '추가 안내' 칸에 복붙 (`<REVIEWER_KEY>` 자리에 Claude가 준 심사용 키, 이 칸은 **최대 500자**). 사용자 이름·비밀번호 칸은 비워 둠.
 8. **검토 제출(Submit for review)** → "검토 통과 후 자동 게시" 체크 유지 (그래야 승인 뒤에 다시 누를 필요가 없음).
 
 ## 제출한 뒤
