@@ -1,8 +1,11 @@
 """Draws the OwnDemo icon at 1024px and saves downscaled PNGs.
 
 Flat on purpose: an ink square, a vermilion record dot inside a paper-white ring, and a cursor.
-    python3 tools/make_icons.py            # ext/icons/icon{16,32,48,128,512}.png
+    python3 tools/make_icons.py            # ext/icons/icon{16,32,48,128,512}.png + store/store-icon-128.png
     python3 tools/make_icons.py site       # also copies icon128.png to site/
+
+The store listing's icon is a separate file: the Chrome Web Store image guidelines ask for 96x96 artwork
+with 16 px of transparent padding on each side of a 128x128 PNG. The manifest icons stay full size.
 """
 import shutil
 import sys
@@ -39,8 +42,17 @@ def make():
     return out
 
 
+def store_icon(icon):
+    """128x128 store-listing icon: 96x96 artwork centred on a transparent canvas (16 px padding)."""
+    art = icon.resize((512, 512), Image.LANCZOS).resize((96, 96), Image.LANCZOS)
+    out = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    out.alpha_composite(art, (16, 16))
+    out.save("store/store-icon-128.png")
+
+
 def main():
     icon = make()
+    store_icon(icon)
     for size in (16, 32, 48, 128):
         icon.resize((size, size), Image.LANCZOS).save(f"ext/icons/icon{size}.png")
     icon.resize((512, 512), Image.LANCZOS).save("ext/icons/icon512.png")

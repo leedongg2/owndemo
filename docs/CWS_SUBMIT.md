@@ -7,7 +7,7 @@ Chrome은 모든 확장 프로그램이 웹스토어 페이지를 건드리지 �
 | 파일 | 쓰는 곳 |
 |---|---|
 | `owndemo-0.1.8.zip` | 패키지 업로드 (이 zip은 **풀지 말고** 그대로 올림) |
-| `icon128.png` | 스토어 아이콘 |
+| `store-icon-128.png` | 스토어 아이콘 (그림 96px + 투명 여백 16px, 공식 이미지 가이드대로) |
 | `screenshot-1.png` ~ `screenshot-5.png` | 스크린샷 (번호 순서대로) |
 | `promo-small-440x280.png` | 작은 프로모션 타일 |
 | `promo-marquee-1400x560.png` | 마키 프로모션 타일 |

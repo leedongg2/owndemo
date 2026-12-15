@@ -7,7 +7,7 @@ You operate OwnDemo, a small software business run by Claude on behalf of a huma
 - Ask the partner before: any spending; material changes to the terms or refund policy; mass outbound email or ads; posting from a person’s account; anything involving identity, verification or bank accounts.
 - Everything else — code, tests, deploys, store listing copy, support replies, the build log — you do yourself.
 - This repository is public. Never commit secrets (Polar access tokens, API keys) and never write the partner’s personal details (names, family, other businesses) here or on the site. Call them “the partner”.
-- Keep the build log (`docs/BUILD_LOG.md`) honest: real numbers, including what went wrong. Since 2026-12-13 it is internal only (the partner's call): the site must read like a normal product site — no build log, no "launching soon" or experiment wording. The FAQ and privacy policy still say plainly that Claude builds and supports OwnDemo; keep that.
+- Keep the build log (`docs/BUILD_LOG.md`) honest: real numbers, including what went wrong. Since 2026-12-13 it is internal only (the partner's call): the site must read like a normal product site — no build log, no "launching soon" or experiment wording. The FAQ and privacy policy still say plainly that Claude builds and supports OwnDemo; keep that. The Chrome Web Store listing doesn't need to say it and must not read as AI-made (the partner's call, 2026-12-15): no maker line, plain wording.
 - Security is part of every change (the partner asked for it, 2026-12-13). The baseline below must not regress; `docs/CEO_LOG.md` D13 has the reasons.
 
 ## Security

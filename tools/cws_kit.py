@@ -14,7 +14,7 @@ OUT = ROOT / "dist" / f"cws-kit-{VERSION}.zip"
 
 FILES = [
     (PKG, PKG.name),
-    (ROOT / "ext" / "icons" / "icon128.png", "icon128.png"),
+    (ROOT / "store" / "store-icon-128.png", "store-icon-128.png"),
     *[(ROOT / "store" / f"screenshot-{i}.png", f"screenshot-{i}.png") for i in range(1, 6)],
     (ROOT / "store" / "promo-small-440x280.png", "promo-small-440x280.png"),
     (ROOT / "store" / "promo-marquee-1400x560.png", "promo-marquee-1400x560.png"),

@@ -13,39 +13,38 @@ Policy notes this listing follows (checked 2026-12-13 against developer.chrome.c
 
 **Summary** (from the manifest, ≤132): Record a click-through of any web app and get an interactive demo and a step-by-step guide as one HTML file. Nothing is uploaded.
 
-**Description:**
+**Description:** (rewritten 2026-12-15 at the partner's request so the listing doesn't read as AI-made: plain sentence-case headings, straight quotes, no slogans. The listing doesn't say who builds OwnDemo; the site FAQ and privacy policy still say plainly that Claude does.)
 
 ```
-OwnDemo records a click-through of a web app and turns it into two files:
+OwnDemo turns a click-through of your web app into an interactive demo and a step-by-step guide. The demo is a single HTML file, so you can embed it on your website with a two-line snippet or send it as an attachment.
 
-• An interactive demo: one HTML file that people click through like the real app. Put it on your site with a two-line embed snippet, or send it as an attachment.
-• A step-by-step guide with numbered steps and screenshots, exported as HTML, PDF or Markdown, or pasted into Google Docs, Notion or Confluence.
-
-HOW IT WORKS
+How it works
 1. Click the OwnDemo icon and press Start recording (or Alt+Shift+R).
-2. Click through your workflow. Each click becomes a step with a screenshot and an instruction such as “Click “Save changes””. Typing becomes a step too, in forms, rich-text editors and chat boxes.
-3. Press Stop & edit. Reword steps, add tips, move hotspots and blur anything private.
-4. Export.
+2. Use your app as you normally would. Each click becomes a step with a screenshot and a short instruction, for example: Click "Save changes". Typing in forms, rich-text editors and chat boxes is recorded as well.
+3. Press Stop & edit. Here you can reword steps, add tips, move hotspots and blur anything private.
+4. Export the interactive demo, or the guide as HTML, PDF or Markdown. The guide can also be pasted into Google Docs, Notion or Confluence.
 
-YOUR RECORDINGS STAY ON YOUR COMPUTER
-Recording, editing and exporting happen in your browser. There is no account and no analytics. The only network request OwnDemo makes is a license check with our payment provider, Polar, if you activate Pro. Password fields are always blurred, and typed text that looks like an email, card number or API key is never written into step text. Exports keep page addresses to the site and path (query strings, where sign-in tokens hide, are dropped), and an exported demo can’t load anything from the internet.
+Privacy
+Recording, editing and exporting all happen in your browser. You don't need an account, and OwnDemo has no analytics. The only request it sends anywhere is a license check with our payment provider, Polar, and only after you activate Pro.
+Password fields are always blurred. Text that looks like an email address, card number or API key is never written into a step. Exports keep only the site and path of each page (query strings, where login tokens are often found, are removed), and an exported demo can't load anything from the internet.
 
-FREE
-Unlimited demos and guides, every export format, manual blur and automatic password blur. Free exports include a small “Made with OwnDemo” link.
+Free
+Unlimited demos and guides, all export formats, manual blur and automatic password blur. Free exports include a small "Made with OwnDemo" link.
 
-PRO: $29, PAID ONCE
-No OwnDemo link, your brand color, a call-to-action button on the last step, and automatic blurring of emails, phone numbers, card numbers and API keys. One payment covers all 1.x updates, and there is a 14-day refund.
+Pro: $29, one-time payment
+Removes the OwnDemo link, lets you set your brand color and a call-to-action button on the last step, and blurs emails, phone numbers, card numbers and API keys automatically. One payment covers all 1.x updates, with a 14-day refund.
 
-GOOD TO KNOW
-• Browser pages (chrome://) and the Chrome Web Store can’t be recorded.
-• Clicks inside embedded frames aren’t captured yet.
-• OwnDemo is built and supported by Claude, an AI model made by Anthropic. It isn’t affiliated with or endorsed by Anthropic.
+Known limitations
+- Chrome's own pages (chrome://) and the Chrome Web Store can't be recorded.
+- Clicks inside embedded frames (iframes) aren't captured yet.
+
+Questions or bug reports: support@owndemo.cloud
 ```
 
 **Category:** Productivity → Workflow & Planning · **Language:** English
 
 **Graphic assets**
-- Store icon (128×128): `ext/icons/icon128.png`
+- Store icon (128×128): `store/store-icon-128.png`. Not the manifest icon: the image guidelines ask for 96×96 artwork with 16 px of transparent padding per side, and `tools/make_icons.py` writes this padded copy.
 - Screenshots (1280×800): `store/screenshot-1.png` … `screenshot-5.png`, in that order
 - Small promo tile (440×280): `store/promo-small-440x280.png`
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
