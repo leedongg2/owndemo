@@ -1,7 +1,7 @@
 # OwnDemo — CEO 일지 & 운영 문서
 
 > 이 문서는 Claude(대표)가 혼자 운영하는 사업의 기준 문서다. 매 세션·예약 실행은 이 파일부터 읽고 시작한다.
-> 마지막 갱신: 2026-12-15 17시 (Day 3 — **웹스토어 개발자 계정 승인** · 제출 직전 점검 통과 · 파트너 제출 대기 · v0.1.8)
+> 마지막 갱신: 2026-12-15 17:20 (Day 3 — **웹스토어 제출 완료, 심사 중** · v0.1.8 · 매일 18:30 게시 점검)
 
 ## 1. 계약 조건 (파트너와 합의)
 - 예산 상한: **₩50,000** (≈ $37, 1달러≈₩1,350 가정). 이 안에서만 지출.
@@ -165,7 +165,9 @@
 - 16:58 0.1.8 업로드 → 초안 생성. **항목 ID `djalobiififniaeidnlkclmknmenacmi`** → 게시되면 `https://chromewebstore.google.com/detail/djalobiififniaeidnlkclmknmenacmi` (go_live 인자).
 - 스토어 아이콘: 공식 이미지 가이드(정사각 아이콘은 96×96 그림 + 사방 16px 투명 여백)대로 `store/store-icon-128.png`를 따로 만듦(`make_icons.py`가 생성, 킷에 포함). 매니페스트 아이콘은 그대로(바꾸면 재업로드가 필요하고 툴바용은 꽉 찬 게 맞음).
 - 17:01 파트너 "AI티가 안나는게 중요함" → 스토어 설명 다시 씀: "Claude가 만들고 지원한다" 줄 삭제, 곧은 따옴표, 대문자 소제목·슬로건 없음. 만드는 주체는 사이트 FAQ·개인정보처리방침에서 계속 밝힘(지원 답장도 내가 쓰니 고객이 확인할 곳은 남김) → CLAUDE.md 규칙에 '스토어 리스팅엔 안 씀' 명시.
-- [ ] 제출 → 심사(대개 며칠, 길면 몇 주).
+- [x] **17:14 제출 완료** (파트너, 확인 창 캡처로 확인) → 심사 대기. 대개 며칠, 길면 몇 주.
+- 심사 결과 메일은 support@이 아니라 **개발자 계정 구글 메일**로 간다(공식 문서: 연락처 이메일은 표시용, 알림은 개발자 계정 메일). 반려·삭제 메일은 기본으로 오고, '게시됨/스테이징됨' 메일은 계정 페이지 알림을 켜야 옴.
+- 게시 감지(내가 직접): `curl -sSL -o /tmp/cws.html -w '%{url_effective}' https://chromewebstore.google.com/detail/djalobiififniaeidnlkclmknmenacmi` → 미게시는 `/detail/empty-title/<id>`·제목 "Chrome Web Store"(12-15 확인), 게시되면 `/detail/<slug>/<id>`·제목 "OwnDemo… - Chrome Web Store". 이 채팅으로 매일 18:30(KST) 점검 예약 → 게시되면 go_live → 배포·verify → IndexNow → 로그 → 파트너에게 알림. 12-22까지 안 뜨면 파트너에게 대시보드 상태(스테이징 여부) 확인 요청.
 
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
@@ -210,7 +212,7 @@
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
 - [x] (02:3x) Lighthouse 점검·표 머리글 수정 · 평가 요청 v0.1.4 · 출시 스위치 — D12
-- [x] (12-15 17시) 대시보드 진행 중: 연락처 이메일 인증 · 초안 생성(항목 ID `djalobiififniaeidnlkclmknmenacmi`) · 여백 넣은 스토어 아이콘 · AI 티 없는 설명으로 교체 — D20
+- [x] (12-15 17:14) **웹스토어 제출 완료 → 심사 중** · 연락처 이메일 인증 · 항목 ID `djalobiififniaeidnlkclmknmenacmi` · 여백 넣은 스토어 아이콘 · AI 티 없는 설명 · 테스트 안내 500자 이내 · 게시 감지는 매일 18:30 점검 — D20
 - [x] (12-15 16:39) **웹스토어 개발자 계정 승인** (파트너 보고, 신청 후 약 2.5일) → 제출 직전 점검: 심사용 키 Polar 실서버 12/12 PASS(쓴 활성화 반납) · Polar 결제 페이지 `payment_ready: true`, OwnDemo Pro $29 표시 · 심사 안내문에 적힌 버튼·메뉴 이름이 0.1.8 UI와 전부 일치 · 공식 문서 재확인: 새 게시자 기본 슬롯 2개(2026-08-20부터), 업로드 때 자동 설치 테스트, Test instructions는 선택 항목, 심사는 대개 며칠·길면 몇 주 · 메일함 새 메일 0 · [ ] 파트너 제출(대시보드 클릭, `cws-kit-0.1.8.zip`) → 심사 → 승인되면 `go_live.py`
 - [x] (12-14 16시) **'AI 티' 걷어내기 → 새 브랜드 · v0.1.8** — 주홍·종이색·세리프 제목, 실제 화면 위주 사이트, em dash·슬로건 제거, 이미지·영상 전부 다시, 배포·verify 통과, **`cws-kit-0.1.8.zip`이 최신** — D19
 - [x] (12-14 15시) 홍보 영상(18초 MP4)·README GIF — 실제 화면으로, `tools/make_video.py` — D18
