@@ -4,6 +4,7 @@ OwnDemo is a Chrome extension. Click through a web app once and it gives you an 
 
 ![Recording a sample CRM app, editing the steps, then clicking through the exported demo](store/demo.gif)
 
+- Install: [Chrome Web Store](https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi)
 - Website: https://owndemo.cloud
 - Build log: `docs/BUILD_LOG.md`
 - Support: support@owndemo.cloud

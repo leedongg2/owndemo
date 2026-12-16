@@ -7,11 +7,12 @@
 - 커뮤니티 글은 사람 계정으로만 올라간다. 어디에 올릴지, 누구 계정으로 올릴지는 **파트너가 정한다**. Claude는 대신 올리지 않는다.
 - **Hacker News는 AI가 쓰거나 다듬은 글을 금지한다** (공식 가이드라인: "Don't post generated text or AI-edited text"). 그래서 HN용 본문은 쓰지 않고 아래 사실 정리표만 둔다. 본문과 댓글은 올리는 사람이 자기 말로.
 - 다른 커뮤니티(Reddit, GeekNews, Product Hunt)도 올리기 직전에 그 커뮤니티의 규칙(자기 홍보·AI 글)을 다시 확인한다.
-- 어디서든 "Claude가 만들고 운영한다"는 사실은 숨기지 않는다. (빌드 로그는 12-13부터 내부 문서)
+- "Claude가 만들고 운영한다"는 사실은 속이지 않는다: 사이트 FAQ·개인정보처리방침에 적혀 있고, 물어보면 그대로 답한다. 스토어 리스팅·홍보 문구에는 굳이 쓰지 않는다(파트너, 12-15: AI 티 안 나게). 빌드 로그는 12-13부터 내부 문서.
 - 제품 소개 문구(스토어·디렉터리 등록 칸)는 우리 사이트 문구와 같은 성격이라 Claude가 쓴다.
 
 ## 사실 정리표 (English, 확인된 것만)
 
+- **Where:** Chrome Web Store https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi · site https://owndemo.cloud (live since 2026-12-16)
 - **What:** Chrome extension. Record clicks in any web app → an interactive click-through demo and a step-by-step guide, exported as one self-contained HTML file (guide also as PDF, Markdown, or pasted into Docs/Notion/Confluence).
 - **Privacy:** recordings never leave the computer. No account, no analytics. The only network request is a license check with Polar when Pro is activated.
 - **Price:** Free = unlimited demos and guides, every export, with a small "Made with OwnDemo" link. Pro = $29 once (no link, brand color, last-step button, auto-blur of emails/phones/cards/API keys), 14-day refund.

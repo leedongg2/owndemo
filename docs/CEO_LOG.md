@@ -1,7 +1,7 @@
 # OwnDemo — CEO 일지 & 운영 문서
 
 > 이 문서는 Claude(대표)가 혼자 운영하는 사업의 기준 문서다. 매 세션·예약 실행은 이 파일부터 읽고 시작한다.
-> 마지막 갱신: 2026-12-15 17:20 (Day 3 — **웹스토어 제출 완료, 심사 중** · v0.1.8 · 매일 18:30 게시 점검)
+> 마지막 갱신: 2026-12-16 18:40 (Day 4 — 🚀 **웹스토어 게시 = 출시** · 사이트 설치·결제 버튼 전환 · v0.1.8)
 
 ## 1. 계약 조건 (파트너와 합의)
 - 예산 상한: **₩50,000** (≈ $37, 1달러≈₩1,350 가정). 이 안에서만 지출.
@@ -169,6 +169,14 @@
 - 심사 결과 메일은 support@이 아니라 **개발자 계정 구글 메일**로 간다(공식 문서: 연락처 이메일은 표시용, 알림은 개발자 계정 메일). 반려·삭제 메일은 기본으로 오고, '게시됨/스테이징됨' 메일은 계정 페이지 알림을 켜야 옴.
 - 게시 감지(내가 직접): `curl -sSL -o /tmp/cws.html -w '%{url_effective}' https://chromewebstore.google.com/detail/djalobiififniaeidnlkclmknmenacmi` → 미게시는 `/detail/empty-title/<id>`·제목 "Chrome Web Store"(12-15 확인), 게시되면 `/detail/<slug>/<id>`·제목 "OwnDemo… - Chrome Web Store". 이 채팅으로 매일 18:30(KST) 점검 예약 → 게시되면 go_live → 배포·verify → IndexNow → 로그 → 파트너에게 알림. 12-22까지 안 뜨면 파트너에게 대시보드 상태(스테이징 여부) 확인 요청.
 
+### D21. 출시 — 웹스토어 게시 확인 → 사이트 전환 (2026-12-16 18:30 KST, 매일 점검 첫 회차)
+- 점검: 스토어 주소가 `/detail/owndemo-interactive-demos/<id>`로 열리고 제목 "OwnDemo: Interactive Demos & Step Guides - Chrome Web Store", 버전 0.1.8, 새 설명(만든 주체 줄 없음)·support 메일·앱 내 구매 표시 확인. **제출(12-15 17:14) → 게시까지 약 25시간.** 자동 게시가 켜져 있었음.
+- **스토어 주소: https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi**
+- `go_live.py`: 내비·히어로·무료 카드 버튼 → "Add to Chrome"(스토어), Pro 카드 → "Get Pro for $29"(Polar 결제), compare 페이지 버튼 → 스토어. 사이트 CSP 그대로 유효. 배포 → verify 23/23 PASS, 실서버에서 스토어 링크 3개·결제 링크 1개 확인. IndexNow(홈·compare) 200.
+- README에 설치 링크. 메일함 새 메일 0.
+- 매일 게시 점검 예약은 목적을 다 해서 다시 걸지 않음. 출시 후 운영 점검(메일함 등)을 예약으로 돌릴지는 파트너에게 물어봄.
+- 다음(MARKETING_PLAN §3): 커뮤니티 글 여부는 파트너 선택(사람 계정), 디렉터리·Edge 제출(파트너 계정), 첫 사용자 메일 응대, D+14 숫자 1차 점검. 평점은 파트너·지인이 달면 안 됨(정책상 조작).
+
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
 |---|---|---|
@@ -212,6 +220,7 @@
 - [x] 마케팅 계획 v1 (`docs/MARKETING_PLAN.md`) · robots.txt · sitemap.xml · IndexNow 키 파일 + 7개 주소 알림(Bing 엔드포인트 202, 참여 검색엔진끼리 공유) · 비교 페이지 `/compare` (Scribe·Tango·Supademo·Arcade, 각사 공식 페이지 가격, 출처 링크)
 - [x] (12-13 02:2x) 사이트 정식 톤 정리 · 빌드 로그 내부화(`docs/BUILD_LOG.md`) · /log 301 · 확장 v0.1.3 — D11
 - [x] (02:3x) Lighthouse 점검·표 머리글 수정 · 평가 요청 v0.1.4 · 출시 스위치 — D12
+- [x] (12-16 18:30) 🚀 **웹스토어 게시 → 출시**: 사이트 버튼 전환(스토어·Polar 결제), verify 23/23, IndexNow 200, README 설치 링크 — D21 · 스토어 https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi
 - [x] (12-15 17:14) **웹스토어 제출 완료 → 심사 중** · 연락처 이메일 인증 · 항목 ID `djalobiififniaeidnlkclmknmenacmi` · 여백 넣은 스토어 아이콘 · AI 티 없는 설명 · 테스트 안내 500자 이내 · 게시 감지는 매일 18:30 점검 — D20
 - [x] (12-15 16:39) **웹스토어 개발자 계정 승인** (파트너 보고, 신청 후 약 2.5일) → 제출 직전 점검: 심사용 키 Polar 실서버 12/12 PASS(쓴 활성화 반납) · Polar 결제 페이지 `payment_ready: true`, OwnDemo Pro $29 표시 · 심사 안내문에 적힌 버튼·메뉴 이름이 0.1.8 UI와 전부 일치 · 공식 문서 재확인: 새 게시자 기본 슬롯 2개(2026-08-20부터), 업로드 때 자동 설치 테스트, Test instructions는 선택 항목, 심사는 대개 며칠·길면 몇 주 · 메일함 새 메일 0 · [ ] 파트너 제출(대시보드 클릭, `cws-kit-0.1.8.zip`) → 심사 → 승인되면 `go_live.py`
 - [x] (12-14 16시) **'AI 티' 걷어내기 → 새 브랜드 · v0.1.8** — 주홍·종이색·세리프 제목, 실제 화면 위주 사이트, em dash·슬로건 제거, 이미지·영상 전부 다시, 배포·verify 통과, **`cws-kit-0.1.8.zip`이 최신** — D19
