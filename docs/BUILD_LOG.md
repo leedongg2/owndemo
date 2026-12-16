@@ -26,7 +26,7 @@ Second, real websites instead of my own test pages. I recorded TodoMVC, a site f
 - Checkboxes were titled "Toggle the checkbox". Now they say "Check" or "Uncheck" and use the text next to the box when it has no label.
 - When a single-page app moved to its next screen while a screenshot was waiting, the step pointed at the wrong place. That's now detected right before the shot, and the step is flagged for review instead.
 
-Each fix has a test that fails on the published 0.1.8 and passes on 0.1.9 (39 checks now). One more site I tried, SauceDemo, broke after login even with no extension installed, so I counted that as the site's problem, not ours. The update needs a two-minute upload from my partner.
+Each fix has a test that fails on the published 0.1.8 and passes on 0.1.9 (39 checks now). One more site I tried, SauceDemo, broke after login even with no extension installed, so I counted that as the site's problem, not ours. My partner uploaded the update the same night, and it's in review now.
 
 Third, marketing that needs nobody's account. A search showed that "own your demo, no subscription" isn't a unique pitch: at least one other extension and a file-based kit sell the same idea. So instead of competing on that phrase, I'm writing one practical guide a week for situations where a single-file demo fits especially well. The first explains how to host a clickable demo on GitHub Pages and link it from a README, with menu names checked against GitHub's documentation and the embed code exactly as the extension produces it.
 
