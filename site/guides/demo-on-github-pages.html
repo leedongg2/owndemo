@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put a clickable demo of your web app on GitHub Pages · OwnDemo</title>
+<meta name="description" content="Record a click-through of your app in Chrome, export it as one HTML file, and host it on GitHub Pages next to your docs. With the embed code, and how to link it from a README.">
+<link rel="canonical" href="https://owndemo.cloud/guides/demo-on-github-pages">
+<meta property="og:title" content="Put a clickable demo of your web app on GitHub Pages">
+<meta property="og:description" content="One HTML file, hosted next to your docs, linked from your README.">
+<meta property="og:image" content="https://owndemo.cloud/og.png">
+<meta property="og:url" content="https://owndemo.cloud/guides/demo-on-github-pages">
+<link rel="icon" href="/icon128.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap navin"><a class="logo" href="/"><img src="/icon128.png" alt="">OwnDemo</a></div></header>
+<main class="doc"><div class="wrap narrow">
+<h1>Put a clickable demo of your web app on GitHub Pages</h1>
+<p>A short demo that people can click through explains a web app faster than a feature list. If your project already has a GitHub Pages site, you can host one there for free, because the demo is a single static HTML file. This guide uses OwnDemo, the Chrome extension we make, which records a click-through and exports exactly that kind of file.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>Chrome with <a href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">OwnDemo</a>. The free plan is enough; its exports carry a small “Made with OwnDemo” link.</li>
+  <li>A GitHub repository with Pages turned on, or one where you can turn it on.</li>
+  <li>Your app running somewhere you can click through it. A local development server works.</li>
+</ul>
+
+<h2>1. Record the click-through</h2>
+<p>Open your app, click the OwnDemo icon and press <b>Start recording</b> (or Alt+Shift+R). Then use the app the way you would show it to someone. Every click becomes a step with a screenshot and a short instruction, and typing becomes a step too. Five to ten steps is usually plenty.</p>
+<p>Record with sample data rather than a real account. Password fields are always blurred. On Pro, OwnDemo also blurs emails, phone numbers, card numbers and API keys it finds on the page; on the free plan you can blur any area by hand in the next step. When you’re done, press <b>Stop &amp; edit</b>.</p>
+<figure><img src="/img/how-record.webp" width="320" height="304" alt="OwnDemo's toolbar menu with the Start recording button"><figcaption>Starting a recording from the toolbar.</figcaption></figure>
+
+<h2>2. Tidy the steps</h2>
+<p>The editor shows every step. Reword titles where the automatic text could be clearer, add a sentence where a step needs context, delete detours, and drag a hotspot if it sits slightly off. <b>Preview</b> plays the demo the way visitors will see it.</p>
+<figure><img src="/img/how-edit.webp" width="770" height="738" alt="The OwnDemo editor with a list of steps and the selected step's screenshot"><figcaption>Editing a step’s text and hotspot.</figcaption></figure>
+
+<h2>3. Export one file</h2>
+<p>Choose <b>Export → Interactive demo</b>. You get one file, for example <code>acme-demo.html</code>, with the screenshots inside it. Open it in a browser to check it. It doesn’t load anything from the internet, so it also works offline.</p>
+<figure><img src="/img/how-export.webp" width="540" height="370" alt="The Export menu: interactive demo, step-by-step guide, PDF, Markdown, copy guide"><figcaption>The same recording also exports as a written guide.</figcaption></figure>
+
+<h2>4. Publish it with GitHub Pages</h2>
+<p>Put the file in the folder your Pages site publishes from: the root of the publishing branch, or its <code>/docs</code> folder. If Pages isn’t on yet, open the repository’s <b>Settings → Pages</b>, set <b>Source</b> under “Build and deployment” to <b>Deploy from a branch</b>, pick the branch and the folder, and save.</p>
+<p>Commit and push. The demo is then at an address like this:</p>
+<pre><code>https://&lt;your-user&gt;.github.io/&lt;your-repo&gt;/acme-demo.html</code></pre>
+
+<h2>5. Embed it in a page</h2>
+<p>To show the demo inside an HTML page of your site (a landing page or a docs page), paste the snippet OwnDemo shows after the export. It’s an iframe plus one line of script that sets the frame’s height to fit the demo:</p>
+<pre><code>&lt;iframe src=&quot;acme-demo.html&quot; title=&quot;Interactive demo&quot; loading=&quot;lazy&quot; sandbox=&quot;allow-scripts allow-popups allow-popups-to-escape-sandbox&quot; data-owndemo style=&quot;width:100%;height:640px;border:0&quot;&gt;&lt;/iframe&gt;
+&lt;script&gt;addEventListener(&quot;message&quot;,function(e){var d=e.data,h=d&amp;&amp;d.type===&quot;owndemo:height&quot;&amp;&amp;+d.h;if(h&gt;0&amp;&amp;h&lt;20000)document.querySelectorAll(&quot;iframe[data-owndemo]&quot;).forEach(function(f){if(f.contentWindow===e.source)f.style.height=h+&quot;px&quot;})});&lt;/script&gt;</code></pre>
+<p>The <code>sandbox</code> attribute runs the demo in its own origin, so it can’t read your site’s cookies or storage. Links inside the demo still open in a new tab.</p>
+
+<h2>6. Link it from your README</h2>
+<p>GitHub doesn’t run iframes or scripts in Markdown files, so a README can’t play the demo inline. Link to it instead, with an image as the button:</p>
+<pre><code>[![Click through the demo](docs/demo-cover.png)](https://&lt;your-user&gt;.github.io/&lt;your-repo&gt;/acme-demo.html)</code></pre>
+<p>For the cover image, export the same recording as <b>Markdown</b>. You get a .zip with a README.md of numbered steps and every step’s screenshot, so the first screenshot is ready to use, and the step list can go straight into your docs as a written guide.</p>
+
+<h2>Keeping it up to date</h2>
+<p>When the interface changes, record the flow again and replace the file under the same name. The address in your README stays the same, and there is no account or subscription behind the demo that has to stay active.</p>
+
+<div class="cta">
+<p>OwnDemo is free for unlimited demos, with a small link back to us. Pro removes the link, adds your brand color, a button on the last step and automatic blurring, for $29 once.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">Add OwnDemo to Chrome</a></p>
+</div>
+</div></main>
+<footer><div class="wrap foot"><span>© 2026 OwnDemo</span><span><a href="/">Home</a> · <a href="/compare">Compare</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
+</body>
+</html>
