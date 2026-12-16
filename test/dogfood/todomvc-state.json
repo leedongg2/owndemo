@@ -1,0 +1,179 @@
+{
+  "guide": {
+    "id": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+    "title": "How to use TodoMVC: React",
+    "createdAt": 1797416093601,
+    "updatedAt": 1797416099085,
+    "stepCount": 6,
+    "settings": {}
+  },
+  "steps": [
+    {
+      "id": "499746e2-c5ed-481d-805a-e246ed9aa220",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 1,
+      "kind": "start",
+      "title": "Start on TodoMVC: React",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": null,
+      "target": null,
+      "redactions": [],
+      "hideHotspot": true,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": null,
+      "createdAt": 1797416093814
+    },
+    {
+      "id": "9aa612d5-0024-4b5c-a2ff-bfc2d980b54e",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 2,
+      "kind": "input",
+      "title": "Type “Buy milk” in “New Todo Input” and press Enter",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": {
+        "x": 0.611328125,
+        "y": 0.203125
+      },
+      "target": {
+        "x": 0.396484375,
+        "y": 0.1625,
+        "w": 0.4296875,
+        "h": 0.08124999999999999
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|||New Todo Input",
+      "createdAt": 1797416094964
+    },
+    {
+      "id": "a2a605a0-2787-48f1-b531-121cf6996690",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 3,
+      "kind": "input",
+      "title": "Type “Write the report” in “New Todo Input” and press Enter",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": {
+        "x": 0.611328125,
+        "y": 0.203125
+      },
+      "target": {
+        "x": 0.396484375,
+        "y": 0.1625,
+        "w": 0.4296875,
+        "h": 0.08124999999999999
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|||New Todo Input",
+      "createdAt": 1797416096646
+    },
+    {
+      "id": "56522fc1-38fd-43a6-87b1-46902f7fc018",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 4,
+      "kind": "click",
+      "title": "Check “Buy milk”",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": {
+        "x": 0.412109375,
+        "y": 0.28173749923706054
+      },
+      "target": {
+        "x": 0.396484375,
+        "y": 0.25673828125,
+        "w": 0.03125,
+        "h": 0.050000000000000044
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|||Buy milk",
+      "createdAt": 1797416097356
+    },
+    {
+      "id": "9ed75f9a-5fff-49c3-8d79-94c7eff40387",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 5,
+      "kind": "click",
+      "title": "Click “Completed”",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": {
+        "x": 0.6520390510559082,
+        "y": 0.41886249542236326
+      },
+      "target": {
+        "x": 0.61602783203125,
+        "y": 0.4019921875,
+        "w": 0.07203369140625004,
+        "h": 0.03375
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||Completed",
+      "createdAt": 1797416098220
+    },
+    {
+      "id": "bcaba29d-986a-4843-9a17-04075dfafef7",
+      "guideId": "47e6c37b-5c3a-4e1f-9c9c-fc59051d4c82",
+      "order": 6,
+      "kind": "click",
+      "title": "Click “All”",
+      "description": "",
+      "url": "https://todomvc.com/examples/react/dist/#/completed",
+      "pageTitle": "TodoMVC: React",
+      "hotspot": {
+        "x": 0.5475156307220459,
+        "y": 0.34411251068115234
+      },
+      "target": {
+        "x": 0.53458251953125,
+        "y": 0.32724609375,
+        "w": 0.025866699218749956,
+        "h": 0.03375
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||All",
+      "createdAt": 1797416099083
+    }
+  ],
+  "pro": false
+}

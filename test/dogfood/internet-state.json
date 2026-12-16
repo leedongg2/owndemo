@@ -1,0 +1,266 @@
+{
+  "guide": {
+    "id": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+    "title": "How to use The Internet",
+    "createdAt": 1797416104305,
+    "updatedAt": 1797416120836,
+    "stepCount": 9,
+    "settings": {}
+  },
+  "steps": [
+    {
+      "id": "a018d3c0-ad29-4dfd-ac2b-2ad6b7eaf121",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 1,
+      "kind": "start",
+      "title": "Start on The Internet",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/",
+      "pageTitle": "The Internet",
+      "hotspot": null,
+      "target": null,
+      "redactions": [],
+      "hideHotspot": true,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": null,
+      "createdAt": 1797416104465
+    },
+    {
+      "id": "55bfeced-a12e-4cfa-8329-507ab1fc9489",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 2,
+      "kind": "click",
+      "title": "Click “Checkboxes”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.0643593728542328,
+        "y": 0.4994124984741211
+      },
+      "target": {
+        "x": 0.03125,
+        "y": 0.4862890625,
+        "w": 0.06622314453125,
+        "h": 0.02625000000000005
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||Checkboxes",
+      "createdAt": 1797416105666
+    },
+    {
+      "id": "41931c0a-8201-4735-bbfa-3070df66a190",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 3,
+      "kind": "click",
+      "title": "Check “checkbox 1”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/checkboxes",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.126953125,
+        "y": 0.24319999694824218
+      },
+      "target": {
+        "x": 0.121875,
+        "y": 0.235078125,
+        "w": 0.010156249999999992,
+        "h": 0.016250000000000014
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|||checkbox 1",
+      "createdAt": 1797416107349
+    },
+    {
+      "id": "e5056b4e-35ee-4062-9a03-079ffd491a96",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 4,
+      "kind": "click",
+      "title": "Click “Dropdown”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.2983828067779541,
+        "y": 0.49959999084472656
+      },
+      "target": {
+        "x": 0.2705078125,
+        "y": 0.486484375,
+        "w": 0.05576171875000002,
+        "h": 0.02624999999999994
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||Dropdown",
+      "createdAt": 1797416109852
+    },
+    {
+      "id": "8bbfa7e7-3fc5-4027-80a7-6390b56ee7ef",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 5,
+      "kind": "input",
+      "title": "Select “Option 2” in the dropdown",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/dropdown",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.5,
+        "y": 0.2506999969482422
+      },
+      "target": {
+        "x": 0.121875,
+        "y": 0.235078125,
+        "w": 0.7562500000000001,
+        "h": 0.03125000000000003
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "SELECT|dropdown||",
+      "createdAt": 1797416111501
+    },
+    {
+      "id": "e3aad8d3-7e25-43fd-8a76-2a0283c298eb",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 6,
+      "kind": "click",
+      "title": "Click “Dynamic Controls”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.31879687309265137,
+        "y": 0.6484375
+      },
+      "target": {
+        "x": 0.2705078125,
+        "y": 0.6353125,
+        "w": 0.09658203124999998,
+        "h": 0.026250000000000107
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||Dynamic Controls",
+      "createdAt": 1797416114027
+    },
+    {
+      "id": "781725fc-2bee-407a-a571-3cff56d1debe",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 7,
+      "kind": "click",
+      "title": "Click “Enable”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/dynamic_controls",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.16051563024520873,
+        "y": 0.5815124893188477
+      },
+      "target": {
+        "x": 0.12109375,
+        "y": 0.5515234375,
+        "w": 0.078857421875,
+        "h": 0.06000000000000005
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "BUTTON|||Enable",
+      "createdAt": 1797416115782
+    },
+    {
+      "id": "d1ee0f14-f339-4aa0-a0ea-396f5cb5337d",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 8,
+      "kind": "input",
+      "title": "Type “hello there” in the field",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/dynamic_controls",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.234765625,
+        "y": 0.5137874984741211
+      },
+      "target": {
+        "x": 0.12109375,
+        "y": 0.4935546875,
+        "w": 0.22734375,
+        "h": 0.04046875000000005
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|||",
+      "createdAt": 1797416119755
+    },
+    {
+      "id": "0c5dbe53-b9f8-4bba-bc1d-fb053d203f27",
+      "guideId": "81022f45-e8c3-4182-9a52-9d8e801a79f0",
+      "order": 9,
+      "kind": "click",
+      "title": "Click “Remove”",
+      "description": "",
+      "url": "https://the-internet.herokuapp.com/dynamic_controls",
+      "pageTitle": "The Internet",
+      "hotspot": {
+        "x": 0.16385937929153443,
+        "y": 0.28819999694824217
+      },
+      "target": {
+        "x": 0.12109375,
+        "y": 0.258203125,
+        "w": 0.08553466796875,
+        "h": 0.06
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "BUTTON|||Remove",
+      "createdAt": 1797416120834
+    }
+  ],
+  "pro": false
+}

@@ -14,7 +14,8 @@ import zipfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXT = ROOT / "ext"
+# OD_EXT_DIR=<unpacked dir> tests another build, e.g. the CRX the Chrome Web Store serves.
+EXT = pathlib.Path(os.environ.get("OD_EXT_DIR", ROOT / "ext"))
 BUILD = ROOT / "build" / "test-ext"
 PROFILE = ROOT / "build" / "profile"
 DPR = float(os.environ.get("OD_DPR", "1"))  # e.g. OD_DPR=2 to test a high-DPI screen
@@ -107,12 +108,27 @@ def record_compose(ctx, sw):
     page.keyboard.type("Sending the deck now", delay=20)
     page.keyboard.press("Enter")
     page.wait_for_timeout(700)
+    page.click("#todo", delay=110)
+    page.keyboard.type("Buy milk", delay=20)
+    page.keyboard.press("Enter")  # the page adds the task and empties the box
+    page.wait_for_timeout(700)
+    page.keyboard.type("Write the report", delay=20)
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(700)
+    page.click("#todos li:first-child input", delay=110)
+    page.wait_for_timeout(700)
     page.click("#notes", delay=110)
     page.keyboard.type(" Done.", delay=20)
     page.click("#summary", delay=110)
     page.wait_for_timeout(700)
     page.click("#doneBtn", delay=110)
     page.wait_for_timeout(900)
+    # Three quick clicks that each move a single-page app to a new address: the screenshots wait for
+    # Chrome's capture limit (about two a second), so the later ones show a page that moved on.
+    for _ in range(3):
+        page.click("#nextPage", delay=10)
+        page.wait_for_timeout(430)
+    page.wait_for_timeout(2200)
     # With another tab on screen, a step from the recorded tab must not get a screenshot of that tab.
     probe = sw.evaluate(f"""async () => {{
         const rec = await chrome.tabs.get({tab_id});
@@ -317,7 +333,7 @@ def main():
             ctitles = [s["title"] for s in csteps]
             log(f"compose steps recorded: {len(csteps)}")
             for s in csteps:
-                log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}")
+                log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}" + ("  (needs review)" if s.get("needsReview") else ""))
             log("hidden-tab probe:", hidden_probe)
 
             def csp_of(html):
@@ -345,8 +361,16 @@ def main():
                 "rating link points at this item's reviews": rate["href"] == f"https://chromewebstore.google.com/detail/{rate['id']}/reviews",
                 "upsell shows price and guarantee": upsell_buy == "Get Pro ($29 once)" and "14-day money-back guarantee" in upsell_text,
                 "typing in a rich-text editor recorded": "Fill in “Notes”" in ctitles,
-                "chat message kept after the box empties": "Type “Thanks, see you Monday” in “Message”" in ctitles,
-                "each sent chat message gets its own step": "Type “Sending the deck now” in “Message”" in ctitles,
+                "chat message kept after the box empties": "Type “Thanks, see you Monday” in “Message” and press Enter" in ctitles,
+                "each sent chat message gets its own step": "Type “Sending the deck now” in “Message” and press Enter" in ctitles,
+                "each task added with Enter gets its own step": "Type “Buy milk” in “Add a task” and press Enter" in ctitles
+                and "Type “Write the report” in “Add a task” and press Enter" in ctitles,
+                "a page emptying a field is not typing": not any(t.startswith("Fill in “Add a task”") for t in ctitles),
+                "checkbox named by the text next to it": "Check “Buy milk”" in ctitles,
+                "quick clicks are all recorded": sum(s["title"] == "Click “Next page”" for s in csteps) == 3,
+                "screenshot taken after the page moved on is flagged, without a hotspot": any(
+                    s["title"] == "Click “Next page”" and s.get("needsReview") for s in csteps)
+                and all(s.get("hideHotspot") for s in csteps if s.get("needsReview")),
                 "editor text never becomes a field name": "Click the text field" in ctitles
                 and not any("maria.lopez" in t or "enewal" in t for t in ctitles),
                 "no screenshot while another tab is on screen": isinstance(hidden_probe, dict)

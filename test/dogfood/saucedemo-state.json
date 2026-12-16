@@ -1,0 +1,352 @@
+{
+  "guide": {
+    "id": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+    "title": "How to use Swag Labs",
+    "createdAt": 1797414865631,
+    "updatedAt": 1797414875339,
+    "stepCount": 11,
+    "settings": {}
+  },
+  "steps": [
+    {
+      "id": "81ad3cd4-b243-44b1-a4d9-1a892c02815b",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 1,
+      "kind": "start",
+      "title": "Start on Swag Labs",
+      "description": "",
+      "url": "https://www.saucedemo.com/",
+      "pageTitle": "Swag Labs",
+      "hotspot": null,
+      "target": null,
+      "redactions": [],
+      "hideHotspot": true,
+      "sensitive": [],
+      "passwords": [
+        {
+          "x": 0.3859375,
+          "y": 0.26,
+          "w": 0.22812499999999997,
+          "h": 0.048750000000000016
+        }
+      ],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": null,
+      "createdAt": 1797414865769
+    },
+    {
+      "id": "96b0c07a-fa82-40f1-9b47-fbc5873070d0",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 2,
+      "kind": "input",
+      "title": "Type “standard_user” in “Username”",
+      "description": "",
+      "url": "https://www.saucedemo.com/",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.5,
+        "y": 0.216875
+      },
+      "target": {
+        "x": 0.3859375,
+        "y": 0.1925,
+        "w": 0.22812499999999997,
+        "h": 0.04874999999999999
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [
+        {
+          "x": 0.3859375,
+          "y": 0.26,
+          "w": 0.22812499999999997,
+          "h": 0.048750000000000016
+        }
+      ],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|user-name|user-name|Username",
+      "createdAt": 1797414866854
+    },
+    {
+      "id": "26e3cc3c-4bab-4b0f-b253-ac1a5ac016b4",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 3,
+      "kind": "input",
+      "title": "Enter your password in “Password”",
+      "description": "",
+      "url": "https://www.saucedemo.com/",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.5,
+        "y": 0.284375
+      },
+      "target": {
+        "x": 0.3859375,
+        "y": 0.26,
+        "w": 0.22812499999999997,
+        "h": 0.048750000000000016
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [
+        {
+          "x": 0.3859375,
+          "y": 0.26,
+          "w": 0.22812499999999997,
+          "h": 0.048750000000000016
+        }
+      ],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|password|password|Password",
+      "createdAt": 1797414867438
+    },
+    {
+      "id": "1ec22e0d-7e67-4ba8-9410-bcd47d2ec4aa",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 4,
+      "kind": "click",
+      "title": "Click “Login”",
+      "description": "",
+      "url": "https://www.saucedemo.com/",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.5,
+        "y": 0.408125
+      },
+      "target": {
+        "x": 0.3859375,
+        "y": 0.3775,
+        "w": 0.22812499999999997,
+        "h": 0.06124999999999997
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [
+        {
+          "x": 0.3859375,
+          "y": 0.26,
+          "w": 0.22812499999999997,
+          "h": 0.048750000000000016
+        }
+      ],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|login-button|login-button|Login",
+      "createdAt": 1797414868029
+    },
+    {
+      "id": "d0038b3b-ea75-4a56-b8f5-b6471d1db171",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 5,
+      "kind": "click",
+      "title": "Click “Add to cart”",
+      "description": "",
+      "url": "https://www.saucedemo.com/inventory.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.384765625,
+        "y": 0.445
+      },
+      "target": {
+        "x": 0.322265625,
+        "y": 0.42375,
+        "w": 0.125,
+        "h": 0.04249999999999998
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "BUTTON|add-to-cart-sauce-labs-backpack|add-to-cart-sauce-labs-backpack|Add to cart",
+      "createdAt": 1797414869984
+    },
+    {
+      "id": "ce9de650-0ada-4d15-bb11-884f364337b8",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 6,
+      "kind": "click",
+      "title": "Click “Cart, 1 items”",
+      "description": "",
+      "url": "https://www.saucedemo.com/inventory.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.95703125,
+        "y": 0.0375
+      },
+      "target": {
+        "x": 0.94140625,
+        "y": 0.0125,
+        "w": 0.03125,
+        "h": 0.05
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "A|||Cart, 1 items",
+      "createdAt": 1797414870794
+    },
+    {
+      "id": "a5366fdd-fbe8-40b9-8ed8-7d6286d7ccc5",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 7,
+      "kind": "click",
+      "title": "Click “Checkout”",
+      "description": "",
+      "url": "https://www.saucedemo.com/cart.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.90234375,
+        "y": 0.53625
+      },
+      "target": {
+        "x": 0.81640625,
+        "y": 0.515,
+        "w": 0.171875,
+        "h": 0.04249999999999998
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "BUTTON|checkout|checkout|Checkout",
+      "createdAt": 1797414872183
+    },
+    {
+      "id": "f6bdc03b-e9bc-4f9a-9dfa-a110e33282e1",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 8,
+      "kind": "input",
+      "title": "Type “Sam” in “First Name”",
+      "description": "",
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.494140625,
+        "y": 0.343125
+      },
+      "target": {
+        "x": 0.345703125,
+        "y": 0.31875,
+        "w": 0.296875,
+        "h": 0.048750000000000016
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|first-name|firstName|First Name",
+      "createdAt": 1797414873658
+    },
+    {
+      "id": "a19212d2-8b1e-419c-be61-d57da221604e",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 9,
+      "kind": "input",
+      "title": "Type “Rivera” in “Last Name”",
+      "description": "",
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.494140625,
+        "y": 0.410625
+      },
+      "target": {
+        "x": 0.345703125,
+        "y": 0.38625,
+        "w": 0.296875,
+        "h": 0.048750000000000016
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|last-name|lastName|Last Name",
+      "createdAt": 1797414874202
+    },
+    {
+      "id": "053e456a-84d0-44e8-bd7e-6822832f40b6",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 10,
+      "kind": "input",
+      "title": "Type “10001” in “Zip/Postal Code”",
+      "description": "",
+      "url": "https://www.saucedemo.com/checkout-step-one.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.494140625,
+        "y": 0.478125
+      },
+      "target": {
+        "x": 0.345703125,
+        "y": 0.45375,
+        "w": 0.296875,
+        "h": 0.04874999999999996
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|postal-code|postalCode|Zip/Postal Code",
+      "createdAt": 1797414874791
+    },
+    {
+      "id": "789c2baa-5d14-4641-bfe3-62810a97a8d6",
+      "guideId": "78d2128f-ece9-48ff-adfc-bb897d9384c5",
+      "order": 11,
+      "kind": "click",
+      "title": "Click “Continue”",
+      "description": "",
+      "url": "https://www.saucedemo.com/checkout-step-two.html",
+      "pageTitle": "Swag Labs",
+      "hotspot": {
+        "x": 0.890625,
+        "y": 0.774375
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "redactions": [],
+      "hideHotspot": false,
+      "sensitive": [],
+      "passwords": [],
+      "needsReview": false,
+      "imageW": 1280,
+      "imageH": 800,
+      "sig": "INPUT|continue|continue|Continue",
+      "createdAt": 1797414875337
+    }
+  ],
+  "pro": false
+}

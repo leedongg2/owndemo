@@ -1,4 +1,4 @@
-# OwnDemo: Chrome Web Store listing (v0.1.8)
+# OwnDemo: Chrome Web Store listing (v0.1.9)
 
 Upload file: `dist/owndemo-0.1.8.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
 

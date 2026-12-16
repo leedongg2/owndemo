@@ -23,10 +23,19 @@
       <div id="msg" class="box" contenteditable="true" role="textbox" aria-label="Message" data-placeholder="Write a message…"></div>
     </section>
     <section class="panel">
+      <h2>Tasks</h2>
+      <input id="todo" class="todo-input" placeholder="Add a task" autocomplete="off">
+      <ul class="todos" id="todos"></ul>
+    </section>
+    <section class="panel">
       <h2>Account notes</h2>
       <div id="notes" class="box" contenteditable="true" aria-label="Notes"><p>Call back maria.lopez@example.org about the renewal.</p></div>
       <div id="summary" class="box" contenteditable="true">Renewal owner: maria.lopez@example.org</div>
       <button class="primary" id="doneBtn">Done</button>
+    </section>
+    <section class="panel">
+      <h2 id="pageName">Page 1</h2>
+      <button class="primary" id="nextPage">Next page</button>
     </section>
   </main>
 </div>

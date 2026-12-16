@@ -44,6 +44,10 @@
     const tag = el.tagName.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') {
       if (el.labels && el.labels[0] && labelText(el.labels[0])) return labelText(el.labels[0]);
+      if (tag === 'input' && ['checkbox', 'radio'].includes((el.type || '').toLowerCase())) {
+        const near = nearbyText(el);
+        if (near) return near;
+      }
       const ph = el.getAttribute('placeholder');
       if (ph && clean(ph)) return clean(ph);
       if (tag === 'input' && ['submit', 'button', 'reset'].includes((el.type || '').toLowerCase()) && el.value) return clean(el.value);
@@ -71,6 +75,18 @@
     return '';
   }
 
+  // The text right after a checkbox or radio button that has no <label for> (a to-do row, a plain
+  // form): "Buy milk", "checkbox 1". Text that looks like personal data is not used.
+  function nearbyText(el) {
+    let n = el.nextSibling;
+    for (let i = 0; n && i < 3; i++, n = n.nextSibling) {
+      if (n.nodeType === 1 && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(n.tagName)) return '';
+      const t = clean(n.nodeType === 1 ? n.innerText || n.textContent || '' : n.nodeType === 3 ? n.textContent : '', 40);
+      if (t) return looksSensitive(t) ? '' : t;
+    }
+    return '';
+  }
+
   const TEXT_TYPES = ['text', 'email', 'search', 'url', 'tel', 'number', 'password', ''];
 
   function describe(el) {
@@ -83,7 +99,12 @@
       return label ? `Click the ${q} field` : 'Click the text field';
     }
     if (tag === 'select' || role === 'combobox') return label ? `Open the ${q} dropdown` : 'Open the dropdown';
-    if (type === 'checkbox' || role === 'checkbox' || role === 'switch') return label ? `Toggle ${q}` : 'Toggle the checkbox';
+    if (type === 'checkbox' || role === 'checkbox' || role === 'switch' || role === 'menuitemcheckbox') {
+      // Read before the click lands, so this is the state the click changes.
+      const on = tag === 'input' ? el.checked : el.getAttribute('aria-checked') === 'true';
+      if (role === 'switch') return `${on ? 'Turn off' : 'Turn on'} ${q || 'the switch'}`;
+      return `${on ? 'Uncheck' : 'Check'} ${q || 'the checkbox'}`;
+    }
     if (type === 'radio' || role === 'radio' || role === 'option') return label ? `Select ${q}` : 'Select the option';
     if (role === 'tab') return label ? `Open the ${q} tab` : 'Open the tab';
     if (tag === 'a') return label ? `Click ${q}` : 'Click the link';
@@ -247,7 +268,7 @@
 
   const valueOf = (el) => (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' ? el.value || '' : el.textContent || '');
 
-  function inputTitle(el, typed) {
+  function inputTitle(el, typed, enter) {
     const tag = el.tagName.toLowerCase();
     const type = (el.type || '').toLowerCase();
     const label = labelFor(el);
@@ -256,32 +277,43 @@
       const opt = el.selectedOptions && el.selectedOptions[0];
       return `Select “${clean((opt && opt.text) || el.value, 40)}” in ${where}`;
     }
-    if (type === 'password') return `Enter your password in ${where}`;
+    const then = enter ? ' and press Enter' : '';
+    if (type === 'password') return `Enter your password in ${where}${then}`;
     const v = typed == null ? el.value || '' : typed;
-    if (!v.trim() || state.maskTyped || looksSensitive(v)) return `Fill in ${where}`;
-    return `Type “${clean(v, 40)}” in ${where}`;
+    if (!v.trim() || state.maskTyped || looksSensitive(v)) return `Fill in ${where}${then}`;
+    return `Type “${clean(v, 40)}” in ${where}${then}`;
   }
 
-  function sendInput(el, typed, sent) {
+  // Messages are built and sent the moment something happens, so a step describes the page as it
+  // was then. The service worker handles them in the order they arrive, even while an earlier
+  // step's screenshot is still waiting for Chrome's capture limit.
+  function send(msg) {
+    try {
+      chrome.runtime.sendMessage(msg).catch(() => {});
+    } catch {
+      // The extension was reloaded or the recording stopped.
+    }
+  }
+
+  function sendInput(el, typed, sent, enter) {
     const snap = snapshot(el);
     // Some pages replace the field once a message is sent: no hotspot for a field that is gone.
     if (!el.isConnected) snap.rect = null;
-    return chrome.runtime
-      .sendMessage({ type: 'od-input', titleText: inputTitle(el, typed), sent: !!sent, ...snap })
-      .catch(() => {});
+    send({ type: 'od-input', titleText: inputTitle(el, typed, enter), sent: !!sent, ...snap });
   }
 
   // The field the user is typing in. Its step is sent before the next click, when focus moves to
   // another field, or when the tab loses focus, so steps stay in the order the user performed them.
   // `last` is what the user's own typing left in the field, read after the page's handlers ran: if
   // the page empties the field afterwards (a chat box once the message is sent), the step still
-  // says what was typed.
+  // says what was typed. `dirty` means the user typed since the last step: a page emptying or
+  // changing the field by itself is not typing.
   let pending = null;
 
   function track(el, initial) {
     if (pending && pending.el === el) return;
     flushPending(el);
-    pending = { el, initial, last: null };
+    pending = { el, initial, last: null, dirty: false, enter: false };
   }
 
   function onFocusIn(e) {
@@ -296,63 +328,60 @@
     if (!el) return;
     track(el, null); // focused before the recording started: whatever is there counts as typed
     const p = pending;
+    p.dirty = true;
     setTimeout(() => {
       if (pending === p) p.last = valueOf(el);
     }, 0);
   }
 
-  async function flushPending(exceptEl, sent) {
+  function flushPending(exceptEl, sent) {
     if (!pending || pending.el === exceptEl) return;
     const p = pending;
+    if (!p.dirty) return;
     const now = valueOf(p.el);
     const typed = p.last != null && p.last !== now ? p.last : now;
+    const enter = p.enter;
+    p.dirty = false;
+    p.enter = false;
     if (typed === p.initial || (p.initial === null && !typed.trim())) return;
     p.initial = now;
     p.last = null;
-    await sendInput(p.el, typed, sent);
+    sendInput(p.el, typed, sent, enter);
   }
 
-  let busy = false;
-  async function onPointerDown(e) {
-    if (!state.active || !e.isTrusted || e.button !== 0 || busy) return;
+  // A double-click (or a triple-click to select text) on the same thing is one step.
+  const SAME_CLICK_MS = 350;
+  let lastDown = null;
+  function onPointerDown(e) {
+    if (!state.active || !e.isTrusted || e.button !== 0) return;
     const el = pickTarget(e.target);
     if (!el) return;
     // Clicks that only move the caret inside the editor being typed in are not steps.
     if (el.isContentEditable && pending && pending.el === el && document.activeElement === el) return;
-    busy = true;
-    try {
-      await flushPending(el);
-      const snap = snapshot(el);
-      await chrome.runtime.sendMessage({
-        type: 'od-step',
-        titleText: describe(el),
-        point: { x: e.clientX, y: e.clientY },
-        ...snap,
-      });
-    } catch {
-      // The extension was reloaded or the recording stopped.
-    } finally {
-      setTimeout(() => {
-        busy = false;
-      }, 120);
-    }
+    const t = performance.now();
+    if (lastDown && lastDown.el === el && t - lastDown.t < SAME_CLICK_MS) return;
+    lastDown = { el, t };
+    flushPending(el);
+    send({ type: 'od-step', titleText: describe(el), point: { x: e.clientX, y: e.clientY }, ...snapshot(el) });
   }
 
   function onKeyDown(e) {
-    if (!state.active || !e.isTrusted || e.key !== 'Enter' || !pending || entryOf(e.target) !== pending.el) return;
+    if (!state.active || !e.isTrusted || e.key !== 'Enter' || e.isComposing || !pending || entryOf(e.target) !== pending.el) return;
     const p = pending;
-    if (p.el.tagName === 'INPUT') {
-      flushPending(null);
-      return;
-    }
-    // In a textarea or an editor Enter usually starts a new line. A chat box sends the message and
-    // empties itself instead: then that message is a step of its own.
     const before = valueOf(p.el);
     if (!before.trim()) return;
+    // Enter in a one-line field submits it (a search box, a form). In a textarea or an editor it
+    // usually starts a new line, unless the page takes the text and empties the box: a chat box, a
+    // to-do list. Then each message is a step of its own.
+    const single = p.el.tagName === 'INPUT';
+    if (single) p.enter = true; // if the page navigates away first, the pagehide flush says so
     setTimeout(() => {
-      if (pending !== p || valueOf(p.el).trim()) return;
-      p.last = before;
-      flushPending(null, true);
+      if (pending !== p) return;
+      const emptied = !valueOf(p.el).trim();
+      if (!single && !emptied) return;
+      if (emptied) p.last = before;
+      p.enter = true;
+      flushPending(null, emptied);
     }, 50);
   }
 

@@ -67,9 +67,10 @@ function enqueue(fn) {
 }
 
 let lastCaptureAt = 0;
-async function capture(windowId) {
+async function capture(windowId, beforeShot) {
   const wait = CAPTURE_GAP_MS - (Date.now() - lastCaptureAt);
   if (wait > 0) await sleep(wait);
+  if (beforeShot) await beforeShot();
   const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
   lastCaptureAt = Date.now();
   return dataUrl;
@@ -141,11 +142,11 @@ async function samePage(tabId, url) {
   }
 }
 
-async function captureWithRetry(windowId) {
+async function captureWithRetry(windowId, beforeShot) {
   let lastErr = null;
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      return await capture(windowId);
+      return await capture(windowId, beforeShot);
     } catch (e) {
       lastErr = e;
       await sleep(350); // the page is probably navigating; try again once it has painted
@@ -168,12 +169,15 @@ async function tabOnScreen(tabId) {
 async function addCapturedStep(windowId, data) {
   const st0 = await getState();
   const tabId = st0 && st0.tabId;
-  const before = tabId ? await samePage(tabId, data.url) : true;
   if (!(await tabOnScreen(tabId))) return { ok: false, reason: 'tab not on screen' };
-  const dataUrl = await captureWithRetry(windowId);
+  // Checked right before the shot, after the wait for Chrome's capture limit (CAPTURE_GAP_MS): a fast
+  // single-page app can move to its next screen during that wait. Then the hotspot would point at
+  // the wrong thing, so the step is kept for the user to review instead.
+  let stale = false;
+  const dataUrl = await captureWithRetry(windowId, async () => {
+    stale = tabId ? !(await samePage(tabId, data.url)) : false;
+  });
   if (!(await tabOnScreen(tabId))) return { ok: false, reason: 'tab not on screen' };
-  // If the page changed before the screenshot was taken, the hotspot would point at the wrong thing.
-  const stale = !before;
   const img = await toStoredImage(dataUrl);
   const st = await getState();
   if (!st || !st.recording) return { ok: false, reason: 'stopped' };
@@ -284,12 +288,14 @@ export async function discardRecording() {
 // Steps come only from the content script in the top frame of the tab being recorded.
 const fromRecordedTab = (sender, st) => !!(st && st.recording && sender.tab && sender.tab.id === st.tabId && sender.frameId === 0);
 
-async function handleClick(raw, sender) {
-  const st = await getState();
-  if (!fromRecordedTab(sender, st)) return { ok: false };
+// Page messages join the queue the moment they arrive, so steps keep the order the user acted in
+// (the content script sends without waiting for earlier screenshots).
+function handleClick(raw, sender) {
   const msg = cleanPageMessage(raw);
-  return enqueue(() =>
-    addCapturedStep(sender.tab.windowId, {
+  return enqueue(async () => {
+    const st = await getState();
+    if (!fromRecordedTab(sender, st)) return { ok: false };
+    return addCapturedStep(sender.tab.windowId, {
       kind: 'click',
       title: msg.titleText,
       point: msg.point,
@@ -300,17 +306,15 @@ async function handleClick(raw, sender) {
       url: msg.url,
       pageTitle: msg.pageTitle,
       sig: msg.sig,
-    })
-  );
+    });
+  });
 }
 
-async function handleInput(raw, sender) {
-  const st = await getState();
-  if (!fromRecordedTab(sender, st)) return { ok: false };
+function handleInput(raw, sender) {
   const msg = cleanPageMessage(raw);
   return enqueue(async () => {
     const cur = await getState();
-    if (!cur || !cur.recording) return { ok: false };
+    if (!fromRecordedTab(sender, cur)) return { ok: false };
     if (cur.lastStepId && cur.lastSig && cur.lastSig === msg.sig) {
       const step = await db.getStep(cur.lastStepId);
       // Typing goes into the step of the click on that field. A second message sent from the same

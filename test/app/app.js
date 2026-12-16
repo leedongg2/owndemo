@@ -32,3 +32,29 @@ if ($('msg')) {
     $('msg').innerHTML = '';
   });
 }
+
+if ($('todo')) {
+  // Like a to-do app: Enter adds the task and empties the box. Each task's checkbox has no <label>,
+  // its text simply sits next to it.
+  $('todo').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const text = $('todo').value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    li.append(box, document.createTextNode(' ' + text));
+    $('todos').append(li);
+    $('todo').value = '';
+  });
+}
+
+if ($('nextPage')) {
+  // Like a single-page app: each click moves to a new address at once, without loading a page.
+  let n = 1;
+  $('nextPage').addEventListener('click', () => {
+    n += 1;
+    history.pushState(null, '', 'compose.html?page=' + n);
+    $('pageName').textContent = 'Page ' + n;
+  });
+}
