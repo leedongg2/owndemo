@@ -157,6 +157,53 @@ def record_compose(ctx, sw):
     return steps, probe
 
 
+def record_components(ctx, sw):
+    """Third recording: every control lives inside a web component (shadow DOM), like apps built with
+    Lit, Shoelace, Material Web, Ionic or Salesforce components."""
+    page = ctx.new_page()
+    watch(page, "components")
+    page.goto(f"http://127.0.0.1:{PORT}/components.html")
+    page.bring_to_front()
+    tab_id = sw.evaluate(f"async () => (await chrome.tabs.query({{url: 'http://127.0.0.1:{PORT}/components.html'}}))[0].id")
+    r = sw.evaluate(f"async () => OD.startRecording({tab_id})")
+    assert r["ok"], r
+    page.wait_for_timeout(900)
+    # Playwright's CSS selectors reach into open shadow roots, like a real click does.
+    page.click("#saveDraft button", delay=110)  # label slotted into the component's button
+    page.wait_for_timeout(700)
+    page.click("#trash button", delay=110)  # icon-only button named by aria-label inside the component
+    page.wait_for_timeout(700)
+    page.click("#project input", delay=110)  # <label> and <input> both inside the component
+    page.keyboard.type("Website redesign", delay=20)
+    page.click("#city input", delay=110)  # only the outer element carries the name
+    page.keyboard.type("Lisbon", delay=20)
+    page.click("#region select", delay=110)
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(700)
+    page.click("#pw input", delay=110)
+    page.keyboard.type("hunter2-correct-horse", delay=20)
+    page.click("#updates input", delay=110)  # the box itself
+    page.wait_for_timeout(700)
+    page.click("#terms span", delay=110)  # the slotted label text next to the box
+    page.wait_for_timeout(700)
+    page.click("#publish button", delay=110)  # a component inside another component
+    page.wait_for_timeout(700)
+    page.click("#archive", delay=110)  # closed shadow root: only the outer element is visible
+    page.wait_for_timeout(900)
+    with ctx.expect_page() as ed_info:
+        res = sw.evaluate("async () => OD.stopRecording({openEditor: true})")
+    assert res["ok"], res
+    editor = ed_info.value
+    watch(editor, "editor-components")
+    editor.wait_for_load_state("load")
+    wait_ready(editor)
+    steps = editor.evaluate("() => window.__od.state()")["steps"]
+    editor.close()
+    page.close()
+    return steps
+
+
 def wait_ready(editor):
     for _ in range(100):
         if editor.evaluate("() => !!(window.__od && window.__od.ready)"):
@@ -336,6 +383,13 @@ def main():
                 log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}" + ("  (needs review)" if s.get("needsReview") else ""))
             log("hidden-tab probe:", hidden_probe)
 
+            # Web components: controls inside shadow roots.
+            wsteps = record_components(ctx, sw)
+            wtitles = [s["title"] for s in wsteps]
+            log(f"web-component steps recorded: {len(wsteps)}")
+            for s in wsteps:
+                log(f"  {s['order']:>2}. [{s['kind']}] {s['title']}  sensitive={len(s.get('sensitive') or [])} pw={len(s.get('passwords') or [])}")
+
             def csp_of(html):
                 m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
                 return m.group(1) if m else ""
@@ -389,6 +443,16 @@ def main():
                 "content scripts can't drive recordings": isinstance(probe["msg"], dict) and probe["msg"].get("error") == "not allowed",
                 "content scripts can't read stored data": probe["store"] == "blocked",
                 "embed snippet sandboxes the iframe": 'sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"' in snippet,
+                "web components: buttons named by their slotted text or aria-label": all(
+                    t in wtitles for t in ("Click “Save draft”", "Click “Delete”", "Click “Publish”", "Click “Archive”")),
+                "web components: typing recorded and named": any(t in wtitles for t in ("Type “Website redesign” in “Project name”", "Fill in “Project name”"))
+                and any(t in wtitles for t in ("Type “Lisbon” in “City”", "Fill in “City”")),
+                "web components: dropdown choice recorded": "Select “Asia” in “Region”" in wtitles,
+                "web components: checkboxes named, from the box or its label text": "Check “Email me updates”" in wtitles
+                and "Check “I accept the terms”" in wtitles,
+                "web components: password field masked in every screenshot": "Enter your password in “Password”" in wtitles
+                and all(len(s.get("passwords") or []) >= 1 for s in wsteps) and not any("hunter2" in t for t in wtitles),
+                "web components: text inside them is found for blurring": all(len(s.get("sensitive") or []) >= 1 for s in wsteps),
             }
             for k, v in checks.items():
                 log(("PASS " if v else "FAIL ") + k)

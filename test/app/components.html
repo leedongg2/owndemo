@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New project · Acme</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<script src="components.js" defer></script>
+<style>
+  .sheet { max-width: 760px; margin: 32px auto; padding: 0 20px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .sheet h1 { font-size: 24px; margin: 0 0 4px; }
+  .sheet .note { color: #64748b; margin: 0 0 18px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <h1>New project</h1>
+  <p class="note">Every control on this page lives inside a web component.</p>
+  <od-toolbar id="toolbar"></od-toolbar>
+  <od-text-field id="project" label="Project name"></od-text-field>
+  <od-plain-input id="city" label="City"></od-plain-input>
+  <od-select id="region" label="Region"></od-select>
+  <od-text-field id="pw" label="Password" type="password"></od-text-field>
+  <od-checkbox id="updates">Email me updates</od-checkbox>
+  <od-checkbox id="terms">I accept the terms</od-checkbox>
+  <od-card id="owner"></od-card>
+  <div class="row">
+    <od-button id="saveDraft">Save draft</od-button>
+    <od-icon-button id="trash" label="Delete"></od-icon-button>
+    <od-closed-button id="archive">Archive</od-closed-button>
+  </div>
+</main>
+</body>
+</html>

@@ -26,11 +26,59 @@
     return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
   };
 
+  // Text as it shows on screen, including what web components draw inside their shadow roots and
+  // the text slotted into them (innerText leaves both out). With skipControls, the text of nested
+  // controls (a select's options, a button) is left out.
+  function flatText(node, skipControls) {
+    let s = '';
+    let budget = 3000;
+    const walk = (n) => {
+      if (budget-- <= 0) return;
+      if (n.nodeType === 3) {
+        s += n.nodeValue;
+        return;
+      }
+      if (n.nodeType === 1) {
+        if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(n.tagName)) return;
+        if (skipControls && n !== node && /^(INPUT|SELECT|TEXTAREA|BUTTON|OPTION)$/.test(n.tagName)) return;
+        if (n.tagName === 'SLOT') {
+          const a = n.assignedNodes({ flatten: true });
+          (a.length ? a : Array.from(n.childNodes)).forEach(walk);
+          return;
+        }
+        if (n.shadowRoot) {
+          Array.from(n.shadowRoot.childNodes).forEach(walk);
+          return;
+        }
+      }
+      if (n.nodeType === 1 || n.nodeType === 11) Array.from(n.childNodes).forEach(walk);
+    };
+    walk(node);
+    return clean(s);
+  }
+
+  const inShadow = (el) => el.getRootNode() instanceof ShadowRoot;
+
   // Text of a <label>, without the text of controls nested inside it (e.g. a select's options).
   function labelText(label) {
-    const copy = label.cloneNode(true);
-    copy.querySelectorAll('input, select, textarea, button, option').forEach((n) => n.remove());
-    return clean(copy.textContent || '');
+    return flatText(label, true);
+  }
+
+  // A control inside a web component often has no name of its own: the component around it carries
+  // it (aria-label or label on the outer element, or a <label> around that element). Only for
+  // components holding a single control, so a big container's title never names its buttons.
+  const CONTROLS = 'input:not([type="hidden"]),select,textarea,button,a[href],[role="button"],[role="checkbox"],[role="switch"],[role="radio"]';
+  function hostLabel(el) {
+    const root = el.getRootNode();
+    if (!(root instanceof ShadowRoot) || root.querySelectorAll(CONTROLS).length !== 1) return '';
+    const h = root.host;
+    for (const a of ['aria-label', 'label', 'placeholder', 'title']) {
+      const v = h.getAttribute(a);
+      if (v && clean(v)) return clean(v);
+    }
+    const hr = h.getRootNode();
+    const lab = h.closest('label') || (h.id && hr.querySelector ? hr.querySelector(`label[for="${CSS.escape(h.id)}"]`) : null);
+    return lab ? labelText(lab) : '';
   }
 
   function labelFor(el) {
@@ -38,7 +86,11 @@
     if (aria && clean(aria)) return clean(aria);
     const lb = el.getAttribute('aria-labelledby');
     if (lb) {
-      const t = lb.split(/\s+/).map((id) => (document.getElementById(id) || {}).innerText || '').join(' ');
+      const root = el.getRootNode();
+      const t = lb.split(/\s+/).map((id) => {
+        const n = (root.getElementById && root.getElementById(id)) || document.getElementById(id);
+        return n ? n.innerText || flatText(n) : '';
+      }).join(' ');
       if (clean(t)) return clean(t);
     }
     const tag = el.tagName.toLowerCase();
@@ -51,6 +103,8 @@
       const ph = el.getAttribute('placeholder');
       if (ph && clean(ph)) return clean(ph);
       if (tag === 'input' && ['submit', 'button', 'reset'].includes((el.type || '').toLowerCase()) && el.value) return clean(el.value);
+      const host = hostLabel(el);
+      if (host) return host;
       const nm = el.getAttribute('name');
       if (nm) return clean(nm.replace(/[_-]+/g, ' '));
       return '';
@@ -63,16 +117,22 @@
       }
       return '';
     }
-    const txt = clean(el.innerText || el.textContent || '');
+    let txt = clean(el.innerText || '');
+    if (!txt && (el.shadowRoot || inShadow(el))) txt = flatText(el);
+    if (!txt) txt = clean(el.textContent || '');
     if (txt) return txt;
     const title = el.getAttribute('title');
     if (title && clean(title)) return clean(title);
+    if (el.tagName.includes('-')) {
+      const lab = el.getAttribute('label'); // a web component's own label attribute
+      if (lab && clean(lab)) return clean(lab);
+    }
     const img = el.querySelector && el.querySelector('img[alt]');
     if (img && clean(img.alt)) return clean(img.alt);
     if (el.alt && clean(el.alt)) return clean(el.alt);
     const svgTitle = el.querySelector && el.querySelector('svg title');
     if (svgTitle && clean(svgTitle.textContent)) return clean(svgTitle.textContent);
-    return '';
+    return hostLabel(el);
   }
 
   // The text right after a checkbox or radio button that has no <label for> (a to-do row, a plain
@@ -81,7 +141,7 @@
     let n = el.nextSibling;
     for (let i = 0; n && i < 3; i++, n = n.nextSibling) {
       if (n.nodeType === 1 && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(n.tagName)) return '';
-      const t = clean(n.nodeType === 1 ? n.innerText || n.textContent || '' : n.nodeType === 3 ? n.textContent : '', 40);
+      const t = clean(n.nodeType === 1 ? n.innerText || flatText(n) : n.nodeType === 3 ? n.textContent : '', 40);
       if (t) return looksSensitive(t) ? '' : t;
     }
     return '';
@@ -113,9 +173,38 @@
 
   const sigOf = (el) => [el.tagName, el.id || '', el.getAttribute('name') || '', labelFor(el)].join('|');
 
-  function pickTarget(el) {
-    if (!(el instanceof Element)) return null;
-    const c = el.closest(CLICKABLE) || el;
+  // Where an event really happened. Inside a web component the page only sees the outer element
+  // (e.target); composedPath() starts at the element inside its shadow root. Closed shadow roots stay
+  // closed: then the outer element is all there is.
+  function realTarget(e) {
+    const path = e.composedPath ? e.composedPath() : [];
+    for (const n of path) if (n instanceof Element) return n;
+    return e.target instanceof Element ? e.target : null;
+  }
+
+  // The deepest focused element, through shadow roots.
+  function deepActive() {
+    let a = document.activeElement;
+    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a;
+  }
+
+  function pickTarget(e) {
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    let first = null;
+    let c = null;
+    for (const n of path) {
+      if (!(n instanceof Element)) continue;
+      // A <slot> has no box of its own: the element around it is where the click landed.
+      if (!first && n.tagName !== 'SLOT') first = n;
+      if (n.matches(CLICKABLE)) {
+        c = n;
+        break;
+      }
+      if (n === document.body) break;
+    }
+    c = c || first;
+    if (!c) return null;
     if (c.tagName === 'LABEL' && c.control) return c.control;
     // A click anywhere inside a rich-text editor is a click on the editor.
     if (c.isContentEditable) return editingHost(c);
@@ -153,65 +242,84 @@
 
   const onScreen = (r, vw, vh) => r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < vh && r.left < vw;
 
-  function scanSensitive(vw, vh) {
+  // The page plus every open shadow root in it, so blurring and password masking also reach text and
+  // fields that web components draw.
+  function allRoots() {
+    const roots = [document];
+    let seen = 0;
+    for (let i = 0; i < roots.length && i < 300; i++) {
+      const w = document.createTreeWalker(roots[i], NodeFilter.SHOW_ELEMENT);
+      let el;
+      while ((el = w.nextNode()) && seen++ < 30000) if (el.shadowRoot) roots.push(el.shadowRoot);
+    }
+    return roots;
+  }
+
+  function scanSensitive(vw, vh, roots) {
     const out = [];
     if (!document.body) return out;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode(n) {
-        if (!n.nodeValue || n.nodeValue.trim().length < 6) return NodeFilter.FILTER_REJECT;
-        const p = n.parentElement;
-        if (!p || p.closest('script,style,noscript,template')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      },
-    });
-    let n;
     let visited = 0;
-    while ((n = walker.nextNode()) && visited < 5000 && out.length < 300) {
-      visited++;
-      const text = n.nodeValue;
-      const taken = [];
-      for (const [type, re] of PATTERNS) {
-        re.lastIndex = 0;
-        let m;
-        while ((m = re.exec(text))) {
-          const s = m.index;
-          const e = s + m[0].length;
-          if (taken.some(([a, b]) => s < b && e > a)) continue;
-          if (!matchOk(type, m[0])) continue;
-          taken.push([s, e]);
-          const range = document.createRange();
-          range.setStart(n, s);
-          range.setEnd(n, e);
-          for (const r of range.getClientRects()) {
-            if (!onScreen(r, vw, vh)) continue;
-            out.push({ x: r.left - 2, y: r.top - 2, w: r.width + 4, h: r.height + 4, type });
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT, {
+        acceptNode(n) {
+          if (!n.nodeValue || n.nodeValue.trim().length < 6) return NodeFilter.FILTER_REJECT;
+          const p = n.parentElement;
+          if (!p || p.closest('script,style,noscript,template')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      let n;
+      while ((n = walker.nextNode()) && visited < 5000 && out.length < 300) {
+        visited++;
+        const text = n.nodeValue;
+        const taken = [];
+        for (const [type, re] of PATTERNS) {
+          re.lastIndex = 0;
+          let m;
+          while ((m = re.exec(text))) {
+            const s = m.index;
+            const e = s + m[0].length;
+            if (taken.some(([a, b]) => s < b && e > a)) continue;
+            if (!matchOk(type, m[0])) continue;
+            taken.push([s, e]);
+            const range = document.createRange();
+            range.setStart(n, s);
+            range.setEnd(n, e);
+            for (const r of range.getClientRects()) {
+              if (!onScreen(r, vw, vh)) continue;
+              out.push({ x: r.left - 2, y: r.top - 2, w: r.width + 4, h: r.height + 4, type });
+            }
           }
         }
       }
     }
-    for (const inp of document.querySelectorAll('input, textarea')) {
-      const t = (inp.type || '').toLowerCase();
-      if (t === 'password' || t === 'hidden') continue;
-      const v = inp.value || '';
-      if (!v) continue;
-      for (const [type, re] of PATTERNS) {
-        re.lastIndex = 0;
-        const m = re.exec(v);
-        if (m && matchOk(type, m[0])) {
-          const r = inp.getBoundingClientRect();
-          if (onScreen(r, vw, vh)) out.push({ x: r.left, y: r.top, w: r.width, h: r.height, type });
-          break;
+    for (const root of roots) {
+      for (const inp of root.querySelectorAll('input, textarea')) {
+        const t = (inp.type || '').toLowerCase();
+        if (t === 'password' || t === 'hidden') continue;
+        const v = inp.value || '';
+        if (!v) continue;
+        for (const [type, re] of PATTERNS) {
+          re.lastIndex = 0;
+          const m = re.exec(v);
+          if (m && matchOk(type, m[0])) {
+            const r = inp.getBoundingClientRect();
+            if (onScreen(r, vw, vh)) out.push({ x: r.left, y: r.top, w: r.width, h: r.height, type });
+            break;
+          }
         }
       }
     }
     return out;
   }
 
-  function passwordRects(vw, vh) {
+  function passwordRects(vw, vh, roots) {
     const out = [];
-    for (const i of document.querySelectorAll('input[type="password"]')) {
-      const r = i.getBoundingClientRect();
-      if (onScreen(r, vw, vh)) out.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+    for (const root of roots) {
+      for (const i of root.querySelectorAll('input[type="password"]')) {
+        const r = i.getBoundingClientRect();
+        if (onScreen(r, vw, vh)) out.push({ x: r.left, y: r.top, w: r.width, h: r.height });
+      }
     }
     return out;
   }
@@ -237,11 +345,12 @@
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const r = el.getBoundingClientRect();
+    const roots = safe(allRoots, [document]);
     return {
       rect: { x: r.left, y: r.top, w: r.width, h: r.height },
       viewport: { w: vw, h: vh, dpr: window.devicePixelRatio || 1 },
-      sensitive: safe(() => scanSensitive(vw, vh), []),
-      passwords: safe(() => passwordRects(vw, vh), []),
+      sensitive: safe(() => scanSensitive(vw, vh, roots), []),
+      passwords: safe(() => passwordRects(vw, vh, roots), []),
       url: location.href,
       pageTitle: document.title,
       sig: sigOf(el),
@@ -316,15 +425,28 @@
     pending = { el, initial, last: null, dirty: false, enter: false };
   }
 
+  // change events don't leave a shadow root, so a dropdown inside a web component is watched where it
+  // lives. (input, focus and key events do cross into the page.)
+  const watched = new WeakSet();
+  function watchRoot(el) {
+    const root = el && el.getRootNode();
+    if (root instanceof ShadowRoot && !watched.has(root)) {
+      watched.add(root);
+      root.addEventListener('change', onChange, true);
+    }
+  }
+
   function onFocusIn(e) {
     if (!state.active) return;
-    const el = entryOf(e.target);
+    const t = realTarget(e);
+    watchRoot(t);
+    const el = entryOf(t);
     if (el) track(el, valueOf(el));
   }
 
   function onInput(e) {
     if (!state.active || !e.isTrusted) return;
-    const el = entryOf(e.target);
+    const el = entryOf(realTarget(e));
     if (!el) return;
     track(el, null); // focused before the recording started: whatever is there counts as typed
     const p = pending;
@@ -354,10 +476,11 @@
   let lastDown = null;
   function onPointerDown(e) {
     if (!state.active || !e.isTrusted || e.button !== 0) return;
-    const el = pickTarget(e.target);
+    const el = pickTarget(e);
     if (!el) return;
+    watchRoot(el);
     // Clicks that only move the caret inside the editor being typed in are not steps.
-    if (el.isContentEditable && pending && pending.el === el && document.activeElement === el) return;
+    if (el.isContentEditable && pending && pending.el === el && deepActive() === el) return;
     const t = performance.now();
     if (lastDown && lastDown.el === el && t - lastDown.t < SAME_CLICK_MS) return;
     lastDown = { el, t };
@@ -366,7 +489,7 @@
   }
 
   function onKeyDown(e) {
-    if (!state.active || !e.isTrusted || e.key !== 'Enter' || e.isComposing || !pending || entryOf(e.target) !== pending.el) return;
+    if (!state.active || !e.isTrusted || e.key !== 'Enter' || e.isComposing || !pending || entryOf(realTarget(e)) !== pending.el) return;
     const p = pending;
     const before = valueOf(p.el);
     if (!before.trim()) return;
@@ -387,8 +510,8 @@
 
   function onChange(e) {
     if (!state.active || !e.isTrusted) return;
-    const el = e.target;
-    if (!(el instanceof Element)) return;
+    const el = realTarget(e);
+    if (!el) return;
     const tag = el.tagName.toLowerCase();
     if (tag === 'select') {
       sendInput(el);
@@ -423,10 +546,11 @@
     if (msg.type === 'od-scan') {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const roots = safe(allRoots, [document]);
       sendResponse({
         viewport: { w: vw, h: vh, dpr: window.devicePixelRatio || 1 },
-        sensitive: safe(() => scanSensitive(vw, vh), []),
-        passwords: safe(() => passwordRects(vw, vh), []),
+        sensitive: safe(() => scanSensitive(vw, vh, roots), []),
+        passwords: safe(() => passwordRects(vw, vh, roots), []),
         url: location.href,
         pageTitle: document.title,
       });
