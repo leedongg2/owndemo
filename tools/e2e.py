@@ -334,7 +334,7 @@ def main():
 
             # ---- Security ----
             # Page text that looks like HTML or Markdown stays plain text in every export.
-            evil = "<img src=x onerror=window.__pwned=1>[Docs](javascript:alert(1))"
+            evil = "<img src=x onerror=window.__pwned=1>[Docs](javascript:alert(1)){x}"
             editor.evaluate("() => document.querySelectorAll('.sitem')[1].click()")
             editor.wait_for_timeout(200)
             editor.fill("#stepTitle", evil)
@@ -437,6 +437,7 @@ def main():
                 "page text shown as text in demo": shown == evil,
                 "page text escaped in guide": "&lt;img src=x onerror" in guide3 and "<img src=x" not in guide3,
                 "page text escaped in markdown": "&lt;img src=x onerror" in md and "\\[Docs\\](javascript" in md and "<img src=x" not in md,
+                "markdown also compiles as MDX (Docusaurus)": "\\{x\\}" in md and "{x}" not in md.replace("\\{x\\}", ""),
                 "exports drop URL query and fragment": all("e2e-secret" not in x for x in (demo, guide, demo2, guide2, demo3, guide3, md)),
                 "exports keep the page path": "/settings.html" in demo and "/settings.html" in guide,
                 "preview renders in the sandbox": (preview_count or "").startswith("1 /"),

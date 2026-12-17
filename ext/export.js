@@ -13,9 +13,10 @@ const safeJson = (v) =>
   JSON.stringify(v).replace(/[<\u007f-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
 // Text from recorded pages goes into Markdown as plain text: no raw HTML, links, images or formatting.
-const mdText = (s) => String(s == null ? '' : s).replace(/</g, '&lt;').replace(/([\\`*_[\]])/g, '\\$1');
+// Curly braces are escaped too: Docusaurus reads Markdown as MDX by default, where { starts code.
+const mdText = (s) => String(s == null ? '' : s).replace(/</g, '&lt;').replace(/([\\`*_[\]{}])/g, '\\$1');
 // Descriptions are the user's own words: Markdown formatting is kept, raw HTML is not.
-const mdNote = (s) => String(s == null ? '' : s).replace(/</g, '&lt;');
+const mdNote = (s) => String(s == null ? '' : s).replace(/</g, '&lt;').replace(/[{}]/g, '\\$&');
 
 // Page address as it appears in exports: scheme, host and path. Query strings and fragments often
 // carry tokens (password resets, sign-in codes, session IDs), so they never leave the browser.

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a step-by-step guide with screenshots in Markdown · OwnDemo</title>
+<meta name="description" content="Record a task once in Chrome and export it as a README.md with numbered steps and a screenshot for each one. Then add the folder to a GitHub repository, MkDocs or Docusaurus.">
+<link rel="canonical" href="https://owndemo.cloud/guides/markdown-guide-with-screenshots">
+<meta property="og:title" content="Write a step-by-step guide with screenshots in Markdown">
+<meta property="og:description" content="One recording, one README.md with numbered steps, one screenshot per step.">
+<meta property="og:image" content="https://owndemo.cloud/og.png">
+<meta property="og:url" content="https://owndemo.cloud/guides/markdown-guide-with-screenshots">
+<link rel="icon" href="/icon128.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap navin"><a class="logo" href="/"><img src="/icon128.png" alt="">OwnDemo</a></div></header>
+<main class="doc"><div class="wrap narrow">
+<h1>Write a step-by-step guide with screenshots in Markdown</h1>
+<p>A how-to with screenshots is slow to write by hand. You take each screenshot, crop it, name the file and type the step that goes with it, then do it all again when the interface changes. If your docs are in Markdown, OwnDemo, the Chrome extension we make, can take over most of that: you click through the task once, and it writes a README.md with numbered steps and saves a screenshot for each step next to it.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>Chrome with <a href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">OwnDemo</a>. The free plan is enough; its exports end with a small “Made with OwnDemo” line.</li>
+  <li>Docs in Markdown: a GitHub repository, or a site built with MkDocs or Docusaurus.</li>
+  <li>The app you’re documenting, running with sample data. A local development server works.</li>
+</ul>
+
+<h2>1. Record the task</h2>
+<p>Open your app, click the OwnDemo icon and press <b>Start recording</b> (or Alt+Shift+R). Then do the task once, the way a new user should. Every click becomes a step with a screenshot and an instruction like <i>Click “Save contact”</i>, and typing becomes a step too. Press <b>Stop &amp; edit</b> when you’re done.</p>
+<p>Password fields are always blurred. On Pro, OwnDemo also blurs emails, phone numbers, card numbers and API keys it finds on the page; on the free plan you can blur any area by hand in the editor.</p>
+<figure><img src="/img/how-record.webp" width="320" height="304" alt="OwnDemo's toolbar menu with the Start recording button"><figcaption>Starting a recording from the toolbar.</figcaption></figure>
+
+<h2>2. Tidy the steps</h2>
+<p>In the editor, reword any title that could be clearer, delete detours and add a note where a step needs context. Notes can use Markdown, such as <code>**bold**</code> or <code>`code`</code>, and the export keeps it.</p>
+<figure><img src="/img/how-edit.webp" width="770" height="738" alt="The OwnDemo editor with a list of steps and the selected step's screenshot"><figcaption>Editing a step’s text.</figcaption></figure>
+
+<h2>3. Export as Markdown</h2>
+<p>Choose <b>Export → Markdown</b>. You get a .zip with a README.md and an <code>images</code> folder that holds one WebP screenshot per step:</p>
+<pre><code>README.md
+images/
+  step-01.webp
+  step-02.webp
+  step-03.webp
+  …</code></pre>
+<p>The README.md is plain Markdown: a title, the number of steps, then a heading and a screenshot for each step, with your notes in between. This is the start of a real export:</p>
+<pre><code># How to use Contacts · Acme CRM
+
+10 steps
+
+## 1. Start on Contacts · Acme CRM
+
+![Step 1](images/step-01.webp)
+
+## 2. Click “+ New contact”
+
+![Step 2](images/step-02.webp)</code></pre>
+<p>WebP keeps the folder small. That 10-step example was recorded in a 1280 × 800 window, and its ten screenshots came to about 268 KB together.</p>
+<figure><img src="/img/how-export.webp" width="540" height="370" alt="The Export menu: interactive demo, step-by-step guide, PDF, Markdown, copy guide"><figcaption>Markdown is one of the export formats.</figcaption></figure>
+
+<h2>4. Add it to a GitHub repository</h2>
+<p>Unzip the export into its own folder in your repository, for example <code>docs/invite-a-teammate/</code>, then commit and push. GitHub resolves a relative image path from the folder of the Markdown file that contains it, so the screenshots show up on github.com without any changes. They’re WebP files, which GitHub serves as images, so they display just like PNGs.</p>
+<p>Then link to the guide from your main README:</p>
+<pre><code>[How to invite a teammate](docs/invite-a-teammate/README.md)</code></pre>
+<p>Give every guide its own folder: each export names its screenshots <code>step-01.webp</code>, <code>step-02.webp</code> and so on, so two guides in one folder would overwrite each other’s images.</p>
+
+<h2>5. Or add it to an MkDocs or Docusaurus site</h2>
+<p><b>MkDocs</b> accepts a README.md as the index page of its folder, and it copies the other files in your docs folder, such as images, to the built site unchanged. So the same folder works there: put it inside <code>docs/</code>. If your <code>mkdocs.yml</code> lists pages under <code>nav</code>, add the new page to that list.</p>
+<p><b>Docusaurus</b> resolves a relative image path against the Markdown file’s own folder, and WebP is one of the image types it bundles, so the folder works inside <code>docs/</code> too. With an autogenerated sidebar, a README.md becomes the index page of its folder. One thing to watch: by default Docusaurus reads Markdown as MDX, where curly braces mark code. If a step title contains <code>{</code> or <code>}</code>, reword it in OwnDemo before you export.</p>
+
+<h2>Keeping it up to date</h2>
+<p>When the interface changes, record the task again and replace the folder with the new export. The guide is just files in your repository, so it doesn’t depend on an account or a service staying around.</p>
+<p>Want the same steps as something people can click through? Export the recording as an interactive demo and host it next to your docs: <a href="/guides/demo-on-github-pages">Put a clickable demo of your web app on GitHub Pages</a>.</p>
+
+<div class="cta">
+<p>OwnDemo is free for unlimited demos and guides, with a small link back to us. Pro removes the link, adds your brand color, a button on the last step and automatic blurring, for $29 once.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">Add OwnDemo to Chrome</a></p>
+</div>
+</div></main>
+<footer><div class="wrap foot"><span>© 2026 OwnDemo</span><span><a href="/">Home</a> · <a href="/compare">Compare</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
+</body>
+</html>
