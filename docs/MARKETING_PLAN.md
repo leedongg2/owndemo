@@ -111,3 +111,17 @@
 | 1년 안에 예산 회수 | **C+** | 유료 2건이면 되지만, 유통이 약해짐 (v1 B-에서 내림) |
 
 측정 메모 (12-17): 스토어 검색 순위는 검색 페이지가 robots.txt로 자동 조회를 막아서 직접 못 잰다(우회하지 않음). 공개 상세 페이지의 사용자 수와 Polar 판매로 본다.
+
+---
+
+# v3: 파트너 계정 채널 열림 (2026-12-18)
+
+파트너가 "마케팅 안 할거야?"라고 물어서 사람 계정 채널을 다시 물었다. 결과: Reddit·Product Hunt·AlternativeTo·디렉터리 OK, 제품만 소개, Claude가 파트너 크롬으로 올리되 글마다 파트너 OK (CEO_LOG D24).
+
+| 채널 | 누가 올림 | 상태 |
+|---|---|---|
+| Reddit r/SideProject | 파트너 직접 (Claude in Chrome이 reddit.com 차단) | 초안 전달 (LAUNCH_KIT) |
+| Product Hunt | Claude가 파트너 크롬으로, 제출 직전 OK | 파트너 로그인 대기. 개인 프로필만 가능 |
+| AlternativeTo | Claude가 파트너 크롬으로, 제출 직전 OK | 파트너 로그인 대기. Arcade·Supademo·Scribe·Tango 대안으로 |
+| 디렉터리 | 같은 방식 | 무료로 올릴 수 있는 곳만 골라서 목록부터 (돈 드는 곳은 파트너에게 먼저) |
+| Hacker News | — | 고르지 않음 (생성 글 금지 규칙) |

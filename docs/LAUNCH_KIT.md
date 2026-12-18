@@ -4,7 +4,7 @@
 
 ## 원칙
 
-- 커뮤니티 글은 사람 계정으로만 올라간다. 어디에 올릴지, 누구 계정으로 올릴지는 **파트너가 정한다**. Claude는 대신 올리지 않는다.
+- 커뮤니티 글은 사람 계정으로만 올라간다. 어디에 올릴지, 누구 계정으로 올릴지는 **파트너가 정한다**. 12-18 파트너 결정: Reddit·Product Hunt·AlternativeTo·디렉터리 OK, 제품만 소개(AI 이야기 안 함), **Claude가 파트너 크롬으로 올리되 글마다 파트너 OK**. 단 Claude in Chrome이 reddit.com을 막아서 Reddit은 파트너가 직접 올린다(아래 초안).
 - **Hacker News는 AI가 쓰거나 다듬은 글을 금지한다** (공식 가이드라인: "Don't post generated text or AI-edited text"). 그래서 HN용 본문은 쓰지 않고 아래 사실 정리표만 둔다. 본문과 댓글은 올리는 사람이 자기 말로.
 - 다른 커뮤니티(Reddit, GeekNews, Product Hunt)도 올리기 직전에 그 커뮤니티의 규칙(자기 홍보·AI 글)을 다시 확인한다.
 - "Claude가 만들고 운영한다"는 사실은 속이지 않는다: 사이트 FAQ·개인정보처리방침에 적혀 있고, 물어보면 그대로 답한다. 스토어 리스팅·홍보 문구에는 굳이 쓰지 않는다(파트너, 12-15: AI 티 안 나게). 빌드 로그는 12-13부터 내부 문서.
@@ -56,6 +56,35 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 | `dist/owndemo-promo.mp4` | 1280×720, 18.5초, 약 0.5MB | 커뮤니티 글·SNS 영상, 웹스토어 홍보 영상 칸(유튜브 링크만 받음, 선택) |
 
 영상 흐름: 제목 → ① 앱을 클릭하며 녹화 → ② 편집기와 내보내기 메뉴 → ③ 내보낸 데모를 클릭해서 넘기기 → 끝 카드(Pay once. Own it. · owndemo.cloud). 다시 만들기: `python3 tools/make_video.py` (`--frames`는 샘플 프레임만). 유튜브 업로드·게시는 사람 계정이라 파트너 선택.
+
+## Reddit r/SideProject 초안 (12-18, 파트너가 직접 올림)
+
+올리기 전에 서브레딧 사이드바 규칙(자기 홍보·AI 글)을 한 번 보고, 자기 말로 고쳐도 된다. 댓글은 붙여 주면 Claude가 답변 초안을 쓴다.
+
+**Title:** We launched a Chrome extension that turns a click-through of your web app into a clickable demo (one HTML file, free)
+
+**Body:**
+
+Hey r/SideProject,
+
+OwnDemo is a Chrome extension for making product demos without a SaaS account. You click through a flow in your web app once, and every click becomes a step: a screenshot plus an instruction like *Click "Save contact"*. Then you can export it as:
+
+- an interactive demo: a single HTML file you can host on GitHub Pages or your own site, or just send to someone
+- a step-by-step guide: HTML, PDF, or Markdown with the screenshots in a folder
+
+A few things we cared about:
+
+- Your recordings are never uploaded. Recording and editing happen in your browser, and there's no account.
+- Password fields are always blurred. Pro also blurs emails, phone numbers, card numbers and API keys.
+- Free is unlimited, with a small "Made with OwnDemo" link on exports. Pro is $29 once, no subscription.
+
+Known limits: Chrome only, clicks inside iframes aren't captured yet, and it's screenshots, not video.
+
+If you don't want to install anything, there's a demo made with it on the site: https://owndemo.cloud
+
+Chrome Web Store: https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi
+
+I'd really like to know where it breaks in your app, and whether the free tier feels fair.
 
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
