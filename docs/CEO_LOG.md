@@ -220,6 +220,7 @@
 - 파트너 OK 받고 한 것: GitHub 저장소 소개를 제품 설명 + owndemo.cloud + 주제 태그 8개로 교체(이전 문구는 제품과 무관), 비공개 취약점 제보·의존성 그래프·Dependabot 알림 켬(SECURITY.md·CLAUDE.md 반영). AlternativeTo 계정 생성(구글 로그인), 이메일 인증 대기.
 - PH: 가입은 보류, 계정은 파트너가 준비하기로 함.
 - Polar 결제 페이지 확인: Pro 설명·환불 14일·3대 활성화·한국 부가세 포함 표시 정상, 수정 안 함.
+- (20:22 추가) 다른 길도 막힘: Claude 데스크톱 앱의 내장 브라우저는 웹스토어를 아예 열지 않음("the Chrome Web Store only works in a full browser"), 노트북의 Control Chrome 도구는 macOS 전용(AppleScript)이라 Windows에서 실패. 컴퓨터 사용 기능은 브라우저를 보기만 가능. → **웹스토어 업로드·제출은 파트너만 가능**으로 확정.
 - 0.1.10: 파트너가 업로드·심사 제출까지 OK했지만, 파트너 재인증 뒤 열어 보니 **크롬이 확장 프로그램의 웹스토어 페이지 조작을 막음**("The extensions gallery cannot be scripted", 스크린샷도 불가) → 웹스토어 대시보드 작업(패키지 업로드·제출·통계)은 앞으로도 파트너가 직접. zip(ext/와 동일, 25파일, icon512 제외는 의도)을 다시 보냄.
 - **AlternativeTo 제출 완료**(19:40, 파트너 OK): 이메일 인증 뒤 등록 폼 작성 → 무료 대기열. 내용은 LAUNCH_KIT 문구 + Freemium·일회 결제 $29, Google Chrome + 웹스토어 링크, 소스 공개(GitHub 주소는 security.txt에 이미 공개), 태그 demo-builder·step-by-step-guides·interactive-demo·documentation·tutorial-maker, 기능 6개(가입 불필요·추적 없음·개인정보 중시·코딩 불필요·광고 없음·오프라인), 아이콘 512 + 스크린샷 3장, 출시일 12-15. 대안으로 Supademo·Scribehow·Arcade.software 연결(Tango 가이드 도구는 AlternativeTo에 없음).
 - AlternativeTo 유료 심사 제안(우선 심사 $25, 사람이 다듬는 심사 $35)은 거절하고 "No thanks". 무료 대기열은 "아주 오래 걸릴 수 있다"고 명시됨. $25 ≈ ₩33,750(₩1,350 기준) = 남은 예산 ₩43,180의 78% → 결제하려면 파트너 OK 필요, 지금은 권하지 않음. 승인 전까지 앱 페이지는 우리만 보임(링크 공유 금지 안내).
