@@ -94,7 +94,8 @@ I'd really like to know where it breaks in your app, and whether the free tier f
 - **Links:** https://owndemo.cloud (메인) + 크롬 웹스토어 주소.
 - **Pricing:** 무료 + 유료 옵션(일회 결제). **Topics:** PH 선택지에서 3개까지(후보: Chrome Extensions, Productivity, Developer Tools).
 - **규칙(PH 커뮤니티 가이드라인):** 프로필은 개인만(회사·브랜드 계정 불가), 업보트 부탁·대량 메시지·봇 금지, 댓글로 자기 홍보 금지.
-- **날짜:** 파트너와 정함. 제출은 Claude가 파트너 크롬으로 채우고, 제출 버튼 직전에 파트너 OK.
+- **새 계정 (PH 도움말 "How can I get access to post", 12-19 확인):** 개인 계정은 만든 뒤 1주일이 지나야 제품을 올릴 수 있다(PH 뉴스레터를 구독하면 바로). 회사·브랜드 계정은 올리기·투표·댓글 전부 안 된다. 사용자 이름이 웹사이트 도메인과 같으면 회사 계정으로 본다(PH 도움말 "Personal account vs company account") → 사용자 이름에 owndemo를 쓰지 말 것. 최소 연령은 PH 공식 문서에서 아직 못 찾음 → 사업자 명의 계정.
+- **날짜:** 파트너와 정함(계정 1주일 대기 반영). 제출은 Claude가 파트너 크롬으로 채우고, 제출 버튼 직전에 파트너 OK.
 - **첫 메이커 댓글 초안** (파트너가 읽고 OK·수정):
 
 > Hi Product Hunt 👋
