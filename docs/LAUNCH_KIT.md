@@ -112,7 +112,7 @@ I'd really like to know where it breaks in your app, and whether the free tier f
 >
 > It's Chrome only for now, and clicks inside iframes aren't captured yet. We'd love to hear where it breaks in your app and what you'd want next.
 
-## AlternativeTo 등록 준비 (12-19, 계정 생김 · 이메일 인증 대기)
+## AlternativeTo 등록 (12-19 제출 완료 · 무료 대기열 · 승인 전엔 우리만 보임)
 
 - 계정: 12-19 구글 로그인으로 생성(파트너 OK). 앱 등록은 이메일 인증 뒤에만 열림("You need to login and / or verify your account"). 12-19 검색 결과 OwnDemo 항목은 아직 없음(중복 아님).
 - 약관(alternativeto.net/about/terms): 계정은 만 16세 이상, 또는 그 나라 디지털 동의 나이가 더 낮으면 그 나이.
@@ -129,7 +129,8 @@ I'd really like to know where it breaks in your app, and whether the free tier f
 - **Platform:** Google Chrome (extension) · **License:** Freemium, proprietary · **Alternative to:** Scribe, Tango, Arcade, Supademo
 - **Features (정확한 것만):** No registration required, Privacy focused, Markdown support, PDF export, Interactive demos, Step-by-step guides
 - **이미지:** 로고 `ext/icons/icon512.png`, 스크린샷 `store/screenshot-1.png` ~ `-3.png`
-- 제출은 Claude가 파트너 크롬으로 채우고, 제출 직전에 파트너 OK.
+- 12-19 19:40 파트너 OK 받고 제출. 소스 코드는 "Source available"(GitHub 공개, 라이선스 없음) + 저장소 주소, 가격 $29~$29 일회 결제, 출시일 2026-12-15. 대안: Supademo, Scribehow, Arcade.software (Tango 가이드 도구는 등록돼 있지 않음).
+- 유료 심사($25 우선 / $35 사람 손질)는 결제하지 않음. 상태는 프로필 메뉴의 My submissions에서 확인.
 
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
