@@ -121,7 +121,9 @@
 | 채널 | 누가 올림 | 상태 |
 |---|---|---|
 | Reddit r/SideProject | 파트너 직접 (Claude in Chrome이 reddit.com 차단) | 초안 전달 (LAUNCH_KIT) |
-| Product Hunt | Claude가 파트너 크롬으로, 제출 직전 OK | 파트너 로그인 대기. 개인 프로필만 가능 |
+| Product Hunt | Claude가 파트너 크롬으로, 제출 직전 OK | 준비물 완료(12-19: 갤러리·썸네일·문구·첫 댓글 초안). 파트너 로그인 대기. 개인 프로필만 가능 |
 | AlternativeTo | Claude가 파트너 크롬으로, 제출 직전 OK | 파트너 로그인 대기. Arcade·Supademo·Scribe·Tango 대안으로 |
 | 디렉터리 | 같은 방식 | 무료로 올릴 수 있는 곳만 골라서 목록부터 (돈 드는 곳은 파트너에게 먼저) |
 | Hacker News | — | 고르지 않음 (생성 글 금지 규칙) |
+
+12-19: Claude 혼자 하는 채널에 대안 페이지 2개 추가(`/alternatives/arcade`, `/alternatives/supademo`). 비교 페이지 가격 갱신.

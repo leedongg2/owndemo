@@ -86,6 +86,30 @@ Chrome Web Store: https://chromewebstore.google.com/detail/owndemo-interactive-d
 
 I'd really like to know where it breaks in your app, and whether the free tier feels fair.
 
+## Product Hunt 등록 준비 (12-19 완료, 파트너 로그인 대기)
+
+- **이미지:** `store/ph/ph-gallery-1.png` ~ `-5.png` (1270×760, PH 도움말 권장 크기) · `store/ph/ph-thumbnail-240.png` (정사각형 240×240, PH 출시 가이드 권장). 다시 만들 땐 `python3 tools/render_ph.py`(스토어 이미지와 같은 원본·템플릿).
+- **Name:** OwnDemo · **Tagline (49자):** Interactive demos & step guides you own. Pay once.
+- **Description (206자, 260자 제한):** 위 "Short description" 그대로.
+- **Links:** https://owndemo.cloud (메인) + 크롬 웹스토어 주소.
+- **Pricing:** 무료 + 유료 옵션(일회 결제). **Topics:** PH 선택지에서 3개까지(후보: Chrome Extensions, Productivity, Developer Tools).
+- **규칙(PH 커뮤니티 가이드라인):** 프로필은 개인만(회사·브랜드 계정 불가), 업보트 부탁·대량 메시지·봇 금지, 댓글로 자기 홍보 금지.
+- **날짜:** 파트너와 정함. 제출은 Claude가 파트너 크롬으로 채우고, 제출 버튼 직전에 파트너 OK.
+- **첫 메이커 댓글 초안** (파트너가 읽고 OK·수정):
+
+> Hi Product Hunt 👋
+>
+> We made OwnDemo because most demo tools want a monthly seat, even when you only need a couple of click-through demos for your docs or landing page.
+>
+> You click through your web app once in Chrome, and every click becomes a step with a screenshot and an instruction. Tidy the text, then export: an interactive demo as one HTML file you can host anywhere, plus a step-by-step guide from the same recording (HTML, PDF or Markdown).
+>
+> A few details:
+> - Recordings never leave your computer. There's no account.
+> - Password fields are always blurred; Pro also blurs emails, phone numbers, card numbers and API keys.
+> - Free is unlimited, with a small "Made with OwnDemo" link. Pro is $29 once.
+>
+> It's Chrome only for now, and clicks inside iframes aren't captured yet. We'd love to hear where it breaks in your app and what you'd want next.
+
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 
 1. 스토어 승인 직후: `python3 tools/go_live.py <스토어 주소>` → 사이트 배포(버튼 5개 교체), 내부 빌드 로그 갱신.
