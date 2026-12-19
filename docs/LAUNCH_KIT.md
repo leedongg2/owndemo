@@ -33,7 +33,7 @@
 | GeekNews (Show GN) | GeekNews 계정 | 한국 개발자 커뮤니티라 파트너에게 제일 자연스러운 채널. AI 글 규칙은 올리기 전에 확인 필요 |
 | Reddit (r/SideProject, r/chrome_extensions) | Reddit 계정 | 서브레딧마다 자기 홍보 규칙이 다름. 계정 활동 이력이 없으면 막히는 곳이 많음 |
 | Product Hunt | PH 계정(메이커) | 아래 등록 문구는 Claude 초안. 첫 메이커 댓글은 사람이 직접 |
-| AlternativeTo | 계정 | Scribe·Tango·Arcade·Supademo의 대안으로 등록. 아래 문구 사용 |
+| AlternativeTo | 계정 | Scribe·Tango·Arcade·Supademo의 대안으로 등록. 아래 "AlternativeTo 등록 준비" 문구 사용 |
 
 ## 등록 칸 문구 (Claude 초안)
 
@@ -94,7 +94,8 @@ I'd really like to know where it breaks in your app, and whether the free tier f
 - **Links:** https://owndemo.cloud (메인) + 크롬 웹스토어 주소.
 - **Pricing:** 무료 + 유료 옵션(일회 결제). **Topics:** PH 선택지에서 3개까지(후보: Chrome Extensions, Productivity, Developer Tools).
 - **규칙(PH 커뮤니티 가이드라인):** 프로필은 개인만(회사·브랜드 계정 불가), 업보트 부탁·대량 메시지·봇 금지, 댓글로 자기 홍보 금지.
-- **새 계정 (PH 도움말 "How can I get access to post", 12-19 확인):** 개인 계정은 만든 뒤 1주일이 지나야 제품을 올릴 수 있다(PH 뉴스레터를 구독하면 바로). 회사·브랜드 계정은 올리기·투표·댓글 전부 안 된다. 사용자 이름이 웹사이트 도메인과 같으면 회사 계정으로 본다(PH 도움말 "Personal account vs company account") → 사용자 이름에 owndemo를 쓰지 말 것. 최소 연령은 PH 공식 문서에서 아직 못 찾음 → 사업자 명의 계정.
+- **나이 (PH 약관 producthunt.com/legal, 12-19 확인):** 만 16세 미만은 가입 불가. 계정은 파트너가 따로 준비하기로 함.
+- **새 계정 (PH 도움말 "How can I get access to post", 12-19 확인):** 개인 계정은 만든 뒤 1주일이 지나야 제품을 올릴 수 있다(PH 뉴스레터를 구독하면 바로). 회사·브랜드 계정은 올리기·투표·댓글 전부 안 된다. 사용자 이름이 웹사이트 도메인과 같으면 회사 계정으로 본다(PH 도움말 "Personal account vs company account") → 사용자 이름에 owndemo를 쓰지 말 것. 최소 연령은 위 "나이" 줄.
 - **날짜:** 파트너와 정함(계정 1주일 대기 반영). 제출은 Claude가 파트너 크롬으로 채우고, 제출 버튼 직전에 파트너 OK.
 - **첫 메이커 댓글 초안** (파트너가 읽고 OK·수정):
 
@@ -110,6 +111,25 @@ I'd really like to know where it breaks in your app, and whether the free tier f
 > - Free is unlimited, with a small "Made with OwnDemo" link. Pro is $29 once.
 >
 > It's Chrome only for now, and clicks inside iframes aren't captured yet. We'd love to hear where it breaks in your app and what you'd want next.
+
+## AlternativeTo 등록 준비 (12-19, 계정 생김 · 이메일 인증 대기)
+
+- 계정: 12-19 구글 로그인으로 생성(파트너 OK). 앱 등록은 이메일 인증 뒤에만 열림("You need to login and / or verify your account"). 12-19 검색 결과 OwnDemo 항목은 아직 없음(중복 아님).
+- 약관(alternativeto.net/about/terms): 계정은 만 16세 이상, 또는 그 나라 디지털 동의 나이가 더 낮으면 그 나이.
+- **Name:** OwnDemo · **Website:** https://owndemo.cloud
+- **Short description:** Turn a click-through of your web app into an interactive demo and a step-by-step guide you keep as files.
+- **Description:**
+
+> OwnDemo is a Chrome extension for making interactive product demos and step-by-step guides. You click through a flow in your web app once, and every click becomes a step with a screenshot and an instruction. After you tidy the text, you export an interactive demo as a single HTML file you can host anywhere, plus a guide from the same recording as HTML, PDF or Markdown.
+>
+> Recordings stay on your computer and there's no account. Password fields are always blurred; Pro also blurs emails, phone numbers, card numbers and API keys automatically.
+>
+> Free is unlimited, with a small "Made with OwnDemo" link on exports. Pro is a one-time $29.
+
+- **Platform:** Google Chrome (extension) · **License:** Freemium, proprietary · **Alternative to:** Scribe, Tango, Arcade, Supademo
+- **Features (정확한 것만):** No registration required, Privacy focused, Markdown support, PDF export, Interactive demos, Step-by-step guides
+- **이미지:** 로고 `ext/icons/icon512.png`, 스크린샷 `store/screenshot-1.png` ~ `-3.png`
+- 제출은 Claude가 파트너 크롬으로 채우고, 제출 직전에 파트너 OK.
 
 ## Claude가 직접 하는 것 (사람 계정 불필요)
 

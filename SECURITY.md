@@ -3,8 +3,9 @@
 ## Reporting a vulnerability
 
 Email **security@owndemo.cloud** (or support@owndemo.cloud) with the steps to reproduce, the
-version of OwnDemo (Settings shows it) and what you expected to happen. Please don't open a public
-GitHub issue for security problems. We read every report and fix confirmed issues in the next
+version of OwnDemo (Settings shows it) and what you expected to happen. You can also report
+privately on GitHub: **Report a vulnerability** on this repository's Security tab. Please don't
+open a public GitHub issue for security problems. We read every report and fix confirmed issues in the next
 release.
 
 In scope: the OwnDemo Chrome extension, the files it exports, and https://owndemo.cloud.
