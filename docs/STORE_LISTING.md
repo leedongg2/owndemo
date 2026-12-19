@@ -34,6 +34,11 @@ Unlimited demos and guides, all export formats, manual blur and automatic passwo
 Pro: $29, one-time payment
 Removes the OwnDemo link, lets you set your brand color and a call-to-action button on the last step, and blurs emails, phone numbers, card numbers and API keys automatically. One payment covers all 1.x updates, with a 14-day refund.
 
+<!-- From 0.2.0 (paste into the store listing when 0.2.0 is submitted; until then the listing keeps the paragraph above):
+Pro: $29, one-time payment
+Removes the OwnDemo link, lets you set your brand color and a call-to-action button on the last step, style the popup (color, opacity, where it sits on each step, your logo or photo) and blurs emails, phone numbers, card numbers and API keys automatically. One payment covers all 1.x updates, with a 14-day refund.
+-->
+
 Known limitations
 - Chrome's own pages (chrome://) and the Chrome Web Store can't be recorded.
 - Clicks inside embedded frames (iframes) aren't captured yet.

@@ -86,11 +86,30 @@
       <input id="ctaLabel" type="text" maxlength="40" placeholder="Start free trial">
       <input id="ctaUrl" type="url" maxlength="400" placeholder="https://your-site.com/signup" style="margin-top:6px">
     </div>
+    <div class="card" id="popupCard">
+      <h3>Popup <span class="pill pro mini">Pro</span></h3>
+      <label class="field" for="popBg">Color</label>
+      <input id="popBg" type="color" value="#111827">
+      <label class="field" for="popOpacity">Opacity <span class="muted" id="popOpacityVal">100%</span></label>
+      <input id="popOpacity" type="range" min="50" max="100" step="5" value="100">
+      <label class="field" for="popImgBtn">Picture <span class="muted">(your logo or photo)</span></label>
+      <div class="picrow">
+        <img id="popImgPrev" alt="" hidden>
+        <button class="btn small" id="popImgBtn" type="button">Upload picture</button>
+        <button class="btn ghost small" id="popImgDel" type="button" hidden>Remove</button>
+        <input id="popImg" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <label class="field" for="popShape">Picture shape</label>
+      <select id="popShape"><option value="circle">Circle</option><option value="square">Square</option></select>
+      <p class="muted small popnote">Drag the popup on the screenshot to place it for this step.</p>
+      <button class="btn ghost small" id="popAuto" type="button" hidden>Back to the automatic spot</button>
+    </div>
     <div class="card upsell" id="upsell" hidden>
       <h3>OwnDemo Pro</h3>
       <ul>
         <li>No “Made with OwnDemo” badge</li>
         <li>Your brand color &amp; a call-to-action button</li>
+        <li>Popup style: color, opacity, position &amp; your logo</li>
         <li>Auto-blur of emails, phones, cards &amp; API keys</li>
       </ul>
       <a class="btn primary big" id="buy" target="_blank" rel="noopener">Get Pro</a>

@@ -82,6 +82,28 @@ input[type="color"] { width: 54px; height: 32px; padding: 2px; border: 1px solid
 .upsell ul { margin: 6px 0 12px; padding-left: 18px; font-size: 13px; color: var(--ink2); }
 .upsell li { margin: 3px 0; }
 
+/* Popup: side controls and the preview on the screenshot (same look as the exported demo's popup) */
+#popOpacity { width: 100%; accent-color: var(--a); }
+.side select { width: 100%; font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.picrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.picrow img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: #f3f4f6; }
+.picrow img.sq { border-radius: 8px; object-fit: contain; }
+.popnote { margin: 10px 0 6px; }
+.hot { z-index: 4; }
+.tipprev { position: absolute; z-index: 3; width: 320px; transform-origin: 0 0; border-radius: 12px; padding: 13px 15px; line-height: 1.4; font-size: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, .3); cursor: grab; touch-action: none; }
+.tipprev.free { cursor: default; }
+.tipprev.dragging { cursor: grabbing; box-shadow: 0 18px 40px rgba(0, 0, 0, .38); }
+.tipprev .t { font-weight: 650; font-size: 14.5px; overflow-wrap: anywhere; }
+.tipprev .d { font-size: 13px; opacity: .86; margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tipprev .n { display: flex; align-items: center; justify-content: space-between; margin-top: 11px; gap: 8px; }
+.tipprev .c { font-size: 12px; opacity: .65; }
+.tipprev .b { font-size: 13px; line-height: 1.2; border-radius: 8px; padding: 7px 12px; }
+.tipprev .b.p { background: var(--a); color: #fff; }
+.tipprev .hd { display: flex; gap: 10px; align-items: flex-start; }
+.tipprev .av { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.tipprev .av.sq { border-radius: 8px; object-fit: contain; }
+.tipprev .tx { flex: 1; min-width: 0; }
+
 /* Modal */
 .modal { position: fixed; inset: 0; background: rgba(17, 24, 39, .55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .modalbox { position: relative; background: #fff; border-radius: 14px; width: min(1100px, 100%); max-height: calc(100vh - 48px); overflow: auto; padding: 22px; }

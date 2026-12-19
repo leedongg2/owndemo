@@ -260,6 +260,28 @@ def view_demo(ctx, tag, clicks=3):
     return count
 
 
+def tip_position(ctx, tag, step_index, width):
+    """Where the popup sits on a step of an exported demo, relative to the screenshot."""
+    p = ctx.new_page()
+    watch(p, f"tippos-{tag}-{width}")
+    p.set_viewport_size({"width": width, "height": 760})
+    p.goto((OUT / f"{tag}-demo.html").as_uri())
+    p.wait_for_timeout(500)
+    for _ in range(step_index):
+        p.click("#next")
+        p.wait_for_timeout(300)
+    r = p.evaluate("""() => {
+        const t = document.getElementById('tip'), s = document.getElementById('stage');
+        const tr = t.getBoundingClientRect(), sr = s.getBoundingClientRect();
+        return { left: tr.left - sr.left, top: tr.top - sr.top, W: sr.width, H: sr.height, tw: tr.width, th: tr.height,
+                 styleLeft: t.style.left, center: t.classList.contains('center'),
+                 av: (() => { const a = t.querySelector('img.av'); if (!a) return null; const q = a.getBoundingClientRect(); return [q.width, q.height]; })() };
+    }""")
+    p.screenshot(path=str(OUT / f"{tag}-tip-{width}.png"))
+    p.close()
+    return r
+
+
 def main():
     prepare()
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=APP,
@@ -305,6 +327,22 @@ def main():
 
             log("free demo counter after clicks:", view_demo(ctx, "free"))
 
+            # Popup style and positions are Pro. Free users see where the popup appears but can't move it,
+            # and a Free export ignores a style or position even when one is stored.
+            editor.evaluate("() => document.querySelectorAll('.sitem')[2].click()")
+            editor.wait_for_timeout(400)
+            editor.click(".tipprev")
+            free_toast = editor.text_content(".toast") or ""
+            free_tip_saved = editor.evaluate("() => window.__od.state().steps[2].tip || null")
+            pic = editor.evaluate("""async () => {
+                const c = new OffscreenCanvas(300, 200), x = c.getContext('2d');
+                x.fillStyle = '#0ea5e9'; x.fillRect(0, 0, 300, 200); x.fillStyle = '#fff'; x.fillRect(100, 50, 100, 100);
+                const f = new File([await c.convertToBlob({type: 'image/png'})], 'logo.png', {type: 'image/png'});
+                return window.__od.pictureDataURL(f);
+            }""")
+            editor.evaluate("async (pic) => { await window.__od.setPopupRaw({bg: '#fde047', opacity: 0.7, image: pic, shape: 'square'}); await window.__od.setTipRaw(1, {x: 0.55, y: 0.08}); }", pic)
+            _, demo_free2, _ = export_all(editor, "free2")
+
             # Pro: fake a validated license, enable branding + CTA, re-export
             editor.evaluate("""async () => {
                 await chrome.storage.local.set({'od-license': {key: 'TEST-KEY-0000', status: 'granted', validatedAt: Date.now()}});
@@ -318,6 +356,61 @@ def main():
             editor.screenshot(path=str(OUT / "editor-pro.png"))
             state2, demo2, guide2 = export_all(editor, "pro")
             log("pro demo counter after clicks:", view_demo(ctx, "pro", clicks=len(steps)))
+            pos = tip_position(ctx, "pro", 1, 1100)
+            narrow = tip_position(ctx, "pro", 1, 420)
+            exp_left = min(max(8, 0.55 * pos["W"]), max(8, pos["W"] - pos["tw"] - 8))
+            exp_top = min(max(8, 0.08 * pos["H"]), max(8, pos["H"] - pos["th"] - 8))
+            log("pro popup position:", {k: round(v, 1) if isinstance(v, float) else v for k, v in pos.items()}, "expected", round(exp_left, 1), round(exp_top, 1))
+
+            # Editor: Pro drags the popup preview on one step; only that step gets the new spot.
+            editor.evaluate("() => document.querySelectorAll('.sitem')[2].click()")
+            editor.wait_for_timeout(400)
+            box = editor.locator(".tipprev").bounding_box()
+            editor.mouse.move(box["x"] + 40, box["y"] + 20)
+            editor.mouse.down()
+            editor.mouse.move(box["x"] - 120, box["y"] + 90, steps=8)
+            editor.mouse.up()
+            editor.wait_for_timeout(700)
+            editor.screenshot(path=str(OUT / "editor-pro-dragged.png"))
+            st_drag = editor.evaluate("() => window.__od.state()")
+            dragged_tip = st_drag["steps"][2].get("tip")
+
+            # Picture upload through the editor's own control: drawn again as WebP (160px at most); SVG refused.
+            from PIL import Image as PILImage, ImageDraw
+            up_png = OUT / "upload-logo.png"
+            im = PILImage.new("RGBA", (400, 300), (0, 0, 0, 0))
+            ImageDraw.Draw(im).ellipse((50, 0, 350, 300), fill=(220, 38, 38, 255))
+            im.save(up_png)
+            up_svg = OUT / "upload-logo.svg"
+            up_svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>')
+            before_svg = editor.evaluate("() => (window.__od.state().guide.settings.popup || {}).image || ''")
+            editor.set_input_files("#popImg", str(up_svg))
+            editor.wait_for_timeout(500)
+            svg_toast = editor.text_content(".toast") or ""
+            after_svg = editor.evaluate("() => (window.__od.state().guide.settings.popup || {}).image || ''")
+            editor.set_input_files("#popImg", str(up_png))
+            editor.wait_for_timeout(900)
+            up_img = editor.evaluate("() => (window.__od.state().guide.settings.popup || {}).image || ''")
+            up_dims = editor.evaluate("async (u) => { if (!u) return null; const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }", up_img)
+            editor.screenshot(path=str(OUT / "editor-pro-picture.png"))
+            editor.locator("#popupCard").scroll_into_view_if_needed()
+            editor.locator("#popupCard").screenshot(path=str(OUT / "editor-pro-popup-card.png"))
+
+            # Values the editor's controls never produce (as if stored data were tampered with) are
+            # checked again on export: nothing reaches the file's CSS or HTML unchecked.
+            editor.evaluate("""async () => {
+                await window.__od.setPopupRaw({bg: 'red;}</style><script>window.__pwned=1</script>', opacity: '0.7;}body{display:none}',
+                    image: 'data:text/html;base64,PHNjcmlwdD53aW5kb3cuX19wd25lZD0xPC9zY3JpcHQ+', shape: '"><script>window.__pwned=1</script>'});
+                await window.__od.setTipRaw(1, {x: '1e9', y: -5});
+            }""")
+            _, demo_bad, _ = export_all(editor, "popbad")
+            pgb = ctx.new_page()
+            watch(pgb, "demo-popbad")
+            pgb.goto((OUT / "popbad-demo.html").as_uri())
+            pgb.wait_for_timeout(500)
+            bad_pwned = pgb.evaluate("() => window.__pwned === 1")
+            bad_count = pgb.text_content("#cnt")
+            pgb.close()
 
             # Rating request: counts exports, never asks unpacked installs, links to the store page of this ID
             rate = editor.evaluate("""async () => {
@@ -454,6 +547,24 @@ def main():
                 "web components: password field masked in every screenshot": "Enter your password in “Password”" in wtitles
                 and all(len(s.get("passwords") or []) >= 1 for s in wsteps) and not any("hunter2" in t for t in wtitles),
                 "web components: text inside them is found for blurring": all(len(s.get("sensitive") or []) >= 1 for s in wsteps),
+                "free export ignores popup style and positions": ".tip{background:rgba(" not in demo_free2
+                and 'class="av' not in demo_free2 and '"p":[' not in demo_free2,
+                "free: the popup preview shows but can't be moved": "part of OwnDemo Pro" in free_toast and free_tip_saved is None,
+                "pro popup: color, opacity and readable text": ".tip{background:rgba(253,224,71,0.7);color:#111827;-webkit-backdrop-filter:blur(8px)" in demo2,
+                "pro popup: picture (re-encoded as WebP, never the original file)": pic.startswith("data:image/webp;base64,")
+                and 'class="av sq" src="data:image/webp;base64,' in demo2,
+                "pro popup: picture shown small next to the text (36px)": bool(pos["av"]) and all(35 <= v <= 37 for v in pos["av"]),
+                "pro popup: stays where it was put": abs(pos["left"] - exp_left) < 2 and abs(pos["top"] - exp_top) < 2 and not pos["center"],
+                "pro popup: docks at the bottom on narrow screens": narrow["styleLeft"] == "",
+                "editor: Pro drags the popup for one step only": isinstance(dragged_tip, dict)
+                and 0 <= dragged_tip["x"] <= 1 and 0 <= dragged_tip["y"] <= 1 and not st_drag["steps"][3].get("tip"),
+                "editor: uploaded picture is redrawn as WebP, 160px at most": up_img.startswith("data:image/webp;base64,")
+                and up_img != before_svg and bool(up_dims) and max(up_dims) <= 160,
+                "editor: an SVG picture is refused": "PNG, JPEG or WebP" in svg_toast and after_svg == before_svg,
+                "popup values are checked before they reach the file": "</style><script>" not in demo_bad
+                and '"><script>' not in demo_bad and "body{display:none" not in demo_bad and "data:text/html" not in demo_bad
+                and ".tip{background:rgba(17,24,39,1);color:#ffffff}" in demo_bad and '"p":[1,0]' in demo_bad
+                and not bad_pwned and (bad_count or "").startswith("1 /"),
             }
             for k, v in checks.items():
                 log(("PASS " if v else "FAIL ") + k)

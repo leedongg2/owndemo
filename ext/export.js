@@ -73,6 +73,55 @@ export function validAccent(c) {
   return /^#[0-9a-f]{6}$/i.test(c || '') ? c : DEFAULT_ACCENT;
 }
 
+export const POPUP_BG = '#111827';
+
+// Pro popup style. Every value is checked here because it ends up in the exported file's CSS and HTML.
+export function validPopup(p) {
+  const o = p && typeof p === 'object' ? p : {};
+  const bg = /^#[0-9a-f]{6}$/i.test(o.bg || '') ? o.bg.toLowerCase() : POPUP_BG;
+  const n = Number(o.opacity);
+  const opacity = Number.isFinite(n) ? Math.round(Math.min(1, Math.max(0.5, n)) * 100) / 100 : 1;
+  const image =
+    typeof o.image === 'string' && o.image.length <= 200000 && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(o.image)
+      ? o.image
+      : '';
+  return { bg, opacity, image, shape: o.shape === 'square' ? 'square' : 'circle' };
+}
+
+// Where a Pro user put the popup on one step: its top-left corner, as fractions of the screenshot.
+export function validTipPos(t) {
+  if (!t || typeof t !== 'object') return null;
+  const x = Number(t.x);
+  const y = Number(t.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return [+Math.min(1, Math.max(0, x)).toFixed(4), +Math.min(1, Math.max(0, y)).toFixed(4)];
+}
+
+// Text color for a popup background: white or near-black, whichever has more contrast (WCAG luminance).
+export function popupText(bg) {
+  const lin = (c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+  const lum = (v) => 0.2126 * lin((v >> 16) & 255) + 0.7152 * lin((v >> 8) & 255) + 0.0722 * lin(v & 255);
+  const l = lum(parseInt(bg.slice(1), 16));
+  const dark = lum(0x111827);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / (dark + 0.05) ? '#ffffff' : '#111827';
+}
+
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
+
+// CSS for a Pro popup style (empty for Free, which keeps the default dark popup).
+function popupCss(pop) {
+  if (!pop) return '';
+  const fg = popupText(pop.bg);
+  const glass = pop.opacity < 1 ? ';-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)' : '';
+  return `.tip{background:rgba(${rgbOf(pop.bg)},${pop.opacity});color:${fg}${glass}}
+.tip .btn:not(.p){background:rgba(${rgbOf(fg)},.14);color:${fg}}
+.tip .hd{display:flex;gap:10px;align-items:flex-start}
+.tip .av{flex:none;display:block;width:36px;height:36px;border-radius:50%;object-fit:cover}
+.tip .av.sq{border-radius:8px;object-fit:contain}
+.tip .tx{flex:1;min-width:0}
+`;
+}
+
 // Which areas get blurred in exports.
 export function redactionRects(step, autoRedact) {
   const rects = [...(step.redactions || []), ...(step.passwords || [])];
@@ -161,7 +210,7 @@ export async function renderStepImage(step, { autoRedact = false, drawHotspot = 
   return { blob, w: W, h: H };
 }
 
-// opts: { pro, autoRedact, accent, ctaLabel, ctaUrl }
+// opts: { pro, autoRedact, accent, ctaLabel, ctaUrl, popup }
 function effective(opts) {
   return {
     pro: !!opts.pro,
@@ -169,6 +218,7 @@ function effective(opts) {
     accent: opts.pro ? validAccent(opts.accent) : DEFAULT_ACCENT,
     cta: opts.pro && opts.ctaLabel && /^https?:\/\//i.test(opts.ctaUrl || '') ? { label: opts.ctaLabel.slice(0, 40), url: opts.ctaUrl } : null,
     badge: !opts.pro,
+    popup: opts.pro ? validPopup(opts.popup) : null,
   };
 }
 
@@ -193,17 +243,27 @@ export async function buildDemoHTML(guide, steps, opts) {
   const e = effective(opts);
   const items = await prepare(steps, e, false);
   const data = {
-    steps: items.map(({ step, src, w, h }) => ({
-      src,
-      w,
-      h,
-      x: step.hotspot && !step.hideHotspot ? +step.hotspot.x.toFixed(4) : null,
-      y: step.hotspot && !step.hideHotspot ? +step.hotspot.y.toFixed(4) : null,
-      t: step.title || '',
-      d: step.description || '',
-      u: publicUrl(step.url),
-    })),
+    steps: items.map(({ step, src, w, h }) => {
+      const o = {
+        src,
+        w,
+        h,
+        x: step.hotspot && !step.hideHotspot ? +step.hotspot.x.toFixed(4) : null,
+        y: step.hotspot && !step.hideHotspot ? +step.hotspot.y.toFixed(4) : null,
+        t: step.title || '',
+        d: step.description || '',
+        u: publicUrl(step.url),
+      };
+      const p = e.pro ? validTipPos(step.tip) : null;
+      if (p) o.p = p;
+      return o;
+    }),
   };
+  const pop = e.popup;
+  const head =
+    pop && pop.image
+      ? `<div class="hd"><img class="av${pop.shape === 'square' ? ' sq' : ''}" src="${esc(pop.image)}" alt=""><div class="tx"><div class="t" id="tt"></div><div class="d" id="td"></div></div></div>`
+      : '<div class="t" id="tt"></div><div class="d" id="td"></div>';
   const badge = e.badge
     ? `<a class="badge" href="${esc(badgeHref('demo'))}" target="_blank" rel="noopener">Made with OwnDemo</a>`
     : '';
@@ -251,7 +311,7 @@ body{padding:12px}
 .bar div{height:100%;width:0;background:var(--a);transition:width .25s}
 .badge{font-size:11.5px;line-height:1;color:#6b7280;text-decoration:none;white-space:nowrap}
 .badge:hover{color:var(--a)}
-</style>
+${popupCss(pop)}</style>
 </head>
 <body>
 <div class="od" id="od" tabindex="0" aria-label="Interactive demo">
@@ -261,7 +321,7 @@ body{padding:12px}
 <img id="img" alt="">
 <button class="hs" id="hs" aria-label="Next step"></button>
 <div class="tip" id="tip" role="dialog" aria-live="polite">
-<div class="t" id="tt"></div><div class="d" id="td"></div>
+${head}
 <div class="n"><button class="btn" id="back">Back</button><span class="c" id="cnt"></span><span class="r">${cta}<button class="btn p" id="next">Next</button></span></div>
 </div>
 </div>
@@ -284,13 +344,15 @@ var od=$("od"),img=$("img"),hs=$("hs"),tip=$("tip"),tt=$("tt"),td=$("td"),cnt=$(
 S.steps.forEach(function(s){var p=new Image();p.src=s.src});
 function host(u){try{var x=new URL(u);return x.host+(x.pathname==="/"?"":x.pathname)}catch(e){return u||""}}
 function place(){
-var s=S.steps[i],W=stage.clientWidth,H=stage.clientHeight;
-od.classList.toggle("compact",W<540);
-if(s.x==null){hs.style.display="none";tip.classList.add("center");tip.style.left="";tip.style.top="";report();return}
-hs.style.display="";hs.style.left=(s.x*100)+"%";hs.style.top=(s.y*100)+"%";
+var s=S.steps[i],W=stage.clientWidth,H=stage.clientHeight,c=W<540,tw,th;
+od.classList.toggle("compact",c);
+if(s.x==null)hs.style.display="none";else{hs.style.display="";hs.style.left=(s.x*100)+"%";hs.style.top=(s.y*100)+"%"}
+if(s.p&&!c){tip.classList.remove("center");tw=tip.offsetWidth;th=tip.offsetHeight;
+tip.style.left=Math.min(Math.max(8,s.p[0]*W),Math.max(8,W-tw-8))+"px";tip.style.top=Math.min(Math.max(8,s.p[1]*H),Math.max(8,H-th-8))+"px";report();return}
+if(s.x==null){tip.classList.add("center");tip.style.left="";tip.style.top="";report();return}
 tip.classList.remove("center");
-if(W<540){tip.style.left="";tip.style.top="";report();return}
-var tw=tip.offsetWidth,th=tip.offsetHeight,px=s.x*W,py=s.y*H,g=28;
+if(c){tip.style.left="";tip.style.top="";report();return}
+tw=tip.offsetWidth;th=tip.offsetHeight;var px=s.x*W,py=s.y*H,g=28;
 var left=px+g,top=py-th/2;
 if(left+tw>W-8)left=px-g-tw;
 if(left<8){left=Math.min(Math.max(8,px-tw/2),W-tw-8);top=py+g;if(top+th>H-8)top=py-g-th}

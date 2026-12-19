@@ -1,7 +1,7 @@
 import * as db from './db.js';
 import { CONFIG, getSettings } from './config.js';
 import { isPro } from './license.js';
-import { buildDemoHTML, buildGuideHTML, buildMarkdownZip, buildClipboardHTML, embedSnippet, download, slug, validAccent } from './export.js';
+import { buildDemoHTML, buildGuideHTML, buildMarkdownZip, buildClipboardHTML, embedSnippet, download, slug, validAccent, validPopup, validTipPos, popupText, blobToDataURL } from './export.js';
 import { noteExport, markAsked, reviewUrl } from './rate.js';
 
 const $ = (id) => document.getElementById(id);
@@ -139,6 +139,7 @@ function effOpts() {
     accent: gs.accent || settings.accent,
     ctaLabel: gs.ctaLabel ?? settings.ctaLabel,
     ctaUrl: gs.ctaUrl ?? settings.ctaUrl,
+    popup: gs.popup || null,
   };
 }
 const autoOn = () => pro && !!effOpts().autoRedact;
@@ -222,6 +223,7 @@ function renderStage() {
   $('review').hidden = !s.needsReview;
   fitStage();
   renderOverlay();
+  renderPopAuto();
 }
 
 function renderOverlay() {
@@ -289,7 +291,159 @@ function renderOverlay() {
     h.addEventListener('pointerdown', startHotDrag);
     ov.append(h);
   }
+  renderTipPreview(ov, s);
   renderDetected();
+}
+
+// ---------- Popup preview (where viewers see the step's popup; Pro can drag it) ----------
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(',');
+
+function renderTipPreview(ov, s) {
+  if (tool) return; // out of the way while blurring or placing the hotspot
+  const W = ov.clientWidth;
+  const H = ov.clientHeight;
+  if (W < 60 || H < 60) return;
+  const o = effOpts();
+  const pop = validPopup(pro ? o.popup : null);
+  const fg = popupText(pop.bg);
+  const k = Math.max(0.5, Math.min(1, W / 1000)); // the demo is usually shown about 1000px wide
+  const box = el('div', `tipprev${pro ? '' : ' free'}`);
+  box.style.setProperty('--a', validAccent(pro ? o.accent : null));
+  box.style.background = `rgba(${rgbOf(pop.bg)},${pop.opacity})`;
+  box.style.color = fg;
+  if (pop.opacity < 1) box.style.backdropFilter = 'blur(8px)';
+  const t = el('div', 't');
+  t.textContent = s.title || '';
+  const d = el('div', 'd');
+  d.textContent = s.description || '';
+  d.hidden = !s.description;
+  if (pop.image) {
+    const hd = el('div', 'hd');
+    const av = el('img', `av${pop.shape === 'square' ? ' sq' : ''}`);
+    av.alt = '';
+    av.src = pop.image;
+    const tx = el('div', 'tx');
+    tx.append(t, d);
+    hd.append(av, tx);
+    box.append(hd);
+  } else box.append(t, d);
+  const hp = s.hotspot && !s.hideHotspot ? s.hotspot : null;
+  const last = sel === steps.length - 1;
+  const n = el('div', 'n');
+  const back = el('span', 'b');
+  back.textContent = 'Back';
+  back.style.background = `rgba(${rgbOf(fg)},.14)`;
+  back.style.visibility = sel === 0 ? 'hidden' : '';
+  const cnt = el('span', 'c');
+  cnt.textContent = `${sel + 1} / ${steps.length}`;
+  const next = el('span', 'b p');
+  next.textContent = sel === 0 && !hp && !last ? 'Start' : last ? 'Replay' : 'Next';
+  n.append(back, cnt, next);
+  box.append(n);
+  box.style.transform = `scale(${k})`;
+  box.title = pro ? 'Drag to place this step’s popup' : 'This is where the popup appears. Moving it is part of OwnDemo Pro.';
+  ov.append(box);
+
+  // Same placement as the exported demo's player.
+  const tw = box.offsetWidth * k;
+  const th = box.offsetHeight * k;
+  const m = 8 * k;
+  const p = pro ? validTipPos(s.tip) : null;
+  let left;
+  let top;
+  if (p) {
+    left = Math.min(Math.max(m, p[0] * W), Math.max(m, W - tw - m));
+    top = Math.min(Math.max(m, p[1] * H), Math.max(m, H - th - m));
+  } else if (!hp) {
+    left = (W - tw) / 2;
+    top = (H - th) / 2;
+  } else {
+    const px = hp.x * W;
+    const py = hp.y * H;
+    const g = 28 * k;
+    left = px + g;
+    top = py - th / 2;
+    if (left + tw > W - m) left = px - g - tw;
+    if (left < m) {
+      left = Math.min(Math.max(m, px - tw / 2), W - tw - m);
+      top = py + g;
+      if (top + th > H - m) top = py - g - th;
+    }
+    top = Math.min(Math.max(m, top), Math.max(m, H - th - m));
+  }
+  box.style.left = `${left}px`;
+  box.style.top = `${top}px`;
+  box.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    if (pro) startTipDrag(e, box);
+    else toast('Moving the popup is part of OwnDemo Pro ($29, paid once).');
+  });
+}
+
+function startTipDrag(e, box) {
+  e.preventDefault();
+  const s = cur();
+  const r = $('overlay').getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  const dx = e.clientX - b.left;
+  const dy = e.clientY - b.top;
+  box.setPointerCapture(e.pointerId);
+  box.classList.add('dragging');
+  let moved = false;
+  const move = (ev) => {
+    const left = Math.min(Math.max(0, ev.clientX - r.left - dx), Math.max(0, r.width - b.width));
+    const top = Math.min(Math.max(0, ev.clientY - r.top - dy), Math.max(0, r.height - b.height));
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+    s.tip = { x: +(left / r.width).toFixed(4), y: +(top / r.height).toFixed(4) };
+    moved = true;
+  };
+  const up = () => {
+    box.removeEventListener('pointermove', move);
+    box.removeEventListener('pointerup', up);
+    box.removeEventListener('pointercancel', up);
+    if (moved) saveCurrentLater(s);
+    renderOverlay();
+    renderPopAuto();
+  };
+  box.addEventListener('pointermove', move);
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+}
+
+function renderPopAuto() {
+  const s = cur();
+  $('popAuto').hidden = !(pro && s && validTipPos(s.tip));
+}
+
+function setPopup(patch) {
+  if (!pro) return;
+  guide.settings.popup = validPopup({ ...validPopup(guide.settings.popup), ...patch });
+  saveLater('guide', saveGuide);
+  renderOverlay();
+}
+
+// The picture is decoded and drawn again here, at 160px at most, and saved as WebP: whatever the
+// original file held besides pixels (metadata, scripts in disguise) never reaches an export.
+async function pictureDataURL(file) {
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+    toast('Use a PNG, JPEG or WebP picture.');
+    return '';
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    toast('That picture is larger than 10 MB.');
+    return '';
+  }
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 160 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k));
+  const h = Math.max(1, Math.round(bmp.height * k));
+  const c = new OffscreenCanvas(w, h);
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  return blobToDataURL(await c.convertToBlob({ type: 'image/webp', quality: 0.9 }));
 }
 
 function renderDetected() {
@@ -434,6 +588,19 @@ function renderSide() {
     const holder = $(id).closest('label') || $(id);
     holder.classList.toggle('locked', !pro);
   }
+  const pp = validPopup(o.popup);
+  $('popBg').value = pp.bg;
+  $('popOpacity').value = String(Math.round(pp.opacity * 100));
+  $('popOpacityVal').textContent = `${Math.round(pp.opacity * 100)}%`;
+  $('popShape').value = pp.shape;
+  $('popImgPrev').hidden = !pp.image;
+  if (pp.image) $('popImgPrev').src = pp.image;
+  $('popImgPrev').classList.toggle('sq', pp.shape === 'square');
+  $('popImgDel').hidden = !pp.image;
+  $('popImgBtn').textContent = pp.image ? 'Change picture' : 'Upload picture';
+  for (const c of $('popupCard').querySelectorAll('input, select, button')) c.disabled = !pro;
+  $('popupCard').classList.toggle('locked', !pro);
+  renderPopAuto();
   $('upsell').hidden = pro;
   $('buy').href = CONFIG.CHECKOUT_URL;
   $('buy').textContent = `Get Pro (${CONFIG.PRICE_LABEL})`;
@@ -592,11 +759,13 @@ function wire() {
     saveCurrentLater(s);
     const t = $('steps').children[sel] && $('steps').children[sel].querySelector('.t');
     if (t) t.lastChild.textContent = s.title;
+    renderOverlay();
   });
   $('stepDesc').addEventListener('input', () => {
     const s = cur();
     s.description = $('stepDesc').value;
     saveCurrentLater(s);
+    renderOverlay();
   });
   $('noHotspot').addEventListener('change', () => {
     const s = cur();
@@ -629,6 +798,45 @@ function wire() {
   $('accent').addEventListener('input', () => {
     guide.settings.accent = $('accent').value;
     saveLater('guide', saveGuide);
+    renderOverlay();
+  });
+  $('popBg').addEventListener('input', () => setPopup({ bg: $('popBg').value }));
+  $('popOpacity').addEventListener('input', () => {
+    const v = Number($('popOpacity').value) / 100;
+    $('popOpacityVal').textContent = `${Math.round(v * 100)}%`;
+    setPopup({ opacity: v });
+  });
+  $('popShape').addEventListener('change', () => {
+    setPopup({ shape: $('popShape').value });
+    $('popImgPrev').classList.toggle('sq', $('popShape').value === 'square');
+  });
+  $('popImgBtn').addEventListener('click', () => $('popImg').click());
+  $('popImg').addEventListener('change', async () => {
+    const f = $('popImg').files && $('popImg').files[0];
+    $('popImg').value = '';
+    if (!f || !pro) return;
+    try {
+      const image = await pictureDataURL(f);
+      if (image) {
+        setPopup({ image });
+        renderSide();
+      }
+    } catch (err) {
+      console.warn('picture', err);
+      toast('That picture couldn’t be read. Try a PNG or JPEG.');
+    }
+  });
+  $('popImgDel').addEventListener('click', () => {
+    setPopup({ image: '' });
+    renderSide();
+  });
+  $('popAuto').addEventListener('click', () => {
+    const s = cur();
+    if (!s) return;
+    delete s.tip;
+    saveCurrentLater(s);
+    renderOverlay();
+    renderPopAuto();
   });
   $('ctaLabel').addEventListener('input', () => {
     guide.settings.ctaLabel = $('ctaLabel').value;
@@ -685,8 +893,14 @@ function wire() {
       select(sel - 1);
     }
   });
-  window.addEventListener('resize', fitStage);
-  $('shot').addEventListener('load', fitStage);
+  window.addEventListener('resize', () => {
+    fitStage();
+    renderOverlay();
+  });
+  $('shot').addEventListener('load', () => {
+    fitStage();
+    renderOverlay();
+  });
 }
 
 async function init() {
@@ -718,6 +932,19 @@ window.__od = {
   guideHTML: () => buildGuideHTML(guide, steps, effOpts()),
   markdownZip: () => buildMarkdownZip(guide, steps, effOpts()),
   state: () => ({ guide, steps: steps.map(({ image, ...rest }) => rest), pro }),
+  // Raw setters, so tests can also store values the editor's own controls would never produce.
+  setPopupRaw: async (p) => {
+    guide.settings.popup = p;
+    await saveGuide();
+    renderSide();
+    renderOverlay();
+  },
+  setTipRaw: async (i, t) => {
+    steps[i].tip = t;
+    await db.putStep(steps[i]);
+    renderOverlay();
+  },
+  pictureDataURL,
   noteExport,
   showRatePrompt,
   embedSnippet,
