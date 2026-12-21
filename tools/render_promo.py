@@ -12,6 +12,7 @@ Plain sentences, no em dashes. Every page is checked for overflowing text, missi
 """
 import json
 import re
+import sys
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -211,6 +212,8 @@ def build():
         (OG / "alternative-arcade.png", 1200, 630, og_card("An Arcade alternative you pay for once", sub_main, c_og_demo)),
         (OG / "alternative-supademo.png", 1200, 630, og_card("A Supademo alternative you pay for once", sub_main, c_og_demo)),
         (OG / "compare.png", 1200, 630, og_card("OwnDemo vs Scribe, Tango, Supademo and Arcade", "What you pay and what you keep", c_og_demo)),
+        (OG / "alternative-scribe.png", 1200, 630, og_card("A Scribe alternative with unlimited free guides", sub_main, c_og_guide)),
+        (OG / "alternative-tango.png", 1200, 630, og_card("A Tango alternative with unlimited free guides", sub_main, c_og_guide)),
     ]
 
     style_rows = "".join(
@@ -251,6 +254,9 @@ def main():
     V020.mkdir(parents=True, exist_ok=True)
     OG.mkdir(parents=True, exist_ok=True)
     jobs = build()
+    only = sys.argv[1:]  # e.g. `render_promo.py alternative-scribe` renders just the images whose name contains it
+    if only:
+        jobs = [j for j in jobs if any(o in j[0].name for o in only)]
     for path, *_rest, body in jobs:
         assert "\u2014" not in re.sub(r"<[^>]+>", "", body), f"em dash in {path.name}"
     with sync_playwright() as p:
