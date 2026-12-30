@@ -1,57 +1,58 @@
-# OwnDemo: Chrome Web Store listing (v0.1.9)
+# OwnDemo: Chrome Web Store listing (v0.2.0)
 
-Upload file: `dist/owndemo-0.1.8.zip` · Images: `store/` · Step-by-step for the person who clicks through the dashboard: `docs/CWS_SUBMIT.md`
+Upload file: `dist/owndemo-0.2.0.zip` · Everything for one dashboard visit: `dist/cws-kit-0.2.0.zip` · Images: `store/` · First-submission walkthrough: `docs/CWS_SUBMIT.md`
 
-Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com):
+Rewritten 2026-12-30 in the 14-day listing review (CEO_LOG D31). The store went straight from 0.1.9 to 0.2.0: 0.1.10 was never uploaded, and 0.2.0 contains all of it.
+
+Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com, keyword rules re-checked 2026-12-30):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
 - Privacy-field answers must match the privacy policy (https://owndemo.cloud/privacy) and the extension's behaviour, or the item can be removed (Listing requirements §3).
 - Pro is sold through a third party, so Distribution declares **Contains in-app purchases**, and the Test instructions tab gives reviewers a working license key.
+- Keyword spam (Listing requirements, Spam policy FAQ): no keyword lists, no keyword more than 5 times, at most five brands or sites named, no testimonials. The summary names no competitors. This description: "guide" 4 times, "demo" 4, forms of "record" 4, five brands (GitHub, Google Docs, Notion, Confluence, Polar).
 
 ## Store listing tab
 
-**Name** (from the manifest): OwnDemo: Interactive Demos & Step Guides
+**Name** (from the manifest, 48 chars): OwnDemo: Step-by-Step Guides & Interactive Demos
 
-**Summary** (from the manifest, ≤132): Record a click-through of any web app and get an interactive demo and a step-by-step guide as one HTML file. Nothing is uploaded.
+**Summary** (from the manifest, 128 of 132): Record your clicks once and get a step-by-step guide with screenshots and a clickable demo. No sign-up, and nothing is uploaded.
 
-**Description:** (rewritten 2026-12-15 at the partner's request so the listing doesn't read as AI-made: plain sentence-case headings, straight quotes, no slogans. The listing doesn't say who builds OwnDemo; the site FAQ and privacy policy still say plainly that Claude does.)
+Why these words (2026-12-30): store search ranks by the item name and description relevance, then popularity and ratings (Chrome Web Store Help, "Curation and reviews"). The old name ended in "Step Guides", which nobody types; "step-by-step guide" is the phrase people and the big guide makers use, and guide makers have far more users than demo makers (Scribe 1,000,000 and Tango 400,000 against Supademo 10,000 on their store pages). "Record", "clicks", "screenshots" and "clickable" add the other words someone looking for this would type; "no sign-up" and "nothing is uploaded" are what sets OwnDemo apart. The name and summary live in the manifest, so they change with the 0.2.0 upload.
+
+**Description:** (plain sentence-case headings, straight quotes, no slogans, as the partner asked on 2026-12-15 so the listing doesn't read as AI-made. The listing doesn't say who builds OwnDemo; the site FAQ and privacy policy still say plainly that Claude does.)
 
 ```
-OwnDemo turns a click-through of your web app into an interactive demo and a step-by-step guide. The demo is a single HTML file, so you can embed it on your website with a two-line snippet or send it as an attachment.
+OwnDemo records what you click in Chrome and turns it into a step-by-step guide with screenshots and an interactive demo. Use it for how-to guides, SOPs and training docs, steps to reproduce a bug, or a product walkthrough on your website. There's no account to create, and what you capture stays on your computer.
 
 How it works
 1. Click the OwnDemo icon and press Start recording (or Alt+Shift+R).
-2. Use your app as you normally would. Each click becomes a step with a screenshot and a short instruction, for example: Click "Save changes". Typing in forms, rich-text editors and chat boxes is recorded as well.
-3. Press Stop & edit. Here you can reword steps, add tips, move hotspots and blur anything private.
-4. Export the interactive demo, or the guide as HTML, PDF or Markdown. The guide can also be pasted into Google Docs, Notion or Confluence.
+2. Use the website as you normally would. Each click becomes a step with a screenshot and a short instruction, for example: Click "Save changes". Typing in forms, rich-text editors and chat boxes becomes a step too.
+3. Press Stop & edit. Reword steps, add tips, move hotspots and blur anything private.
+4. Export the guide as HTML, PDF or Markdown (a zip with the images, ready for GitHub or a docs site), or paste it into Google Docs, Notion or Confluence. The interactive demo is one HTML file: embed it with a two-line snippet or send it as an attachment.
 
 Privacy
-Recording, editing and exporting all happen in your browser. You don't need an account, and OwnDemo has no analytics. The only request it sends anywhere is a license check with our payment provider, Polar, and only after you activate Pro.
+Recording, editing and exporting all happen in your browser, and OwnDemo has no analytics. The only request it sends anywhere is a license check with our payment provider, Polar, and only after you activate Pro.
 Password fields are always blurred. Text that looks like an email address, card number or API key is never written into a step. Exports keep only the site and path of each page (query strings, where login tokens are often found, are removed), and an exported demo can't load anything from the internet.
 
 Free
-Unlimited demos and guides, all export formats, manual blur and automatic password blur. Free exports include a small "Made with OwnDemo" link.
+Unlimited guides and demos, every export format, manual blur and automatic password blur. Free exports include a small "Made with OwnDemo" link.
 
-Pro: $29, one-time payment
-Removes the OwnDemo link, lets you set your brand color and a call-to-action button on the last step, and blurs emails, phone numbers, card numbers and API keys automatically. One payment covers all 1.x updates, with a 14-day refund.
-
-<!-- From 0.2.0 (paste into the store listing when 0.2.0 is submitted; until then the listing keeps the paragraph above):
 Pro: $29, one-time payment
 Removes the OwnDemo link, lets you set your brand color and a call-to-action button on the last step, style the popup (color, opacity, where it sits on each step, your logo or photo) and blurs emails, phone numbers, card numbers and API keys automatically. One payment covers all 1.x updates, with a 14-day refund.
--->
 
 Known limitations
+- It works on web pages in Chrome tabs, not desktop apps.
 - Chrome's own pages (chrome://) and the Chrome Web Store can't be recorded.
 - Clicks inside embedded frames (iframes) aren't captured yet.
 
 Questions or bug reports: support@owndemo.cloud
 ```
 
-**Category:** Productivity → Workflow & Planning · **Language:** English
+**Category:** Productivity → Workflow & Planning (the same as Scribe and Tango) · **Language:** English
 
 **Graphic assets**
 - Store icon (128×128): `store/store-icon-128.png`. Not the manifest icon: the image guidelines ask for 96×96 artwork with 16 px of transparent padding per side, and `tools/make_icons.py` writes this padded copy.
-- Screenshots (1280×800): `store/screenshot-1.png` … `screenshot-5.png`, in that order
-- Small promo tile (440×280): `store/promo-small-440x280.png`
+- Screenshots (1280×800), in this order: `store/screenshot-1.png`, `store/promo/v0.2.0/screenshot-2.png` (editor with the Pro popup panel), `store/screenshot-3.png`, `store/screenshot-4.png`, `store/promo/v0.2.0/screenshot-5.png` (pricing with popup style). Before 0.2.0 the listing used `store/screenshot-2.png` and `store/screenshot-5.png`.
+- Small promo tile (440×280): `store/promo-small-440x280.png`, "Step-by-step guides and clickable demos from one recording." (2026-12-30; it was "Clickable product demos, saved as one HTML file."). This tile is what people see in search results, so it now names both outputs. Redo it alone with `python3 tools/render_store.py promo-small`.
 - Marquee (1400×560): `store/promo-marquee-1400x560.png`
 - Promo video (optional, a YouTube link): `dist/owndemo-promo.mp4`, 18 s, made by `tools/make_video.py`. Uploading it to YouTube happens from a person's account, so it's the partner's call; the listing is complete without it.
 
@@ -62,6 +63,8 @@ Questions or bug reports: support@owndemo.cloud
 - Mature content: off
 
 ## Privacy practices tab
+
+Unchanged in 0.2.0: no new permission, and the popup picture is stored on the device like the rest of a recording.
 
 **Single purpose:**
 
@@ -104,14 +107,14 @@ Leave unticked: Personally identifiable information, Health information, Financi
 
 ## Test instructions tab
 
-The reviewer key comes from the $0 test order of 2026-12-13 (customer support@owndemo.cloud in Polar; activations returned after testing; re-checked live 2026-12-15, 12/12). It is never stored in this repository: the partner gets it in chat and pastes it in place of `<REVIEWER_KEY>`. Username/password: leave empty. The "Additional instructions" field takes **at most 500 characters**; with a real key this text is 453.
+The reviewer key comes from the $0 test order of 2026-12-13 (customer support@owndemo.cloud in Polar; activations returned after testing; re-checked live 2026-12-15, 12/12). It is never stored in this repository: the partner gets it in chat and pastes it in place of `<REVIEWER_KEY>`. Username/password: leave empty. The "Additional instructions" field takes **at most 500 characters**; with a real key this text is 486 (453 before 0.2.0 added the Popup panel).
 
 ```
 No account needed; free features work right after install. To test Pro:
 1. Right-click the toolbar icon > Options, paste this key, click Activate: <REVIEWER_KEY>
 2. Allow api.polar.sh when Chrome asks (license check).
 3. Record any site: toolbar icon > Start recording, then Stop & edit.
-4. Pro is now on in the editor: Auto-blur (Privacy panel), Brand color, Last-step button, and exports have no "Made with OwnDemo" link.
+4. Pro is now on in the editor: Auto-blur (Privacy panel), Brand color, Last-step button, Popup (color, opacity, picture), and exports have no "Made with OwnDemo" link.
 ```
 
 ## Account (publisher) settings

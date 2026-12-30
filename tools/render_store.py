@@ -6,6 +6,7 @@ text (the site's self-hosted fonts). No gradients, no gradient text, no drop sha
 """
 import pathlib
 import shutil
+import sys
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -87,7 +88,7 @@ PRICING = f"""
 SMALL_TILE = f"""
 <div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:34px;background:{INK};color:{PAPER}">
   <div style="display:flex;align-items:center;gap:14px"><img src="{ICON}" style="width:60px;height:60px;border-radius:14px;outline:1.5px solid #3a3631"><span style="font-size:34px;font-weight:600">OwnDemo</span></div>
-  <div class="serif" style="font-size:26px;line-height:1.2;margin-top:18px">Clickable product demos,<br>saved as one HTML file.</div>
+  <div class="serif" style="font-size:26px;line-height:1.2;margin-top:18px">Step-by-step guides<br>and clickable demos<br>from one recording.</div>
 </div>"""
 
 MARQUEE = f"""
@@ -129,10 +130,15 @@ def site_images():
 
 
 def main():
+    # Optional filter: `python3 tools/render_store.py promo-small` renders only images whose file name
+    # contains one of the arguments (and skips the site pictures), so one image can be redone alone.
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--headless=new", "--allow-file-access-from-files"])
 
         def render(name, w, h, body, dest=STORE):
+            if only and not any(o in name for o in only):
+                return
             pg = b.new_page(viewport={"width": w, "height": h})
             html = STORE / f"_{name}.html"
             html.write_text(page_html(w, h, body))
@@ -150,6 +156,9 @@ def main():
         render("promo-marquee-1400x560.png", 1400, 560, MARQUEE)
         render("og.png", 1200, 630, OG, dest=SITE)
         b.close()
+    if only:
+        print("rendered (filtered):", ", ".join(only))
+        return
     shutil.copy(ROOT / "ext" / "icons" / "icon128.png", SITE / "icon128.png")
     site_images()
     print("rendered")
