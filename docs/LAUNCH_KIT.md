@@ -57,7 +57,7 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 | `store/promo/social-1-cover.png` … `social-6-price.png` | 1080×1350 | SNS 캐러셀 6장(표지·녹화·편집·내보내기·가이드·가격): Reddit 갤러리, LinkedIn·Instagram·X. 한 장만 쓸 땐 `social-1-cover` |
 | `store/promo/square-1080.png` | 1080×1080 | 정사각 이미지 칸이 있는 디렉터리·피드 |
 | `site/og/*.png` | 1200×630 | 가이드 2·대안 2·비교 페이지의 링크 미리보기 (12-20 배포, 페이지마다 제목이 들어간 카드) |
-| `store/promo/v0.2.0/` | | **0.2.0이 스토어에 뜬 뒤에만**: `screenshot-2`·`-5` → 웹스토어 스크린샷 2·5번 교체(대시보드, 파트너) · `ph-gallery-2`·`-5` → PH 갤러리 2·5번 · `social-popup-style`·`social-6-price` → SNS |
+| `store/promo/v0.2.0/` | | **12-31부터 사용 가능(0.2.0 게시됨)**: `screenshot-2`·`-5` → 웹스토어 스크린샷 2·5번 교체(대시보드, 파트너) · `ph-gallery-2`·`-5` → PH 갤러리 2·5번 · `social-popup-style`·`social-6-price` → SNS |
 
 다시 만들기: `python3 tools/make_promo_shots.py && python3 tools/render_promo.py` (2배 해상도 원본은 `store/promo/raw/`, 저장소엔 안 올림). Canva: 캐러셀 6 + 정사각 + 0.2.0 2장을 파트너 Canva에 올림(프로젝트 → 업로드). 폴더 정리는 Canva가 업로드 이미지 이동을 거부해서 못 함.
 

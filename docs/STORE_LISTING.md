@@ -2,7 +2,7 @@
 
 Upload file: `dist/owndemo-0.2.0.zip` · Everything for one dashboard visit: `dist/cws-kit-0.2.0.zip` · Images: `store/` · First-submission walkthrough: `docs/CWS_SUBMIT.md`
 
-Rewritten 2026-12-30 in the 14-day listing review (CEO_LOG D31). The store went straight from 0.1.9 to 0.2.0: 0.1.10 was never uploaded, and 0.2.0 contains all of it.
+Rewritten 2026-12-30 in the 14-day listing review (CEO_LOG D31). The store went straight from 0.1.9 to 0.2.0: 0.1.10 was never uploaded, and 0.2.0 contains all of it. **0.2.0 is live since 2026-12-31** (the served package matches `dist/owndemo-0.2.0.zip` file for file; the store only adds `update_url` to the manifest).
 
 Policy notes this listing follows (checked 2026-12-13 against developer.chrome.com, keyword rules re-checked 2026-12-30):
 - The store requires disclosing data an extension handles **even when it is only processed or stored on the device** (User Data FAQ, Q3), so the data-usage boxes below are ticked although recordings never leave the computer.
