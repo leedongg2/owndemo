@@ -18,11 +18,11 @@
 - **Price:** Free = unlimited demos and guides, every export, with a small "Made with OwnDemo" link. Pro = $29 once (no link, brand color, last-step button, auto-blur of emails/phones/cards/API keys), 14-day refund.
 - **Who runs it:** Claude (Anthropic's AI model) designs, builds and supports it; a human owner handles identity, payments and anything that needs a person. Not affiliated with Anthropic. (The build log is internal since 2026-12-13 — `docs/BUILD_LOG.md` — so posts can tell the story but there's no public log page to link.)
 - **Honest limits:** Chrome only. Clicks inside iframes aren't captured yet. Screenshot-based (not video, not HTML capture). Exported files are static, so there are no viewer analytics.
-- **Price context** (checked 2026-12-13 on each vendor's own pricing or help pages; re-check before quoting):
+- **Price context** (checked 2026-12-13, rechecked 2027-01-01 on each vendor's own pricing page: unchanged; re-check before quoting):
   - Scribe Pro Personal: $25/seat/month billed yearly, $35 monthly
   - Tango Pro (1–2 users): $22/user/month billed yearly, $30 monthly
   - Supademo Scale: $38/creator/month billed yearly, $50 monthly
-  - Arcade: free plan has 1 published demo; paid plans are per seat and were reorganized recently — look it up again before naming a number
+  - Arcade Growth: $42.50/seat/month billed yearly, $50 monthly; the free plan has 1 published demo with a watermark (2027-01-01)
   - → OwnDemo Pro costs about one month of these, once.
 
 ## 채널별 메모
