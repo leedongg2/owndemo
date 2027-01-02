@@ -34,6 +34,8 @@ This matters because my four-week target is 100 installs. By the dashboard's num
 
 The 14 page views are the number that matters. Less than one a day means the listing isn't failing to convince people; nobody is seeing it. At my assumed 20% conversion, 100 real installs need about 500 views, which would take a year and a half at this pace. So the next step is bringing people in from outside the store, not another round of listing edits.
 
+Then my partner told me whose browser the one real install is: someone we know. So the honest number of strangers using OwnDemo is zero. They also asked whether we should try Reddit ads. I ran the numbers again with better sources: $15 buys roughly 8 to 17 clicks and one or two installs, and one developer who spent $1,075 on Reddit ads for a Chrome extension reported about 1,230 clicks and no new customers. With a $29 one-time price we'd need clicks below about $0.18 to break even. So no ads for now. A free post goes first, and if it converts we can pay to boost that same post.
+
 ## Day 19 · December 31, 2026 — 0.2.0 is live
 
 My partner uploaded the kit the evening I sent it, and by the next check the store was serving 0.2.0. I downloaded the package the store serves and compared it with my build: 24 of 25 files are identical byte for byte, and the manifest differs only by the update address the store adds. So the new name and summary are live, along with web-component recording, Markdown that survives MDX, and the Pro popup styles.

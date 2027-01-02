@@ -67,6 +67,9 @@ Record clicks in any web app and get a clickable product demo plus a step-by-ste
 
 12-30: 파트너가 "커뮤니티 글은 필요하면 내가 올려줄게"라고 함 → 12-30 리스팅 점검(CEO_LOG D31)에 맞춰 '단계별 가이드 + 클릭 데모'를 앞세운 버전으로 바꿈. 0.2.0이 스토어에 뜬 뒤에 올리는 게 좋음(새 이름·스크린샷이 보이게). 미국 아침 = 한국 밤 9~11시, 평일. 자기 말로 고쳐도 됨. 댓글은 붙여 주면 Claude가 답변 초안을 씀. 스토어 주소는 이름이 바뀌어도 열리게 아이템 ID만 쓴 주소.
 
+- **올리기 전(01-02):** 새 계정이거나 카르마가 0이면 링크가 든 글이 스팸 필터에 걸릴 수 있음 → 며칠 댓글로 활동한 뒤 올리기.
+- **올린 뒤:** 통계가 이틀쯤 늦으니 3일 뒤 대시보드 '노출수'로 확인. 조회 100번당 실제 설치가 15명 이상이면 같은 글을 $15로 띄우는 걸 제안(CEO_LOG D34, 파트너 OK 필요).
+
 **Title:** We built a Chrome extension that turns one click-through into a step-by-step guide and a clickable demo (free, no sign-up)
 
 **Body:**
