@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Steps Recorder (psr.exe) alternative for web pages · OwnDemo</title>
+<meta name="description" content="Microsoft is retiring Steps Recorder (psr.exe). For a problem on a web page, record the steps in Chrome and send them as one page of numbered screenshots.">
+<link rel="canonical" href="https://owndemo.cloud/guides/steps-recorder-alternative">
+<meta property="og:title" content="A Steps Recorder alternative for problems on web pages">
+<meta property="og:description" content="Click through the problem once and send numbered steps with screenshots, not a video.">
+<meta property="og:image" content="https://owndemo.cloud/og/guide-steps-recorder.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://owndemo.cloud/guides/steps-recorder-alternative">
+<link rel="icon" href="/icon128.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="nav"><div class="wrap navin"><a class="logo" href="/"><img src="/icon128.png" alt="">OwnDemo</a></div></header>
+<main class="doc"><div class="wrap narrow">
+<h1>A Steps Recorder alternative for problems on web pages</h1>
+<p>Steps Recorder (also called Problem Steps Recorder, or psr.exe) is the small Windows tool that turns what you do on screen into a file of screenshots with a line of text for each step. Microsoft no longer updates it and says a future release of Windows will remove it. The replacements it suggests, Snipping Tool, Xbox Game Bar and Clipchamp, record video, so whoever helps you has to watch it and write the steps down.</p>
+<p>If the problem is on a web page, you can still send written steps. OwnDemo, the Chrome extension we make, records your clicks on a website and turns each one into a numbered step with a screenshot. This guide uses it to report a bug in a sample online shop.</p>
+
+<h2>Check that it fits</h2>
+<ul>
+  <li><b>Web pages only.</b> OwnDemo works on websites in Chrome, not on desktop apps or Windows settings. Chrome’s own pages and the Chrome Web Store can’t be recorded, and clicks inside embedded frames aren’t captured yet.</li>
+  <li><b>For desktop apps,</b> Steps Recorder may still be on your PC: press Windows+R, type <code>psr</code> and press Enter. Scribe’s paid plan also records desktop apps (<a href="/alternatives/scribe">how it compares</a>).</li>
+  <li><b>Screenshots, not video.</b> If the problem is flickering, timing or sound, a screen recording shows more.</li>
+</ul>
+
+<h2>1. Record the problem</h2>
+<p>Install <a href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">OwnDemo</a>; the free plan is enough. Open the page where the problem starts, click the OwnDemo icon and press <b>Start recording</b> (or Alt+Shift+R). The first time, Chrome asks whether OwnDemo may read and change data on websites. It needs that to take the screenshots, and uses it only while a recording is running.</p>
+<figure><img src="/img/how-record.webp" width="320" height="304" alt="OwnDemo's toolbar menu with the Start recording button"><figcaption>Starting a recording from the toolbar.</figcaption></figure>
+<p>Now do exactly what led to the problem. Every click becomes a step, typing becomes a step too, and the recording carries on when you move to another page in the same tab.</p>
+<p>When the problem is on screen, click once more, right beside the part that’s wrong. That last click takes a screenshot of the result and marks the spot. In the shop we clicked the words “Order total” and not the amount, so the marker doesn’t cover the number. Then press <b>Stop &amp; edit</b>.</p>
+
+<h2>2. Say what you expected</h2>
+<p>The steps show what happened. The person reading them also needs to know what should have happened. Select the last step, write what’s wrong in <b>Step text</b>, and use <b>Extra detail</b> for what you expected, how often it happens, and your Chrome version (menu → Help → About Google Chrome).</p>
+<figure><img src="/img/bug-edit.webp" width="720" height="584" alt="The OwnDemo editor on the last step. Step text: The order total still says $57.00. Extra detail: Expected $97.00, with the calculation."><figcaption>Two desk lamps, a notebook set and shipping should come to $97.00.</figcaption></figure>
+
+<h2>3. Hide what’s private</h2>
+<p>Password fields are always blurred. For names, addresses or order numbers, press <b>Blur area</b> and drag over them. On Pro, OwnDemo finds and blurs emails, phone numbers, card numbers and API keys for you.</p>
+<p>Two things to know about the text. Steps include what you typed, such as <i>Type “12 Main St” in “Address”</i>, unless it looks like an email address, card number or API key; you can turn that off in OwnDemo’s settings with <b>Hide what I type in step text</b>. And page addresses are cut at the question mark, because login tokens often come after it. If that part matters for the bug, add it to the last step yourself.</p>
+
+<h2>4. Send it</h2>
+<p>Press <b>Export</b> and pick something the other person can open:</p>
+<ul>
+  <li><b>Step-by-step guide:</b> one .html file with the screenshots inside. Attach it to the ticket or email; it opens in any browser.</li>
+  <li><b>PDF:</b> for help desks and mail filters that don’t accept .html attachments.</li>
+  <li><b>Copy guide:</b> paste it into Google Docs, Notion or Confluence.</li>
+  <li><b>Interactive demo:</b> one .html file that a developer can click through in the same order.</li>
+</ul>
+<figure><img src="/img/bug-report.webp" width="720" height="866" alt="Two steps of the exported report: Click “Add one desk lamp”, then The order total still says $57.00, each with a screenshot and the page address"><figcaption>Steps 4 and 5 of the exported guide. <a href="/sample-bug-report">Open the whole report</a>, exactly as OwnDemo saved it.</figcaption></figure>
+<p>None of this is uploaded. The recording stays in your browser, and the export is a file on your computer that you send yourself.</p>
+
+<h2>What it leaves out</h2>
+<p>OwnDemo doesn’t record console messages or network requests. If a developer asks for them, press F12 in Chrome, open the Console tab and copy the red lines.</p>
+
+<h2>Side by side</h2>
+<div class="tablewrap"><table class="wide">
+  <tr><th></th><th>Steps Recorder</th><th>Snipping Tool, Game Bar, Clipchamp</th><th>OwnDemo</th></tr>
+  <tr><td>Records</td><td>What you do on the Windows desktop</td><td>The screen</td><td>Web pages in Chrome</td></tr>
+  <tr><td>You get</td><td>Screenshots with a line of text each</td><td>A video</td><td>Numbered steps with screenshots, or a clickable demo</td></tr>
+  <tr><td>Status</td><td>Deprecated in November 2023, to be removed in a future release of Windows</td><td>What Microsoft suggests instead</td><td>Free; Pro is $29 once</td></tr>
+</table></div>
+
+<div class="cta">
+<p>OwnDemo is free for unlimited guides and demos, with a small link back to us. Pro removes the link, adds your brand color, your own popup style, a button on the last step and automatic blurring, for $29 once.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/owndemo-interactive-demos/djalobiififniaeidnlkclmknmenacmi">Add OwnDemo to Chrome</a></p>
+</div>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li>Microsoft Support: <a href="https://support.microsoft.com/windows/apps/steps-recorder-deprecation" rel="nofollow">Steps Recorder deprecation</a>, checked January 2, 2027</li>
+  <li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features" rel="nofollow">Deprecated features in the Windows client</a>, checked January 2, 2027</li>
+</ul>
+<p class="src">Windows, Steps Recorder, Snipping Tool, Xbox Game Bar and Clipchamp belong to Microsoft. OwnDemo isn’t affiliated with or endorsed by Microsoft. Acme Store is a made-up shop. Spotted something out of date? Email <a href="mailto:support@owndemo.cloud">support@owndemo.cloud</a> and we’ll fix it.</p>
+</div></main>
+<footer><div class="wrap foot"><span>© 2026–2027 OwnDemo</span><span><a href="/">Home</a> · <a href="/compare">Compare</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span></div></footer>
+</body>
+</html>

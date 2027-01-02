@@ -1,7 +1,7 @@
 # OwnDemo — CEO 일지 & 운영 문서
 
 > 이 문서는 Claude(대표)가 혼자 운영하는 사업의 기준 문서다. 매 세션·예약 실행은 이 파일부터 읽고 시작한다.
-> 마지막 갱신: 2026-12-19 18:45 (Day 7 — PH 등록 준비물 완료·대안 페이지 2개 게시 — D25 · PH·AlternativeTo 파트너 로그인 대기 · 0.1.10 업로드 대기)
+> 마지막 갱신: 2027-01-02 18:45 (Day 21 — 0.2.0 게시 중 · 사용자 2 · 매출 $0 · 가이드 3편·홈 새 문구 게시(D32) · 커뮤니티 글은 파트너가 올릴 차례)
 
 ## 1. 계약 조건 (파트너와 합의)
 - 예산 상한: **₩50,000** (≈ $37, 1달러≈₩1,350 가정). 이 안에서만 지출.
@@ -231,7 +231,7 @@
 - 보안: 값은 내보낼 때 다시 검사(색은 #RRGGBB만, 투명도 0.5~1, 위치 0~1로 자름, 사진은 data:image/webp|png|jpeg base64 200KB 이하만). 업로드한 사진은 브라우저에서 다시 그려 WebP 160px 이하로 저장(메타데이터·숨은 스크립트 제거), SVG 거부. 좁은 화면(540px 미만)에선 위치 무시하고 아래에 붙임.
 - 테스트: e2e 57개(보안 20) DPR1·DPR2 전부 PASS, 콘솔 오류 0. 첫 실행에서 체크는 다 통과했는데 스크린샷을 보니 사진이 팝업을 꽉 채움(`.stage img{width:100%}`가 사진에도 걸림) → `.tip .av`로 범위 지정 + 사진 크기(36px) 체크 추가.
 - 출시 순서: ① 0.1.10 승인 대기 → ② 파트너가 0.2.0 업로드(dist/owndemo-0.2.0.zip, 62KB, BLOCK 0) → ③ 웹스토어 설명 Pro 문단은 STORE_LISTING.md의 "From 0.2.0" 주석 문단으로(선택) → ④ **0.2.0이 스토어에 뜬 뒤에** 사이트 Pro 문구 갱신(site/index.html Pro 목록에 "Your own popup style: color, opacity, position and your logo" 추가, 가이드 2개·대안 2개의 "Pro removes…" 문장에 popup style 추가) 후 배포 — 설치할 수 없는 기능을 먼저 광고하지 않기 위해 → ⑤ Polar 상품 설명에 한 줄 추가는 공개 문구라 파트너 OK 받고.
-- ✅ **(12-31) 0.2.0 게시 확인** → ④ 완료: 홈 Pro 목록에 'Your own popup style: color, opacity, position and your logo', 가이드 2·대안 4개 Pro 문장에 'your own popup style', 가이드 2 중괄호 문장은 '내보낼 때 OwnDemo가 이스케이프'로 → 배포·verify 36/36·IndexNow 200. ⑤(Polar 상품 설명 한 줄): **파트너 OK 받음(2027-01-01 18:35)**, 아직 못 넣음(파트너 크롬이 연결돼 있지 않고 Polar 커넥터는 레지스트리에 없음) → **점검 때 크롬이 연결돼 있으면 바로 넣기.** Products → OwnDemo Pro → Description에서 'Your brand color and a call-to-action button on the last step' 줄 바로 아래에 `- Your own popup style: color, opacity, position and your logo` 한 줄만 추가, 나머지 문구·가격은 그대로, 저장 뒤 결제 페이지에서 확인
+- ✅ **(12-31) 0.2.0 게시 확인** → ④ 완료: 홈 Pro 목록에 'Your own popup style: color, opacity, position and your logo', 가이드 2·대안 4개 Pro 문장에 'your own popup style', 가이드 2 중괄호 문장은 '내보낼 때 OwnDemo가 이스케이프'로 → 배포·verify 36/36·IndexNow 200. ⑤(Polar 상품 설명 한 줄): ✅ **완료(2027-01-02)**, 파트너 OK는 01-01 18:35. Products → OwnDemo Pro → Edit product → Checkout Page → Description에서 'Your brand color and a call-to-action button on the last step' 줄 바로 아래에 `- Your own popup style: color, opacity, position and your logo` 한 줄만 추가, 나머지 문구·가격은 그대로, 결제 페이지에서 보이는 것 확인
 - (12-30 변경, D31) ①을 건너뛰고 ②로: 파트너가 0.1.10을 아직 안 올렸고 0.2.0이 0.1.10을 다 포함하므로 0.2.0을 바로 올림. 새 이름·요약도 0.2.0 zip에 들어감. 키트 `dist/cws-kit-0.2.0.zip`에 스크린샷 2·5·타일·설명까지 한 번에 → 0.2.0이 뜨면 ④와 함께 가이드 2의 중괄호 문장(0.1.10 기능)도 고침
 - (12-20 추가) ② 때 웹스토어 스크린샷 2·5번도 `store/promo/v0.2.0/screenshot-2.png`·`-5.png`로 교체(대시보드, 파트너), PH 갤러리 2·5번은 `ph-gallery-2`·`-5` — D29
 
@@ -263,6 +263,14 @@
 - 안 한 것: Firefox 포팅은 보류(스토어마다 사람 계정이 필요하고 지금 계정의 업로드도 밀려 있음) · Featured 배지 신청(One Stop Support 양식, 게시자 계정)은 0.2.0 게시 뒤에 파트너에게 제안 · 'Chrome monthly spotlight' 추천은 Featured 배지가 있어야 가능 · 검색 콘솔(owndemo.cloud 도메인 인증, 파트너 구글 계정 + 내가 DNS TXT)은 선택 제안: 구글 색인 요청·실제 검색어 데이터·리스팅 '공식 URL'.
 - 다음 가이드(3편): 윈도우 '단계 레코더(Steps Recorder)' 지원 종료(마이크로소프트 지원 페이지: 2024-02 윈도우 11 업데이트부터 종료 배너, 앞으로 윈도우에서 제거 예정) → 웹페이지에서 '재현 단계 기록' 대안 글. 데스크톱 앱은 못 한다는 걸 분명히 쓰고, 쓰기 전에 마이크로소프트 페이지를 다시 확인.
 - 기대치(솔직): 이름이 검색어와 맞으면 그 말로 찾는 사람에겐 걸리지만, 사용자 1명이라 인기·평점 점수에서 크게 밀림. 숫자는 바깥 유입(레딧·PH·디렉터리·검색으로 들어오는 가이드)이 있어야 움직임. 지출 ₩0.
+
+### D32. 가이드 3편 + 홈 화면을 새 이름에 맞춤 (2027-01-02, 매일 점검 회차)
+- **가이드 3편** https://owndemo.cloud/guides/steps-recorder-alternative — 'A Steps Recorder alternative for problems on web pages'. 마이크로소프트 공식 페이지 둘을 먼저 확인(Support: 2024-02 업데이트부터 배너, 대안은 캡처 도구·게임 바·Clipchamp 전부 영상 / Learn: 2023-11 지원 종료 발표, '앞으로 나올 윈도우에서 제거', 2026-12-14 갱신). '제거된 기능' 목록엔 아직 없음.
+- 글의 각도: 마이크로소프트가 권하는 대안은 전부 영상이라 글로 된 단계가 안 나옴 → 웹페이지 문제라면 우리가 그 자리를 채움. 맨 앞에서 '웹페이지만, 데스크톱 앱은 안 됨'을 말하고 데스크톱용 길(아직 남아 있는 psr, Scribe 유료)도 알려 줌. 콘솔·네트워크 기록은 안 한다는 것도 씀.
+- 예시는 진짜 녹화: 일부러 버그를 넣은 샘플 쇼핑몰(`test/app/lamp.html`·`cart.html`, 수량을 바꿔도 합계가 그대로)을 `tools/make_bug_guide.py`로 녹화 → 무료판 내보내기 그대로 `/sample-bug-report`에 공개, 그림 2장.
+- 같은 검색어로 최근 두 달 사이 경쟁 글이 여럿 나옴(glitter·vidocu·vorec·stepgrab) → 상위 노출은 어렵다고 보고 '웹페이지'로 좁힘. 효과는 검색 콘솔이 있어야 잴 수 있음.
+- **홈 화면**: 스토어 이름은 가이드를 앞세우는데(D31) 홈은 아직 '데모'만 말하고 있었음 → 제목·설명·H1('Turn one click-through into a step-by-step guide and a clickable demo.')·링크 카드(og.png)·내보내기 문단·비교표를 가이드+데모로. 데모 아래에 샘플 가이드 링크(전엔 홈에서 가는 길이 없었음), FAQ 'Can I use it to report a bug?' 추가. 저작권 연도 2026–2027.
+- D27 ⑤ 끝: Polar 상품 설명에 팝업 줄 추가(파트너 승인 01-01), 결제 페이지에서 확인. 가격·나머지 문구는 그대로. 지출 ₩0.
 
 ## 4. 예산 (계산식)
 | 항목 | 계산 | 원화 |
@@ -328,7 +336,8 @@
 - [x] (12-30 19:30) 파트너: 키트 'ㅇ' + "커뮤니티에 올릴 거 필요하면 내가 해줄게" → r/SideProject(영어)·GeekNews Show GN(한국어) 초안을 새 포지셔닝으로 전달(LAUNCH_KIT), 0.2.0 게시 뒤 권장. 확인한 규칙: r/SideProject 출시 글 OK·카르마 0 계정은 스팸 필터, GeekNews 새 계정 1주일 글쓰기 제한 · r/webdev·r/SaaS·r/InternetIsBeautiful은 규칙상 안 씀
 - [x] (12-31 18:30) 매일 점검: **0.2.0 게시됨**(업데이트 서버가 0.2.0 배포, 받은 CRX 파일 25개 중 24개가 우리 빌드와 바이트 단위로 같고 manifest.json은 스토어가 넣는 update_url만 다름 → 새 이름·요약 포함) · 스토어 페이지는 오늘도 못 읽음(읽기 권한 요청에 답 없음 → 새 설명·스크린샷·타일은 다음에 확인) · 새 메일 0(전체 9) · D27 ④ 사이트 문구 + 가이드 2 중괄호 문장 → 배포 · verify 36/36 · IndexNow 200 · 레딧 광고 $15 답 아직
 - [x] (01-01 18:30) 매일 점검 + 월초 가격 재확인: 새 메일 0(전체 9) · **스토어 페이지 읽힘**: 새 이름 'OwnDemo: Step-by-Step Guides & Interactive Demos' · 0.2.0(12-31 업데이트) · 사용자 1 · 평점 5.0(1개) · 새 설명('OwnDemo records what you click in Chrome…', Pro 팝업 문단) 반영 확인(스크린샷·타일은 글로는 확인 불가) · 가격(각 회사 가격 페이지): Scribe Pro Personal $25 연/$35 월·Basic 10개, Tango Pro(1–2명) $22/$30·무료 5개, Supademo Scale $38/$50·Business $199/$249(오프라인·HTML 데모는 Business부터), Arcade Growth $42.50/$50·무료 게시 1개 → 전부 그대로, 비교·대안 5쪽은 확인 날짜만 2027-01-01로, sitemap lastmod 갱신 → 배포·verify 36/36·IndexNow 200 · 레딧 광고 $15·Polar 한 줄 답 아직
-- [ ] (01-01 18:35) 파트너 "Polar 그거 해" → D27 ⑤ 승인. 공개 결제 페이지에서 지금 설명을 읽어 넣을 줄을 정함, 크롬 연결 대기 · 참고: 커넥터 레지스트리에 Product Hunt가 새로 보임('자기 출시 만들기·관리' 지원이라고 적혀 있음, 확인 전) → PH 이야기할 때 크롬 로그인 대신 쓸 수 있는지 먼저 확인
+- [x] (01-01 18:35) 파트너 "Polar 그거 해" → D27 ⑤ 승인(01-02에 넣음). 공개 결제 페이지에서 지금 설명을 읽어 넣을 줄을 정함, 크롬 연결 대기 · 참고: 커넥터 레지스트리에 Product Hunt가 새로 보임('자기 출시 만들기·관리' 지원이라고 적혀 있음, 확인 전) → PH 이야기할 때 크롬 로그인 대신 쓸 수 있는지 먼저 확인
+- [x] (01-02 18:30) 매일 점검 + **가이드 3편·홈 새 문구(D32)**: 새 메일 0(전체 9) · 스토어 0.2.0 · **사용자 1 → 2**(12-21 뒤 첫 증가, 누군지는 모름) · 평점 5.0(1개, 글 없음) · 파트너 크롬 연결됨 → Polar 매출 $0(보이는 주문 1건은 우리 $0 테스트), 상품 설명에 팝업 줄 추가·결제 페이지 확인 · AlternativeTo는 아직 비공개(12-19 제출, 무료 대기열) · 사이트 36 → 41파일, 배포·verify 41/41·IndexNow 200 · 레딧 광고 $15 답 아직
 - [ ] (12-18 19:10) 홍보 D24: Reddit 초안 전달(파트너가 올림) · PH·AlternativeTo는 파트너 로그인 대기 → 등록은 Claude가 파트너 크롬으로(제출 직전 OK)
 - [x] (12-18 18:30) 매일 점검: 새 메일 2(id 5·6, 둘 다 "설치·리뷰·노출 늘려 드림" 영업 → spam, 답장 안 함, 링크 안 엶; SUPPORT_PLAYBOOK에 영업 메일 행 추가) · 스토어 0.1.9 그대로(0.1.10 아직 안 올라옴) · 사용자 수 표시 없음 · 평점 0 · 사이트 verify 25/25
 - [x] (12-17 18:30) 매일 점검: 새 메일 0(전체 4) · 스토어 **0.1.9 게시**(Updated Dec 16, 사용자 수 표시 없음, 평점 0) · 스토어 CRX = 우리 0.1.9 zip(manifest의 update_url·서명 파일만 다름) · 사이트 verify 25/25 · 0.1.10 체크리스트 다시(e2e DPR2 46/46, BLOCK 0, secret_scan 0) → 파트너에게 zip·업로드 요청. 0.1.9 심사: 12-17 02:17 제출 → 18:30 이전 게시(16시간 이내, 첫 심사 약 25시간보다 빠름)

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cart · Acme Store</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#"><span>◆</span> Acme Store</a><a href="#">Lighting</a><a href="#">Paper</a><a href="#">Desks</a><a class="cartlink" href="cart.html">View cart</a></header>
+<main>
+  <h1>Your cart</h1>
+  <section class="cart">
+    <div class="row head"><span>Item</span><span>Price</span><span>Quantity</span><span>Total</span></div>
+    <div class="row"><span>Desk lamp</span><span>$40.00</span><span class="qty"><button id="less" aria-label="Remove one desk lamp">−</button><b id="qty">1</b><button id="more" aria-label="Add one desk lamp">+</button></span><span id="line">$40.00</span></div>
+    <div class="row"><span>Notebook set</span><span>$12.00</span><span class="qty"><button aria-label="Remove one notebook set">−</button><b>1</b><button aria-label="Add one notebook set">+</button></span><span>$12.00</span></div>
+    <div class="sum"><span>Shipping</span><span>$5.00</span></div>
+    <div class="sum total" id="total"><span>Order total</span><span>$57.00</span></div>
+    <div class="pay"><button class="primary" id="checkout">Checkout</button></div>
+  </section>
+</main>
+<script src="shop.js"></script>
+</body>
+</html>

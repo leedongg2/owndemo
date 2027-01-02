@@ -150,6 +150,7 @@ def build():
     c_menu = crop("editor-export.png", "menu", mx - 524, 0, 524, ex["menu"]["y"] + ex["menu"]["height"] + 4)
     c_guide = crop("guide.png", "guide", 0, 0, 1000, 900)
     c_og_guide = crop("guide.png", "og-guide", 0, 0, 1000, 800)
+    c_og_bug = crop("bug-report.png", "og-bug", *json.loads((RAW / "bug-report.json").read_text()), 760, 608)
     styles = {}
     for name in ("light", "bold", "glass"):
         r = json.loads((RAW / f"demo-{name}.json").read_text())["tip"]
@@ -209,6 +210,7 @@ def build():
     jobs += [
         (OG / "guide-github-pages.png", 1200, 630, og_card("Put a clickable demo of your web app on GitHub Pages", "A step-by-step guide on owndemo.cloud", c_og_demo)),
         (OG / "guide-markdown.png", 1200, 630, og_card("Write a step-by-step guide with screenshots in Markdown", "A step-by-step guide on owndemo.cloud", c_og_guide)),
+        (OG / "guide-steps-recorder.png", 1200, 630, og_card("A Steps Recorder alternative for problems on web pages", "A step-by-step guide on owndemo.cloud", c_og_bug)),
         (OG / "alternative-arcade.png", 1200, 630, og_card("An Arcade alternative you pay for once", sub_main, c_og_demo)),
         (OG / "alternative-supademo.png", 1200, 630, og_card("A Supademo alternative you pay for once", sub_main, c_og_demo)),
         (OG / "compare.png", 1200, 630, og_card("OwnDemo vs Scribe, Tango, Supademo and Arcade", "What you pay and what you keep", c_og_demo)),

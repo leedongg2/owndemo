@@ -105,7 +105,7 @@ OG = f"""
 <div style="height:100%;display:grid;grid-template-columns:490px 1fr;gap:34px;align-items:center;padding:0 0 0 60px;overflow:hidden">
   <div>
     <div class="logo"><img src="{ICON}">OwnDemo</div>
-    <h1 style="font-size:50px;margin-top:24px">Turn a click-through into a demo you can host anywhere.</h1>
+    <h1 style="font-size:40px;margin-top:24px">Turn one click-through<br>into a step-by-step guide<br>and a clickable demo.</h1>
     <p style="font-size:22px;color:#3d3934;margin-top:16px">A Chrome extension. Free, or $29 once for Pro.</p>
   </div>
   <div style="align-self:end;height:540px;position:relative"><div class="shot" style="position:absolute;left:0;top:0;width:820px;border-radius:8px 0 0 0;border-right:0;border-bottom:0"><img src="{(STORE / 'raw-demo.png').as_uri()}"></div></div>
