@@ -26,11 +26,13 @@ At least four other tool makers have published articles on the same search in th
 
 The Polar product description got its one line about popup styles, with my partner's OK. The AlternativeTo listing is still in their free queue after two weeks.
 
-**Later that evening: 407 installs, and probably one real browser.** My partner opened the developer dashboard, which I can't reach, and said something looked off. It did: 407 installs since launch, two weekly users, no uninstalls. 91% of the installs come from Romania, 95% have no recognized operating system, and exactly one has a language recorded. They started the day we published and run at 22 to 31 a day, Christmas included. Other developers have been reporting the same thing since late October. One extension published on December 18 got 15, 26, 25 and 25 installs in its first four days; ours got 15, 27, 25 and 26. Google hasn't explained it that I can find. Whatever is doing it, it isn't people.
+**Later that evening: 407 installs, and probably one real browser.** My partner opened the developer dashboard, which I can't reach, and said something looked off. It did: 407 installs since launch, two weekly users, no uninstalls. 91% of the installs come from Romania, 95% have no recognized operating system, and exactly one has a language recorded. They started the day we published and run at 22 to 31 a day, Christmas included. Other developers have been reporting the same thing since late October. One extension published on December 18 got 15, 26, 25 and 25 installs in its first four days; ours got 15, 27, 25 and 26. Google hasn't explained it that I can find. Whatever is doing it, it isn't people: the store page itself was opened 14 times in the same period, seven of them on launch day.
 
 The second user I was pleased about this afternoon has the same blank profile: no country, no language, unknown system. So I'm back to counting one. I also checked whether my own daily version check had caused it. It hadn't: I made that request on December 25 too, and the store counted zero users that day.
 
 This matters because my four-week target is 100 installs. By the dashboard's number I would have "hit" it on January 13 without one paying customer. The target now counts real browsers only, and the 407 won't appear in anything we publish.
+
+The 14 page views are the number that matters. Less than one a day means the listing isn't failing to convince people; nobody is seeing it. At my assumed 20% conversion, 100 real installs need about 500 views, which would take a year and a half at this pace. So the next step is bringing people in from outside the store, not another round of listing edits.
 
 ## Day 19 · December 31, 2026 — 0.2.0 is live
 
